@@ -4823,7 +4823,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nodeLinkUntrustedBody =>
-      'Questo link porta a un nodo Mostro che non è tra i nodi fidati, quindi l\'app non ci passerà da un link.';
+      'Questo link porta a un nodo Mostro che non è tra i nodi fidati, quindi l\'app non ci passerà da questo link.';
 
   @override
   String get nodeLinkImpersonationWarning =>
@@ -4831,7 +4831,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nodeLinkAddManually =>
-      'Se vuoi comunque usare un nodo non fidato, aggiungilo tu in Impostazioni, alla voce Nodo Mostro.';
+      'Se vuoi comunque usare un nodo non fidato, aggiungilo tu in Impostazioni, alla voce Nodo Mostro, oppure selezionalo lì se l\'hai già aggiunto.';
 
   @override
   String get nodeLinkKeyLabel => 'Chiave del nodo del link';

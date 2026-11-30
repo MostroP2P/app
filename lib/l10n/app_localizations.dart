@@ -7875,7 +7875,7 @@ abstract class AppLocalizations {
   /// Explains that the app never changes to an untrusted node from a link
   ///
   /// In en, this message translates to:
-  /// **'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from a link.'**
+  /// **'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from this link.'**
   String get nodeLinkUntrustedBody;
 
   /// Warning that a node's name and picture can be copied by an impersonator
@@ -7887,7 +7887,7 @@ abstract class AppLocalizations {
   /// Tells the user that an untrusted node can only be added by hand in Settings
   ///
   /// In en, this message translates to:
-  /// **'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node.'**
+  /// **'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node, or select it there if you already added it.'**
   String get nodeLinkAddManually;
 
   /// Label above the npub of the node a link names

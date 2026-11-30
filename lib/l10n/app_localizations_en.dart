@@ -4779,7 +4779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodeLinkUntrustedBody =>
-      'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from a link.';
+      'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from this link.';
 
   @override
   String get nodeLinkImpersonationWarning =>
@@ -4787,7 +4787,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodeLinkAddManually =>
-      'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node.';
+      'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node, or select it there if you already added it.';
 
   @override
   String get nodeLinkKeyLabel => 'The link\'s node key';

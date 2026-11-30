@@ -4818,7 +4818,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get nodeLinkUntrustedBody =>
-      'Deze link leidt naar een Mostro-node die niet bij de vertrouwde nodes hoort, dus de app schakelt er via een link niet naar over.';
+      'Deze link leidt naar een Mostro-node die niet bij de vertrouwde nodes hoort, dus de app schakelt er via deze link niet naar over.';
 
   @override
   String get nodeLinkImpersonationWarning =>
@@ -4826,7 +4826,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get nodeLinkAddManually =>
-      'Wil je toch een niet-vertrouwde node gebruiken, voeg hem dan zelf toe in Instellingen, onder Mostro-node.';
+      'Wil je toch een niet-vertrouwde node gebruiken, voeg hem dan zelf toe in Instellingen, onder Mostro-node, of kies hem daar als je hem al hebt toegevoegd.';
 
   @override
   String get nodeLinkKeyLabel => 'Node-sleutel van de link';

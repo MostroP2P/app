@@ -4840,7 +4840,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nodeLinkUntrustedBody =>
-      'Ce lien mène à un nœud Mostro qui ne fait pas partie des nœuds de confiance : l\'application n\'y passera pas depuis un lien.';
+      'Ce lien mène à un nœud Mostro qui ne fait pas partie des nœuds de confiance : l\'application n\'y passera pas depuis ce lien.';
 
   @override
   String get nodeLinkImpersonationWarning =>
@@ -4848,7 +4848,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nodeLinkAddManually =>
-      'Si vous voulez quand même utiliser un nœud non fiable, ajoutez-le vous-même dans Paramètres, sous Nœud Mostro.';
+      'Si vous voulez quand même utiliser un nœud non fiable, ajoutez-le vous-même dans Paramètres, sous Nœud Mostro, ou sélectionnez-le là si vous l\'avez déjà ajouté.';
 
   @override
   String get nodeLinkKeyLabel => 'Clé du nœud du lien';

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,27 +84,37 @@ class _FakeNodes extends MostroNodesNotifier {
 
 int _restores = 0;
 
+/// The router [_pump] built, for a test that follows a second link.
+late GoRouter _router;
+
 /// Opens `/node?mostro=[node]` over a stand-in Book and Settings. The core
-/// answers with [answer]: a [NodeLinkTarget], or an error to throw.
+/// answers each lookup in turn from [answers] (or [answer] alone): a
+/// [NodeLinkTarget], a [Completer] of one, or an error to throw.
 Future<_FakeNodes> _pump(
   WidgetTester tester, {
-  required Object answer,
+  Object? answer,
+  List<Object>? answers,
   String node = 'the-link-value',
   bool? tradeInProgress = false,
   bool failSelect = false,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+  Size size = const Size(360, 900),
 }) async {
   _restores = 0;
-  tester.view.physicalSize = const Size(360, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
   final fakeNodes = _FakeNodes(failSelect: failSelect);
+  final pending = <Object>[...?answers, if (answer != null) answer];
   final container = createContainer(
     overrides: [
       nodeLinkResolverProvider.overrideWithValue((value) async {
-        expect(value, node);
-        if (answer is NodeLinkTarget) return answer;
-        throw answer;
+        final next = pending.removeAt(0);
+        if (next is NodeLinkTarget) return next;
+        if (next is Completer<NodeLinkTarget>) return next.future;
+        throw next;
       }),
       tradeInProgressLookupProvider.overrideWithValue(
         () async => tradeInProgress,
@@ -114,35 +126,43 @@ Future<_FakeNodes> _pump(
       }),
     ],
   );
-  final router = GoRouter(
-    initialLocation: AppRoute.nodeLinkPath(node),
-    routes: [
-      GoRoute(
-        path: AppRoute.home,
-        builder: (_, __) => const Scaffold(body: Text('home')),
-      ),
-      GoRoute(
-        path: AppRoute.settings,
-        builder: (_, __) => const Scaffold(body: Text('settings')),
-      ),
-      GoRoute(
-        path: AppRoute.nodeLink,
-        builder:
-            (_, state) =>
-                NodeLinkScreen(node: state.uri.queryParameters['mostro']!),
-      ),
-    ],
-  );
+  final router =
+      _router = GoRouter(
+        initialLocation: AppRoute.nodeLinkPath(node),
+        routes: [
+          GoRoute(
+            path: AppRoute.home,
+            builder: (_, __) => const Scaffold(body: Text('home')),
+          ),
+          GoRoute(
+            path: AppRoute.settings,
+            builder: (_, __) => const Scaffold(body: Text('settings')),
+          ),
+          GoRoute(
+            path: AppRoute.nodeLink,
+            builder:
+                (_, state) =>
+                    NodeLinkScreen(node: state.uri.queryParameters['mostro']!),
+          ),
+        ],
+      );
   addTearDown(router.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
         theme: buildDarkTheme(),
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
       ),
     ),
   );
@@ -315,5 +335,111 @@ void main() {
     expect(find.text(_en.orderLinkInvalidTitle), findsOneWidget);
     expect(find.text(_en.nodeLinkInvalidBody), findsOneWidget);
     expect(find.text(_en.retry), findsNothing);
+  });
+  group('a second link while the screen is open', () {
+    testWidgets('is resolved, not left showing the first one', (tester) async {
+      // Arrange
+      final nodes = await _pump(
+        tester,
+        answers: [
+          _target(_impostor, trusted: false),
+          _target(_trusted, trusted: true),
+        ],
+      );
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+
+      // Assert
+      expect(nodes.selected, [_trusted]);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('the first link, answered late, changes nothing', (
+      tester,
+    ) async {
+      // Arrange — the first lookup is still out when the second link comes.
+      final late = Completer<NodeLinkTarget>();
+      final nodes = await _pump(
+        tester,
+        answers: [late, _target(_impostor, trusted: false)],
+      );
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+      late.complete(_target(_trusted, trusted: true));
+      await _settle(tester);
+
+      // Assert
+      expect(nodes.selected, isEmpty);
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+    });
+  });
+
+  testWidgets('a retry that finds a failed switch went through restores', (
+    tester,
+  ) async {
+    // Arrange — the switch failed after the choice was persisted.
+    await _pump(
+      tester,
+      answers: [
+        _target(_trusted, trusted: true),
+        const NodeLinkTarget(
+          nodePubkey: _trusted,
+          nodeNpub: 'npub1far',
+          isTrusted: true,
+          isActive: true,
+        ),
+      ],
+      failSelect: true,
+    );
+
+    // Act
+    await tester.tap(find.text(_en.retry));
+    await _settle(tester);
+
+    // Assert
+    expect(_restores, 1);
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  group('in German at 2x text on a 320 dp screen (DS-A11Y-4)', () {
+    for (final (name, answer) in [
+      ('the untrusted warning', _target(_impostor, trusted: false)),
+      ('the invalid link', Exception('InvalidNodeLink')),
+    ]) {
+      testWidgets('$name does not overflow', (tester) async {
+        // Act
+        await _pump(
+          tester,
+          answer: answer,
+          locale: const Locale('de'),
+          textScale: 2,
+          size: const Size(320, 640),
+        );
+
+        // Assert
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the untrusted actions stay on screen', (tester) async {
+      // Act
+      await _pump(
+        tester,
+        answer: _target(_impostor, trusted: false),
+        locale: const Locale('de'),
+        textScale: 2,
+        size: const Size(320, 640),
+      );
+
+      // Assert — pinned, so reachable without scrolling.
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(find.text(de.nodeLinkBackToBook).hitTestable(), findsOneWidget);
+      expect(find.text(de.nodeLinkOpenSettings).hitTestable(), findsOneWidget);
+    });
   });
 }

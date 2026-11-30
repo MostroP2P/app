@@ -4833,7 +4833,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nodeLinkUntrustedBody =>
-      'Este link leva a um nó Mostro que não é um dos nós confiáveis, então o app não vai mudar para ele a partir de um link.';
+      'Este link leva a um nó Mostro que não é um dos nós confiáveis, então o app não vai mudar para ele a partir deste link.';
 
   @override
   String get nodeLinkImpersonationWarning =>
@@ -4841,7 +4841,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nodeLinkAddManually =>
-      'Se ainda quiser usar um nó não confiável, adicione-o você mesmo em Configurações, em Nó Mostro.';
+      'Se ainda quiser usar um nó não confiável, adicione-o você mesmo em Configurações, em Nó Mostro, ou selecione-o lá se já o adicionou.';
 
   @override
   String get nodeLinkKeyLabel => 'Chave do nó do link';

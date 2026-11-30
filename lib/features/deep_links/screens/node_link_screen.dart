@@ -50,37 +50,68 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
   /// The node being changed to, while that happens.
   String? _changingTo;
 
+  /// A trusted node whose switch was reported failed. The failure can come
+  /// after the choice was persisted, so a retry that finds it active still
+  /// owes the user the restore a switch ends with.
+  String? _unfinishedSwitch;
+
+  /// Bumped for every link this screen opens. go_router reuses the page when
+  /// only the query changes, so work for an earlier link checks it after each
+  /// wait and gives up instead of acting on the new one.
+  int _attempt = 0;
+
   @override
   void initState() {
     super.initState();
     _open();
   }
 
+  @override
+  void didUpdateWidget(NodeLinkScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.node == widget.node) return;
+    setState(() {
+      _failure = null;
+      _untrusted = null;
+      _changingTo = null;
+      _unfinishedSwitch = null;
+    });
+    _open();
+  }
+
+  /// Whether a newer link took this screen from the work of [attempt].
+  bool _stale(int attempt) => attempt != _attempt;
+
   Future<void> _open() async {
+    final attempt = ++_attempt;
     final NodeLinkTarget target;
     try {
       target = await ref.read(nodeLinkResolverProvider)(widget.node);
     } catch (e) {
       debugPrint('[node-link] unreadable link: $e');
-      _fail(NodeLinkFailure.invalidLink);
+      if (mounted && !_stale(attempt)) _fail(NodeLinkFailure.invalidLink);
       return;
     }
-    if (!mounted) return;
+    if (!mounted || _stale(attempt)) return;
     if (target.isActive) {
-      _toBook();
+      if (target.isTrusted && _unfinishedSwitch == target.nodePubkey) {
+        await _finishSwitch(attempt, target.nodePubkey);
+      } else {
+        _toBook();
+      }
     } else if (!target.isTrusted) {
       setState(() => _untrusted = target);
     } else {
-      await _changeTo(target.nodePubkey);
+      await _changeTo(attempt, target.nodePubkey);
     }
   }
 
   /// Changes to a trusted node, the Settings path.
-  Future<void> _changeTo(String pubkey) async {
+  Future<void> _changeTo(int attempt, String pubkey) async {
     final nodes = await _registry();
-    if (!mounted) return;
+    if (!mounted || _stale(attempt)) return;
     final inProgress = await ref.read(tradeInProgressLookupProvider)();
-    if (!mounted) return;
+    if (!mounted || _stale(attempt)) return;
     if (inProgress == null) {
       _fail(NodeLinkFailure.tradesUnreadable);
       return;
@@ -92,7 +123,7 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
         currentNode: nodeNameOf(ref.read(mostroPubkeyProvider), nodes),
         newNode: nodeName,
       );
-      if (!mounted) return;
+      if (!mounted || _stale(attempt)) return;
       if (!confirmed) {
         _toBook();
         return;
@@ -101,12 +132,25 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
 
     setState(() => _changingTo = nodeName);
     if (!await switchActiveNode(ref, pubkey)) {
+      if (!mounted || _stale(attempt)) return;
+      _unfinishedSwitch = pubkey;
       _fail(NodeLinkFailure.nodeChangeFailed);
       return;
     }
-    if (!mounted) return;
+    if (!mounted || _stale(attempt)) return;
     await afterNodeSwitch(context, ref, nodeName);
-    if (!mounted) return;
+    if (!mounted || _stale(attempt)) return;
+    _toBook();
+  }
+
+  /// The restore a switch reported failed still owes, once the node turned
+  /// out active after all.
+  Future<void> _finishSwitch(int attempt, String pubkey) async {
+    final nodes = await _registry();
+    if (!mounted || _stale(attempt)) return;
+    _unfinishedSwitch = null;
+    await afterNodeSwitch(context, ref, nodeNameOf(pubkey, nodes));
+    if (!mounted || _stale(attempt)) return;
     _toBook();
   }
 
@@ -144,24 +188,56 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     final failure = _failure;
     final untrusted = _untrusted;
 
+    Widget scrolling(Widget child) => SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: redesignSidePadding,
+        vertical: 24,
+      ),
+      child: child,
+    );
+
     final Widget body;
     if (failure != null) {
-      body = _Failed(
-        failure: failure,
-        onRetry: failure == NodeLinkFailure.invalidLink ? null : _retry,
+      body = Center(
+        child: scrolling(
+          _Failed(
+            failure: failure,
+            onRetry: failure == NodeLinkFailure.invalidLink ? null : _retry,
+          ),
+        ),
       );
     } else if (untrusted != null) {
-      body = _Untrusted(
-        npub: untrusted.nodeNpub,
-        onBook: _toBook,
-        onSettings: () => context.go(AppRoute.settings),
+      // The warning scrolls; the way out stays pinned (DS-SPC-5).
+      body = Column(
+        children: [
+          Expanded(child: scrolling(_Untrusted(npub: untrusted.nodeNpub))),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                redesignSidePadding,
+                8,
+                redesignSidePadding,
+                16,
+              ),
+              child: _UntrustedActions(
+                onBook: _toBook,
+                onSettings: () => context.go(AppRoute.settings),
+              ),
+            ),
+          ),
+        ],
       );
     } else {
-      body = _Waiting(
-        text:
-            _changingTo == null
-                ? l10n.nodeLinkChecking
-                : l10n.orderLinkSwitching(_changingTo!),
+      body = Center(
+        child: scrolling(
+          _Waiting(
+            text:
+                _changingTo == null
+                    ? l10n.nodeLinkChecking
+                    : l10n.orderLinkSwitching(_changingTo!),
+          ),
+        ),
       );
     }
 
@@ -172,12 +248,7 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
         title: l10n.nodeLinkTitle,
         onBack: _toBook,
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-          child: body,
-        ),
-      ),
+      body: body,
     );
   }
 }
@@ -214,15 +285,9 @@ class _Waiting extends StatelessWidget {
 /// never by the name or picture it gives itself — with no way to change to it
 /// from here. Settings is where a node is added, by hand.
 class _Untrusted extends StatelessWidget {
-  const _Untrusted({
-    required this.npub,
-    required this.onBook,
-    required this.onSettings,
-  });
+  const _Untrusted({required this.npub});
 
   final String npub;
-  final VoidCallback onBook;
-  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -282,9 +347,29 @@ class _Untrusted extends StatelessWidget {
         NodeWarningNote(l10n.nodeLinkImpersonationWarning),
         const SizedBox(height: 12),
         prose(l10n.nodeLinkAddManually),
-        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+/// The untrusted screen's actions: back to Book, the one primary, and the
+/// way to Settings, where a node is added or chosen by hand.
+class _UntrustedActions extends StatelessWidget {
+  const _UntrustedActions({required this.onBook, required this.onSettings});
+
+  final VoidCallback onBook;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         OrderPrimaryButton(label: l10n.nodeLinkBackToBook, onPressed: onBook),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         TextButton(
           onPressed: onSettings,
           style: TextButton.styleFrom(foregroundColor: book.limeText),

@@ -4912,7 +4912,7 @@
   "@nodeLinkUntrustedTitle": {
     "description": "Title when a node link names a node outside the trusted registry"
   },
-  "nodeLinkUntrustedBody": "This link leads to a Mostro node that isn't one of the trusted nodes, so the app won't change to it from a link.",
+  "nodeLinkUntrustedBody": "This link leads to a Mostro node that isn't one of the trusted nodes, so the app won't change to it from this link.",
   "@nodeLinkUntrustedBody": {
     "description": "Explains that the app never changes to an untrusted node from a link"
   },
@@ -4920,7 +4920,7 @@
   "@nodeLinkImpersonationWarning": {
     "description": "Warning that a node's name and picture can be copied by an impersonator"
   },
-  "nodeLinkAddManually": "If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node.",
+  "nodeLinkAddManually": "If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node, or select it there if you already added it.",
   "@nodeLinkAddManually": {
     "description": "Tells the user that an untrusted node can only be added by hand in Settings"
   },
