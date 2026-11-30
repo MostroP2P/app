@@ -4892,6 +4892,50 @@
   "@orderLinkUnknownNodeWarning": {
     "description": "Warning in the change-node dialog when the linked order's node is neither trusted nor added by the user"
   },
+  "nodeLinkTitle": "Node link",
+  "@nodeLinkTitle": {
+    "description": "App bar title of the screen a node link (#/node?mostro=\u2026) opens"
+  },
+  "nodeLinkChecking": "Checking the node…",
+  "@nodeLinkChecking": {
+    "description": "Shown while the app reads the node a node link names"
+  },
+  "nodeLinkInvalidBody": "It doesn't name a Mostro node, or the node's key isn't valid.",
+  "@nodeLinkInvalidBody": {
+    "description": "Body when a node link names no node or an invalid key"
+  },
+  "nodeLinkFailedTitle": "Couldn't change node",
+  "@nodeLinkFailedTitle": {
+    "description": "Title when changing to a trusted node from a node link failed"
+  },
+  "nodeLinkUntrustedTitle": "Unknown node",
+  "@nodeLinkUntrustedTitle": {
+    "description": "Title when a node link names a node outside the trusted registry"
+  },
+  "nodeLinkUntrustedBody": "This link leads to a Mostro node that isn't one of the trusted nodes, so the app won't change to it from a link.",
+  "@nodeLinkUntrustedBody": {
+    "description": "Explains that the app never changes to an untrusted node from a link"
+  },
+  "nodeLinkImpersonationWarning": "Anyone can run a node and give it the name and picture of a trusted one. Don't trust a node because of how it looks: the node you trade on holds your sats in escrow and resolves your disputes.",
+  "@nodeLinkImpersonationWarning": {
+    "description": "Warning that a node's name and picture can be copied by an impersonator"
+  },
+  "nodeLinkAddManually": "If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node.",
+  "@nodeLinkAddManually": {
+    "description": "Tells the user that an untrusted node can only be added by hand in Settings"
+  },
+  "nodeLinkKeyLabel": "The link's node key",
+  "@nodeLinkKeyLabel": {
+    "description": "Label above the npub of the node a link names"
+  },
+  "nodeLinkBackToBook": "Back to the order book",
+  "@nodeLinkBackToBook": {
+    "description": "Primary button on the untrusted-node screen: leave to the order book"
+  },
+  "nodeLinkOpenSettings": "Open Settings",
+  "@nodeLinkOpenSettings": {
+    "description": "Link on the untrusted-node screen to the Settings screen"
+  },
   "reputationNodeDoesNotExport": "This Mostro does not export reputation.",
   "reputationNodeDoesNotImport": "This Mostro does not import reputation.",
   "reputationIdentityRequired": "Reputation can only be moved from an account that keeps its reputation. Turn off full privacy mode and try again.",

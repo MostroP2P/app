@@ -4823,6 +4823,43 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce nœud n\'est pas dans votre liste. N\'y passez que si vous faites confiance à la personne qui vous a envoyé le lien : le nœud sur lequel vous échangez règle vos transactions et tranche leurs litiges.';
 
   @override
+  String get nodeLinkTitle => 'Lien vers un nœud';
+
+  @override
+  String get nodeLinkChecking => 'Vérification du nœud…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'Il n\'indique aucun nœud Mostro, ou la clé du nœud n\'est pas valide.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Impossible de changer de nœud';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Nœud inconnu';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Ce lien mène à un nœud Mostro qui ne fait pas partie des nœuds de confiance : l\'application n\'y passera pas depuis un lien.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'N\'importe qui peut faire tourner un nœud et lui donner le nom et l\'image d\'un nœud de confiance. Ne vous fiez pas à l\'apparence d\'un nœud : celui sur lequel vous échangez garde vos sats en séquestre et tranche vos litiges.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Si vous voulez quand même utiliser un nœud non fiable, ajoutez-le vous-même dans Paramètres, sous Nœud Mostro.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Clé du nœud du lien';
+
+  @override
+  String get nodeLinkBackToBook => 'Retour au carnet d\'ordres';
+
+  @override
+  String get nodeLinkOpenSettings => 'Ouvrir les Paramètres';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Ce Mostro n\'exporte pas la réputation.';
 

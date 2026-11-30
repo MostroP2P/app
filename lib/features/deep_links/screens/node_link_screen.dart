@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:mostro/core/app_routes.dart';
+import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/features/deep_links/models/node_link_rules.dart';
+import 'package:mostro/features/deep_links/providers/node_link_providers.dart';
+import 'package:mostro/features/order/widgets/order_detail_cards.dart'
+    show OrderPrimaryButton;
+import 'package:mostro/features/settings/models/node_display.dart';
+import 'package:mostro/features/settings/providers/mostro_nodes_provider.dart';
+import 'package:mostro/features/settings/services/node_switch.dart';
+import 'package:mostro/features/settings/widgets/node_operator_disclaimer.dart'
+    show NodeWarningNote;
+import 'package:mostro/features/settings/widgets/node_switch_confirm_sheet.dart';
+import 'package:mostro/features/trades/providers/trades_providers.dart';
+import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/mascot/mostro_mascot.dart';
+import 'package:mostro/shared/mascot/mostro_mood.dart';
+import 'package:mostro/shared/widgets/redesign_app_bar.dart';
+import 'package:mostro/src/rust/api/node_link.dart';
+import 'package:mostro/src/rust/api/types.dart';
+
+/// Opens a node link (`#/node?mostro=<npub | hex>`, #949).
+///
+/// A node in the trusted registry is changed to as Settings would — the
+/// word about a trade left behind, the restore sheet — and the user lands on
+/// Book with its orders. Any other node, one the user added by hand
+/// included, is **never** changed to from a link: anyone can run a node and
+/// copy a trusted one's name and picture, so the screen says the node is
+/// unknown, shows it only by its key, and points to Settings, where adding it
+/// is the user's own deliberate step.
+class NodeLinkScreen extends ConsumerStatefulWidget {
+  const NodeLinkScreen({super.key, required this.node});
+
+  /// The link's `mostro=` value, unchecked.
+  final String node;
+
+  @override
+  ConsumerState<NodeLinkScreen> createState() => _NodeLinkScreenState();
+}
+
+class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
+  NodeLinkFailure? _failure;
+
+  /// The node the link names, once it turned out not to be trusted.
+  NodeLinkTarget? _untrusted;
+
+  /// The node being changed to, while that happens.
+  String? _changingTo;
+
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  Future<void> _open() async {
+    final NodeLinkTarget target;
+    try {
+      target = await ref.read(nodeLinkResolverProvider)(widget.node);
+    } catch (e) {
+      debugPrint('[node-link] unreadable link: $e');
+      _fail(NodeLinkFailure.invalidLink);
+      return;
+    }
+    if (!mounted) return;
+    if (target.isActive) {
+      _toBook();
+    } else if (!target.isTrusted) {
+      setState(() => _untrusted = target);
+    } else {
+      await _changeTo(target.nodePubkey);
+    }
+  }
+
+  /// Changes to a trusted node, the Settings path.
+  Future<void> _changeTo(String pubkey) async {
+    final nodes = await _registry();
+    if (!mounted) return;
+    final inProgress = await ref.read(tradeInProgressLookupProvider)();
+    if (!mounted) return;
+    if (inProgress == null) {
+      _fail(NodeLinkFailure.tradesUnreadable);
+      return;
+    }
+    final nodeName = nodeNameOf(pubkey, nodes);
+    if (inProgress) {
+      final confirmed = await showNodeSwitchConfirmSheet(
+        context,
+        currentNode: nodeNameOf(ref.read(mostroPubkeyProvider), nodes),
+        newNode: nodeName,
+      );
+      if (!mounted) return;
+      if (!confirmed) {
+        _toBook();
+        return;
+      }
+    }
+
+    setState(() => _changingTo = nodeName);
+    if (!await switchActiveNode(ref, pubkey)) {
+      _fail(NodeLinkFailure.nodeChangeFailed);
+      return;
+    }
+    if (!mounted) return;
+    await afterNodeSwitch(context, ref, nodeName);
+    if (!mounted) return;
+    _toBook();
+  }
+
+  /// The node registry, or none when it cannot be read: the trusted node is
+  /// then named by its key, which is all a name is here.
+  Future<List<MostroNodeEntry>> _registry() async {
+    try {
+      return await ref.read(mostroNodesProvider.future);
+    } catch (e) {
+      debugPrint('[node-link] node registry unavailable: $e');
+      return const [];
+    }
+  }
+
+  void _fail(NodeLinkFailure failure) {
+    if (!mounted) return;
+    setState(() {
+      _failure = failure;
+      _changingTo = null;
+    });
+  }
+
+  void _retry() {
+    setState(() => _failure = null);
+    _open();
+  }
+
+  /// Book, as a fresh stack: the link screen is not something to come back to.
+  void _toBook() => context.go(AppRoute.home);
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+    final failure = _failure;
+    final untrusted = _untrusted;
+
+    final Widget body;
+    if (failure != null) {
+      body = _Failed(
+        failure: failure,
+        onRetry: failure == NodeLinkFailure.invalidLink ? null : _retry,
+      );
+    } else if (untrusted != null) {
+      body = _Untrusted(
+        npub: untrusted.nodeNpub,
+        onBook: _toBook,
+        onSettings: () => context.go(AppRoute.settings),
+      );
+    } else {
+      body = _Waiting(
+        text:
+            _changingTo == null
+                ? l10n.nodeLinkChecking
+                : l10n.orderLinkSwitching(_changingTo!),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: book.bg,
+      appBar: redesignAppBar(
+        context,
+        title: l10n.nodeLinkTitle,
+        onBack: _toBook,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+          child: body,
+        ),
+      ),
+    );
+  }
+}
+
+/// The screen while it works: a spinner and what it is doing.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircularProgressIndicator(color: book.lime),
+        const SizedBox(height: 16),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: book.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A node outside the trusted registry: said so, shown by its key alone —
+/// never by the name or picture it gives itself — with no way to change to it
+/// from here. Settings is where a node is added, by hand.
+class _Untrusted extends StatelessWidget {
+  const _Untrusted({
+    required this.npub,
+    required this.onBook,
+    required this.onSettings,
+  });
+
+  final String npub;
+  final VoidCallback onBook;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+    Text prose(String text) => Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 14, height: 1.45, color: book.textSecondary),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ExcludeSemantics(
+          child: MostroMascot(height: 64, mood: MostroMood.refused),
+        ),
+        const SizedBox(height: 16),
+        // Replaces the spinner while the user watches (DS-A11Y-2).
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.nodeLinkUntrustedTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: book.textBody,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        prose(l10n.nodeLinkUntrustedBody),
+        const SizedBox(height: 16),
+        Text(
+          l10n.nodeLinkKeyLabel,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: book.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        SelectableText(
+          npub,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.45,
+            fontFamily: 'monospace',
+            color: book.textBody,
+          ),
+        ),
+        const SizedBox(height: 16),
+        NodeWarningNote(l10n.nodeLinkImpersonationWarning),
+        const SizedBox(height: 12),
+        prose(l10n.nodeLinkAddManually),
+        const SizedBox(height: 24),
+        OrderPrimaryButton(label: l10n.nodeLinkBackToBook, onPressed: onBook),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: onSettings,
+          style: TextButton.styleFrom(foregroundColor: book.limeText),
+          child: Text(l10n.nodeLinkOpenSettings),
+        ),
+      ],
+    );
+  }
+}
+
+/// Why the link led nowhere: the mascot, a title, the reason, and a retry
+/// when trying again may help.
+class _Failed extends StatelessWidget {
+  const _Failed({required this.failure, required this.onRetry});
+
+  final NodeLinkFailure failure;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+    final (title, reason) = switch (failure) {
+      NodeLinkFailure.invalidLink => (
+        l10n.orderLinkInvalidTitle,
+        l10n.nodeLinkInvalidBody,
+      ),
+      NodeLinkFailure.nodeChangeFailed => (
+        l10n.nodeLinkFailedTitle,
+        l10n.errorSwitchingNode,
+      ),
+      NodeLinkFailure.tradesUnreadable => (
+        l10n.nodeLinkFailedTitle,
+        l10n.nodeTradesCheckFailed,
+      ),
+    };
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const ExcludeSemantics(
+          child: MostroMascot(height: 64, mood: MostroMood.refused),
+        ),
+        const SizedBox(height: 16),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: book.textBody,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          reason,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: book.textSecondary,
+          ),
+        ),
+        if (onRetry != null) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(foregroundColor: book.limeText),
+            child: Text(l10n.retry),
+          ),
+        ],
+      ],
+    );
+  }
+}

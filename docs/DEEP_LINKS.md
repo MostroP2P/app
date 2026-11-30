@@ -104,6 +104,37 @@ Handing a link to a running window takes a release or profile build.
 
 `test/ci/order_link_scheme_test.dart` holds these registrations.
 
+## Node links (web)
+
+A link can also name a node alone, so a community can share "open Mostro on our
+node" (#949):
+
+```text
+https://mostro.network/app/#/node?mostro=<npub | 64-hex pubkey>
+```
+
+The path is a go_router route (`AppRoute.nodeLink`, nested under Book like
+every screen), so it is a plain URL on web; native platforms have no
+`mostro:` form of it yet. `resolve_node_link` (`rust/src/api/node_link.rs`)
+reads the key and says whether the node is in the compiled-in trusted registry
+(`TRUSTED_MOSTRO_NODES`). It changes nothing and asks no relay.
+
+- **A trusted node** is changed to as Settings does it: a trade in progress
+  on the active node is named first (`showNodeSwitchConfirmSheet`), then
+  `selectNode` and the restore sheet (#813), and the user lands on Book with
+  that node's orders. The active node just opens Book.
+- **Any other node is never changed to from a link** — one the user once
+  added by hand included. Anyone can run a node and give its kind 0 the name
+  and picture of a trusted one, then spread the link. The screen says the node
+  is unknown, shows it **by its `npub` only** (never the name or picture it
+  gives itself), warns that looks prove nothing, and says an untrusted node is
+  added by hand in Settings. It offers Book and a way to Settings, which is
+  not prefilled: typing the key there is the user's own step.
+- An unreadable key (`InvalidNodeLink`) is told with nothing to retry.
+
+A first-run user who opens one goes through the walkthrough instead: the
+first-run redirect does not keep the link.
+
 ## Trying it
 
 Take a real link from the `source` tag of a pending order — any client that

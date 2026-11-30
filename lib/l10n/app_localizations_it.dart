@@ -4806,6 +4806,43 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo nodo non è nella tua lista. Passaci solo se ti fidi di chi ti ha inviato il link: il nodo su cui operi regola le tue operazioni e decide le loro dispute.';
 
   @override
+  String get nodeLinkTitle => 'Link a un nodo';
+
+  @override
+  String get nodeLinkChecking => 'Verifica del nodo…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'Non indica un nodo Mostro, oppure la chiave del nodo non è valida.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Impossibile cambiare nodo';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Nodo sconosciuto';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Questo link porta a un nodo Mostro che non è tra i nodi fidati, quindi l\'app non ci passerà da un link.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Chiunque può gestire un nodo e dargli il nome e l\'immagine di uno fidato. Non fidarti di un nodo per il suo aspetto: il nodo su cui operi custodisce i tuoi sats in garanzia e decide le tue dispute.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Se vuoi comunque usare un nodo non fidato, aggiungilo tu in Impostazioni, alla voce Nodo Mostro.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Chiave del nodo del link';
+
+  @override
+  String get nodeLinkBackToBook => 'Torna al libro ordini';
+
+  @override
+  String get nodeLinkOpenSettings => 'Apri Impostazioni';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Questo Mostro non esporta la reputazione.';
 

@@ -4816,6 +4816,43 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este nó não está na sua lista. Mude para ele só se confiar em quem enviou o link: o nó em que você opera liquida suas operações e resolve as disputas delas.';
 
   @override
+  String get nodeLinkTitle => 'Link para nó';
+
+  @override
+  String get nodeLinkChecking => 'Verificando o nó…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'Ele não indica um nó Mostro, ou a chave do nó não é válida.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Não foi possível trocar de nó';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Nó desconhecido';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Este link leva a um nó Mostro que não é um dos nós confiáveis, então o app não vai mudar para ele a partir de um link.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Qualquer pessoa pode rodar um nó e dar a ele o nome e a imagem de um confiável. Não confie em um nó pela aparência: o nó em que você opera guarda seus sats em custódia e resolve suas disputas.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Se ainda quiser usar um nó não confiável, adicione-o você mesmo em Configurações, em Nó Mostro.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Chave do nó do link';
+
+  @override
+  String get nodeLinkBackToBook => 'Voltar ao livro de ordens';
+
+  @override
+  String get nodeLinkOpenSettings => 'Abrir Configurações';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Este Mostro não exporta reputação.';
 
