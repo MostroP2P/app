@@ -64,9 +64,12 @@ NodeLinkTarget _target(String pubkey, {required bool trusted}) =>
 
 /// Serves [_registry] and records the node changes it is asked for.
 class _FakeNodes extends MostroNodesNotifier {
-  _FakeNodes({this.failSelect = false});
+  _FakeNodes({this.failSelect = false, this.selectGate});
 
   final bool failSelect;
+
+  /// Holds every selection until it completes.
+  final Future<void>? selectGate;
   final List<String> selected = [];
 
   @override
@@ -77,6 +80,7 @@ class _FakeNodes extends MostroNodesNotifier {
 
   @override
   Future<void> selectNode(String pubkey) async {
+    await selectGate;
     if (failSelect) throw Exception('boom');
     selected.add(pubkey);
   }
@@ -97,6 +101,7 @@ Future<_FakeNodes> _pump(
   String node = 'the-link-value',
   bool? tradeInProgress = false,
   bool failSelect = false,
+  Future<void>? selectGate,
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(360, 900),
@@ -106,7 +111,7 @@ Future<_FakeNodes> _pump(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final fakeNodes = _FakeNodes(failSelect: failSelect);
+  final fakeNodes = _FakeNodes(failSelect: failSelect, selectGate: selectGate);
   final pending = <Object>[...?answers, if (answer != null) answer];
   final container = createContainer(
     overrides: [
@@ -375,6 +380,32 @@ void main() {
 
       // Assert
       expect(nodes.selected, isEmpty);
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+    });
+
+    testWidgets('a switch under way finishes, restore included, first', (
+      tester,
+    ) async {
+      // Arrange — the switch to the trusted node is still running.
+      final gate = Completer<void>();
+      final nodes = await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          _target(_impostor, trusted: false),
+        ],
+        selectGate: gate.future,
+      );
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+      gate.complete();
+      await _settle(tester);
+
+      // Assert
+      expect(nodes.selected, [_trusted]);
+      expect(_restores, 1);
       expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
     });
   });

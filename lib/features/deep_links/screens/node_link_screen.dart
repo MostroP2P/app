@@ -60,6 +60,14 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
   /// wait and gives up instead of acting on the new one.
   int _attempt = 0;
 
+  /// A switch has started: it runs to its end, restore included, whatever
+  /// link comes meanwhile — stopping half way would leave the node changed
+  /// without the restore that goes with it.
+  bool _switching = false;
+
+  /// A new link came while [_switching]; it opens once the switch is done.
+  bool _linkChangedDuringSwitch = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +78,17 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
   void didUpdateWidget(NodeLinkScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.node == widget.node) return;
+    if (_switching) {
+      // A switch under way finishes first, restore included: the new link
+      // opens once it has.
+      _linkChangedDuringSwitch = true;
+      return;
+    }
+    _restart();
+  }
+
+  /// Forgets what the earlier link led to and opens the current one.
+  void _restart() {
     setState(() {
       _failure = null;
       _untrusted = null;
@@ -77,6 +96,14 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
       _unfinishedSwitch = null;
     });
     _open();
+  }
+
+  /// Opens a link that arrived while a switch ran; whether there was one.
+  bool _openChangedLink() {
+    if (!_linkChangedDuringSwitch) return false;
+    _linkChangedDuringSwitch = false;
+    _restart();
+    return true;
   }
 
   /// Whether a newer link took this screen from the work of [attempt].
@@ -131,15 +158,20 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     }
 
     setState(() => _changingTo = nodeName);
-    if (!await switchActiveNode(ref, pubkey)) {
-      if (!mounted || _stale(attempt)) return;
-      _unfinishedSwitch = pubkey;
-      _fail(NodeLinkFailure.nodeChangeFailed);
-      return;
+    _switching = true;
+    try {
+      if (!await switchActiveNode(ref, pubkey)) {
+        if (!mounted) return;
+        _unfinishedSwitch = pubkey;
+        if (!_openChangedLink()) _fail(NodeLinkFailure.nodeChangeFailed);
+        return;
+      }
+      if (!mounted) return;
+      await afterNodeSwitch(context, ref, nodeName);
+    } finally {
+      _switching = false;
     }
-    if (!mounted || _stale(attempt)) return;
-    await afterNodeSwitch(context, ref, nodeName);
-    if (!mounted || _stale(attempt)) return;
+    if (!mounted || _openChangedLink()) return;
     _toBook();
   }
 
