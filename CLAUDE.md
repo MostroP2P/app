@@ -65,6 +65,12 @@ cd rust && cargo run --bin announce -- --template   # announcement validator (do
 - The build itself lives in the reusable **`.github/workflows/web-build.yml`**, called by both
   `ci.yml` (every PR) and `deploy-pages.yml` — edit it there, never in a caller, or the bundle
   CI validates drifts from the one that ships.
+- **A second site, `app.mostro.network`, is on its way (#958).** The repo `MostroP2P/app-web` calls the
+  same `web-build.yml` at the origin root. Its workflow is the copy in `tool/app_web/`, and
+  `deploy-pages.yml` dispatches it once `APP_WEB_REPOSITORY` is set. The base path is
+  therefore an input (`base-href`), never the repository name. A PR also smoke-tests the bundle at
+  `/`. Keep `actions/upload-pages-artifact` on v3, or pass `include-hidden-files` on v5+:
+  v4 drops `.well-known/`, which #951 needs.
 - Static greps pass on a page that dies at runtime, so that workflow also runs
   **`test/web/smoke/smoke.mjs`**: it serves the release bundle cross-origin isolated under
   `/app/` and asserts in headless Chrome that the page is isolated, the Flutter view mounted,
