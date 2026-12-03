@@ -54,3 +54,30 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # app.mostro.network (#958) serves the same app from its own repository, which
+  # holds no app code: once this deploy succeeded, tell it which commit to build
+  # (tool/app_web/deploy-pages.yml). Both sites then ship the same commit, built
+  # by the same web-build.yml.
+  #
+  # Off until the repository variable APP_WEB_REPOSITORY names that repository
+  # (e.g. MostroP2P/app-web), so a fork never tries. APP_WEB_DISPATCH_TOKEN is a
+  # fine-grained token with Contents: read and write on that repository alone —
+  # what the dispatches endpoint asks for — and nothing here; this job has no
+  # GITHUB_TOKEN scope at all.
+  dispatch-app-web:
+    name: Ask app-web to deploy this commit
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && vars.APP_WEB_REPOSITORY != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Send repository_dispatch
+        env:
+          GH_TOKEN: ${{ secrets.APP_WEB_DISPATCH_TOKEN }}
+          APP_WEB_REPOSITORY: ${{ vars.APP_WEB_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/${APP_WEB_REPOSITORY}/dispatches" \
+            -f event_type=app-deployed \
+            -f "client_payload[sha]=${GITHUB_SHA}"

@@ -18,6 +18,24 @@ on:
           build and the smoke test to pass.
         type: boolean
         default: false
+      base-href:
+        description: >-
+          The path the bundle is served under, slash-delimited: "/app/" for
+          mostro.network/app/, "/" for app.mostro.network (#958). Empty means
+          "/<repository name>/", a project page's path.
+        type: string
+        default: ""
+      repository:
+        description: >-
+          The repository to build. Empty means the caller's. app-web, which
+          holds no app code, passes MostroP2P/app.
+        type: string
+        default: ""
+      ref:
+        description: >-
+          The commit to build. Empty means the one that triggered the caller.
+        type: string
+        default: ""
 
 # The caller grants what it needs; this build runs codegen and third-party
 # build scripts and has no business holding a writable token.
@@ -60,7 +78,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref }}
           persist-credentials: false
+
+      # One base path for the build, the bundle check and every smoke run.
+      # It used to be derived from the repository name at each use; app-web
+      # (#958) builds this repository at "/", so the name no longer decides.
+      - name: Resolve the base path
+        env:
+          INPUT_BASE_HREF: ${{ inputs.base-href }}
+          BUILT_REPOSITORY: ${{ inputs.repository || github.repository }}
+        run: |
+          set -euo pipefail
+          BASE_HREF="${INPUT_BASE_HREF:-/${BUILT_REPOSITORY#*/}/}"
+          # "app" or "/app" builds, deploys and 404s every asset.
+          if ! [[ "$BASE_HREF" =~ ^/([A-Za-z0-9._-]+/)*$ ]]; then
+            echo "::error::base-href must start and end with a slash, got [$BASE_HREF]"
+            exit 1
+          fi
+          echo "BASE_HREF=$BASE_HREF" >> "$GITHUB_ENV"
+          echo "Building for $BASE_HREF"
 
       # Two toolchains are needed:
       #   • pinned stable — flutter_rust_bridge_codegen shells out to `cargo expand`;
@@ -151,8 +189,8 @@ jobs:
       - name: Build Rust core to WASM (shared memory)
         run: ./scripts/build-web.sh --release
 
-      # Project pages are served from a sub-path, so the base href must match the
-      # repository name or every asset 404s and the page stays blank.
+      # The base href must be the path the bundle is served under, or every
+      # asset 404s and the page stays blank.
       #
       # --pwa-strategy=none disables Flutter's (deprecated) service worker: it would
       # register over the same scope as coi-serviceworker.min.js and evict the shim
@@ -172,7 +210,7 @@ jobs:
         run: |
           flutter build web \
             --release \
-            --base-href "/${GITHUB_REPOSITORY#*/}/" \
+            --base-href "${BASE_HREF}" \
             --pwa-strategy=none \
             --dart-define=FCM_VAPID_KEY="${FCM_VAPID_KEY}" \
             --dart-define=PUSH_WEB_ENABLED="${PUSH_WEB_ENABLED}"
@@ -202,8 +240,8 @@ jobs:
               exit 1
               ;;
           esac
-          grep -q "base href=\"/${GITHUB_REPOSITORY#*/}/\"" build/web/index.html \
-            || { echo "::error::base href was not rewritten to the project sub-path — assets would 404."; exit 1; }
+          grep -q "base href=\"${BASE_HREF}\"" build/web/index.html \
+            || { echo "::error::base href was not rewritten to ${BASE_HREF} — assets would 404."; exit 1; }
           echo "Bundle looks deployable."
 
       # Everything above only greps files, and every documented blank-page cause
@@ -263,7 +301,31 @@ jobs:
           SMOKE_PUSH_WORKER: "1"
           SMOKE_ATTACHMENTS: "1"
           SMOKE_INSTALLABLE: "1"
-        run: BASE_PATH="/${GITHUB_REPOSITORY#*/}/" node smoke.mjs
+        run: BASE_PATH="${BASE_HREF}" node smoke.mjs
+
+      # app.mostro.network serves this bundle at the origin root (#958), from
+      # the same commit, so a change that only works under a sub-path must fail
+      # here rather than on that site. --base-href only fills the <base href>
+      # placeholder in index.html, so a copy with that one line rewritten is
+      # the root build; app-web's own run of this workflow smoke-tests a real
+      # one. Only the checks that depend on the path: the messaging worker's
+      # scope and the manifest's scope. Skipped when the build already is "/".
+      - name: Smoke test the bundle at the origin root (#958)
+        if: env.BASE_HREF != '/'
+        working-directory: test/web/smoke
+        env:
+          SMOKE_PUSH_WORKER: "1"
+          SMOKE_INSTALLABLE: "1"
+        run: |
+          set -euo pipefail
+          root_dir="${RUNNER_TEMP}/web-root"
+          rm -rf "$root_dir"
+          cp -r "${GITHUB_WORKSPACE}/build/web" "$root_dir"
+          sed -i "s|<base href=\"${BASE_HREF}\">|<base href=\"/\">|" "$root_dir/index.html"
+          grep -q '<base href="/">' "$root_dir/index.html" \
+            || { echo "::error::could not rewrite the base href — the root run would test the sub-path again"; exit 1; }
+          BUNDLE_DIR="$root_dir" BASE_PATH="/" node smoke.mjs
+
       # Built once and reused by every negative control below. Copying the
       # built bundle and cutting the sanitizer out of its HTML — rather than
       # building a second time — is what makes the comparison mean something:
@@ -311,7 +373,7 @@ jobs:
         env:
           BUNDLE_DIR: ${{ github.workspace }}/build/web
           SMOKE_LOCALE: "C"
-        run: BASE_PATH="/${GITHUB_REPOSITORY#*/}/" node smoke.mjs
+        run: BASE_PATH="${BASE_HREF}" node smoke.mjs
 
       # Negative control for the step above. On its own that step can go green
       # for the wrong reason — if the engine stops crashing on an invalid
@@ -338,7 +400,7 @@ jobs:
           set -euo pipefail
           control_dir="${RUNNER_TEMP}/web-no-sanitizer"
           control_log="${RUNNER_TEMP}/control-smoke.log"
-          if BUNDLE_DIR="$control_dir" BASE_PATH="/${GITHUB_REPOSITORY#*/}/" node smoke.mjs >"$control_log" 2>&1; then
+          if BUNDLE_DIR="$control_dir" BASE_PATH="${BASE_HREF}" node smoke.mjs >"$control_log" 2>&1; then
             cat "$control_log"
             echo "::error::the bundle passed under locale C without the sanitizer —"
             echo "::error::the guard above is no longer testing this bug (see #227)"
@@ -385,7 +447,7 @@ jobs:
         run: |
           set -euo pipefail
           control_dir="${RUNNER_TEMP}/web-no-sanitizer"
-          base="/${GITHUB_REPOSITORY#*/}/"
+          base="${BASE_HREF}"
           # Deliberately includes the empty string; it is one of the broken
           # tags, and smoke.mjs distinguishes unset from empty for that reason.
           # "<injected tags>|<languages expected after the sanitizer>".
@@ -438,6 +500,8 @@ jobs:
           path: test/web/smoke/smoke-failure.png
           if-no-files-found: ignore
 
+      # Stays on v3 until a bump passes include-hidden-files: v4 drops every
+      # dot-folder, and .well-known/ (App Links, #951) with it.
       - name: Upload Pages artifact
         if: inputs.upload-pages-artifact
         uses: actions/upload-pages-artifact@v3

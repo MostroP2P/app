@@ -1,0 +1,80 @@
+# Copy of the workflow MostroP2P/app-web runs, as .github/workflows/deploy-pages.yml
+# there. Kept here so it is reviewed with the build it calls
+# (test/web/pages_bundle_test.dart holds the two in step). See README.md.
+#
+# app-web holds no app code. It publishes https://app.mostro.network/ (#958):
+# the commit MostroP2P/app just deployed to mostro.network/app/, built by the
+# same reusable web-build.yml at the origin root.
+
+name: Deploy app.mostro.network
+
+on:
+  # Sent by MostroP2P/app's deploy-pages.yml after each successful deploy.
+  repository_dispatch:
+    types: [app-deployed]
+  # Redeploy by hand: a full 40-character commit of MostroP2P/app.
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: MostroP2P/app commit to deploy (40 hex characters)
+        required: true
+        type: string
+
+permissions: {}
+
+# A newer commit queues behind the one publishing, never cancels it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # The commit reaches checkout as a ref: refuse anything but a full SHA, so a
+  # branch or tag name can never be what gets published.
+  resolve:
+    name: Resolve the commit
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - id: sha
+        env:
+          DISPATCHED: ${{ github.event.client_payload.sha }}
+          TYPED: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          sha="${DISPATCHED:-$TYPED}"
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::not a full commit SHA: [$sha]"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build web bundle
+    needs: resolve
+    # @main: `uses` cannot take an expression, so the workflow definition is
+    # main's while the code built is the resolved commit — the same one, since
+    # the dispatch is sent right after main deployed it.
+    uses: MostroP2P/app/.github/workflows/web-build.yml@main
+    permissions:
+      contents: read
+    with:
+      repository: MostroP2P/app
+      ref: ${{ needs.resolve.outputs.sha }}
+      base-href: /
+      upload-pages-artifact: true
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

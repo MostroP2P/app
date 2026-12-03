@@ -281,6 +281,115 @@ void main() {
     });
   });
 
+  group('second origin, app.mostro.network (#958)', () {
+    final appWeb = File('tool/app_web/deploy-pages.yml');
+
+    test('takes the base path as an input, not from the repository name', () {
+      // Arrange
+      final yaml = webBuild.readAsStringSync();
+
+      // Act — the repository name is only the default, resolved once.
+      final derivations = RegExp(r'#\*/\}').allMatches(yaml).length;
+
+      // Assert — app-web builds the same app at "/", and its repository name
+      // would give it "/app-web/": every asset would 404.
+      expect(yaml, contains('base-href:'));
+      expect(derivations, 1);
+      expect(yaml, contains(r'--base-href "${BASE_HREF}"'));
+      expect(yaml, contains(r'BASE_PATH="${BASE_HREF}" node smoke.mjs'));
+      expect(yaml, contains(r'base href=\"${BASE_HREF}\"'));
+    });
+
+    test('refuses a base path that is not slash-delimited', () {
+      // Arrange
+      final yaml = webBuild.readAsStringSync();
+
+      // Act / Assert — "app" or "/app" builds, deploys and 404s every asset.
+      expect(yaml, contains(r'=~ ^/([A-Za-z0-9._-]+/)*$'));
+    });
+
+    test('checks out the repository and commit it is given', () {
+      // Arrange
+      final yaml = webBuild.readAsStringSync();
+
+      // Act / Assert — called from app-web, a bare checkout would fetch
+      // app-web itself, which holds no app code.
+      expect(
+        yaml,
+        contains(r'repository: ${{ inputs.repository || github.repository }}'),
+      );
+      expect(yaml, contains(r'ref: ${{ inputs.ref }}'));
+    });
+
+    test('smoke-tests the bundle at the origin root as well', () {
+      // Arrange
+      final yaml = webBuild.readAsStringSync();
+
+      // Act / Assert — app.mostro.network serves the bundle at "/": a pull
+      // request that only works under a sub-path must fail here, not there.
+      expect(yaml, contains('Smoke test the bundle at the origin root (#958)'));
+      expect(yaml, contains('BASE_PATH="/" node smoke.mjs'));
+    });
+
+    test('keeps dot-folders in the Pages artifact', () {
+      // Arrange
+      final yaml = webBuild.readAsStringSync();
+      final major = int.parse(
+        RegExp(
+          r'actions/upload-pages-artifact@v(\d+)',
+        ).firstMatch(yaml)!.group(1)!,
+      );
+
+      // Act / Assert — v4 drops hidden files, v5 keeps them only when asked:
+      // .well-known/ (App Links, #951) would vanish from the deploy.
+      if (major >= 4) {
+        expect(major, greaterThanOrEqualTo(5));
+        expect(yaml, contains('include-hidden-files: true'));
+      }
+    });
+
+    test('the deploy hands its commit to app-web only when configured', () {
+      // Arrange
+      final yaml = deploy.readAsStringSync();
+      final start = yaml.indexOf('  dispatch-app-web:');
+
+      // Act
+      final job = start < 0 ? '' : yaml.substring(start);
+
+      // Assert — after a successful deploy, with a token scoped to app-web
+      // alone, and never on a fork that has no second origin.
+      expect(job, contains('needs: deploy'));
+      expect(job, contains("vars.APP_WEB_REPOSITORY != ''"));
+      expect(job, contains('secrets.APP_WEB_DISPATCH_TOKEN'));
+      expect(job, contains('permissions: {}'));
+      expect(job, contains('event_type=app-deployed'));
+      expect(job, contains(r'client_payload[sha]=${GITHUB_SHA}'));
+    });
+
+    test("app-web's workflow builds the dispatched commit at the root", () {
+      // Arrange
+      final yaml = appWeb.existsSync() ? appWeb.readAsStringSync() : '';
+
+      // Act / Assert — the build stays defined in web-build.yml; app-web only
+      // says which commit and which base path.
+      expect(yaml, contains('types: [app-deployed]'));
+      expect(
+        yaml,
+        contains('uses: MostroP2P/app/.github/workflows/web-build.yml@main'),
+      );
+      expect(yaml, contains('repository: MostroP2P/app'));
+      expect(
+        yaml,
+        contains(r'DISPATCHED: ${{ github.event.client_payload.sha }}'),
+      );
+      expect(yaml, contains(r'=~ ^[0-9a-f]{40}$'));
+      expect(yaml, contains(r'ref: ${{ needs.resolve.outputs.sha }}'));
+      expect(yaml, contains('base-href: /'));
+      expect(yaml, contains('upload-pages-artifact: true'));
+      expect(yaml, contains('uses: actions/deploy-pages@v4'));
+    });
+  });
+
   group('CI', () {
     test('runs the shared web build on pull requests', () {
       // Arrange
