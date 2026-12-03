@@ -247,6 +247,9 @@ async fn on_pool_online() {
     // Project announcements (specs/006 §5.1), last: nothing above waits for
     // them. With an empty allowlist this does nothing at all.
     crate::nostr::announcement_reader::subscribe_announcements().await;
+    // Whether a newer release is out (specs/007). Detached: the lookup waits
+    // on relays, one of them outside the pool, and nothing here may.
+    crate::rt::spawn(crate::api::app_update::check_for_update());
 }
 
 /// Add a new relay and connect to it.
@@ -577,6 +580,9 @@ async fn run_resync() -> ResyncOutcome {
     crate::api::disputes::resubscribe_active_dispute_chats().await;
     // Also the foreground re-check of the announcement cache (specs/006 §5.4).
     crate::nostr::announcement_reader::subscribe_announcements().await;
+    // And of the latest release (specs/007), detached and at most one
+    // lookup every few hours.
+    crate::rt::spawn(crate::api::app_update::check_for_update());
     // Whatever a relay that is up right now still lacks. The ones still
     // reconnecting get theirs from the repair task as they connect, so a pass
     // that ran offline no longer leaves the session deaf.
@@ -1294,6 +1300,21 @@ mod tests {
             subscribe.expect("subscribes the book") < capabilities.expect("fetches capabilities"),
             "a slow relay must not hold the order book behind the capability fetch"
         );
+    }
+
+    #[test]
+    fn the_release_lookup_never_holds_the_startup_back() {
+        // Arrange: the lookup connects to a relay outside the pool and waits
+        // up to ten seconds for it.
+        let body = on_pool_online_body();
+
+        // Act
+        let subscribe = body.find("subscribe_orders().await");
+        let lookup = body.find("crate::rt::spawn(crate::api::app_update::check_for_update())");
+
+        // Assert: detached, and after the book.
+        assert!(subscribe.expect("subscribes the book") < lookup.expect("looks the release up"));
+        assert!(!body.contains("check_for_update().await"));
     }
 
     #[test]

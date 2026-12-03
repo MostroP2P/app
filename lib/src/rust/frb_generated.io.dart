@@ -5,6 +5,7 @@
 
 import 'api.dart';
 import 'api/announcements.dart';
+import 'api/app_update.dart';
 import 'api/bond.dart';
 import 'api/cashu.dart';
 import 'api/disputes.dart';
@@ -53,6 +54,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_AttachmentProgressStreamPtr =>
       wire._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStreamPtr;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_AvailableUpdateStreamPtr =>
+      wire._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStreamPtr;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_BondClaimStreamPtr =>
@@ -167,6 +172,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AttachmentProgressStream
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStream(
+    dynamic raw,
+  );
+
+  @protected
+  AvailableUpdateStream
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
     dynamic raw,
   );
 
@@ -333,6 +344,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AvailableUpdateStream
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    dynamic raw,
+  );
+
+  @protected
   BondClaimStream
   dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     dynamic raw,
@@ -495,6 +512,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AvailableUpdateStream
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    dynamic raw,
+  );
+
+  @protected
   BondClaimStream
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     dynamic raw,
@@ -642,6 +665,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AndroidAbi dco_decode_android_abi(dynamic raw);
+
+  @protected
   AnnouncementInfo dco_decode_announcement_info(dynamic raw);
 
   @protected
@@ -658,6 +684,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AttachmentInfo dco_decode_attachment_info(dynamic raw);
+
+  @protected
+  AvailableUpdate dco_decode_available_update(dynamic raw);
 
   @protected
   Bolt11Summary dco_decode_bolt_11_summary(dynamic raw);
@@ -696,7 +725,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  AndroidAbi dco_decode_box_autoadd_android_abi(dynamic raw);
+
+  @protected
   AttachmentInfo dco_decode_box_autoadd_attachment_info(dynamic raw);
+
+  @protected
+  AvailableUpdate dco_decode_box_autoadd_available_update(dynamic raw);
 
   @protected
   Bolt11Summary dco_decode_box_autoadd_bolt_11_summary(dynamic raw);
@@ -985,7 +1020,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  AndroidAbi? dco_decode_opt_box_autoadd_android_abi(dynamic raw);
+
+  @protected
   AttachmentInfo? dco_decode_opt_box_autoadd_attachment_info(dynamic raw);
+
+  @protected
+  AvailableUpdate? dco_decode_opt_box_autoadd_available_update(dynamic raw);
 
   @protected
   Bolt11Summary? dco_decode_opt_box_autoadd_bolt_11_summary(dynamic raw);
@@ -1265,6 +1306,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AvailableUpdateStream
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BondClaimStream
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     SseDeserializer deserializer,
@@ -1423,6 +1470,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AttachmentProgressStream
   sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStream(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AvailableUpdateStream
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
     SseDeserializer deserializer,
   );
 
@@ -1589,6 +1642,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AvailableUpdateStream
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BondClaimStream
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     SseDeserializer deserializer,
@@ -1736,6 +1795,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AndroidAbi sse_decode_android_abi(SseDeserializer deserializer);
+
+  @protected
   AnnouncementInfo sse_decode_announcement_info(SseDeserializer deserializer);
 
   @protected
@@ -1754,6 +1816,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AttachmentInfo sse_decode_attachment_info(SseDeserializer deserializer);
+
+  @protected
+  AvailableUpdate sse_decode_available_update(SseDeserializer deserializer);
 
   @protected
   Bolt11Summary sse_decode_bolt_11_summary(SseDeserializer deserializer);
@@ -1792,7 +1857,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  AndroidAbi sse_decode_box_autoadd_android_abi(SseDeserializer deserializer);
+
+  @protected
   AttachmentInfo sse_decode_box_autoadd_attachment_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AvailableUpdate sse_decode_box_autoadd_available_update(
     SseDeserializer deserializer,
   );
 
@@ -2143,7 +2216,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  AndroidAbi? sse_decode_opt_box_autoadd_android_abi(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   AttachmentInfo? sse_decode_opt_box_autoadd_attachment_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AvailableUpdate? sse_decode_opt_box_autoadd_available_update(
     SseDeserializer deserializer,
   );
 
@@ -2498,6 +2581,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    AvailableUpdateStream self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     BondClaimStream self,
     SseSerializer serializer,
@@ -2682,6 +2772,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStream(
     AttachmentProgressStream self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    AvailableUpdateStream self,
     SseSerializer serializer,
   );
 
@@ -2876,6 +2973,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    AvailableUpdateStream self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBondClaimStream(
     BondClaimStream self,
     SseSerializer serializer,
@@ -3046,6 +3150,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_android_abi(AndroidAbi self, SseSerializer serializer);
+
+  @protected
   void sse_encode_announcement_info(
     AnnouncementInfo self,
     SseSerializer serializer,
@@ -3075,6 +3182,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_attachment_info(
     AttachmentInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_available_update(
+    AvailableUpdate self,
     SseSerializer serializer,
   );
 
@@ -3127,8 +3240,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_android_abi(
+    AndroidAbi self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_attachment_info(
     AttachmentInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_available_update(
+    AvailableUpdate self,
     SseSerializer serializer,
   );
 
@@ -3616,8 +3741,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_android_abi(
+    AndroidAbi? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_attachment_info(
     AttachmentInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_available_update(
+    AvailableUpdate? self,
     SseSerializer serializer,
   );
 
@@ -4117,6 +4254,40 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStream =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAttachmentProgressStreamPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStreamPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_mostro_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStreamPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStreamPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_mostro_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStream =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAvailableUpdateStreamPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void

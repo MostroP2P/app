@@ -1,4 +1,5 @@
 pub mod announcements;
+pub mod app_update;
 pub mod bond;
 pub mod bridge_handler;
 pub mod cashu;
