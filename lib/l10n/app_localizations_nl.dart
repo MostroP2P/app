@@ -1407,24 +1407,24 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notificationsBellUpdateAvailable =>
-      'Meldingen, er is een nieuwe versie beschikbaar';
+      'Meldingen, er is een nieuwe versie van de app beschikbaar';
 
   @override
   String updateBannerTitle(String version) {
-    return 'Mostro $version is beschikbaar';
+    return 'Nieuwe versie van de app beschikbaar: $version';
   }
 
   @override
-  String get updateBannerSubtitle => 'Tik om de app bij te werken.';
+  String get updateBannerSubtitle => 'Tik om bij te werken.';
 
   @override
-  String updateSheetTitle(String version) {
-    return 'Bijwerken naar Mostro $version';
+  String updateDialogTitle(String version) {
+    return 'Werk de app bij naar versie $version';
   }
 
   @override
-  String updateSheetBody(String installed) {
-    return 'Dit apparaat heeft versie $installed.';
+  String updateDialogBody(String installed) {
+    return 'Je hebt versie $installed geïnstalleerd.';
   }
 
   @override
@@ -1435,6 +1435,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get updateOpenReleasePage => 'De release op GitHub bekijken';
+
+  @override
+  String get updateNotNow => 'Niet nu';
 
   @override
   String get updateLinkFailed => 'De link kon niet worden geopend.';

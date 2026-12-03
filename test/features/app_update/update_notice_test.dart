@@ -5,7 +5,8 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/install_source.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/app_update/providers/available_update_provider.dart';
-import 'package:mostro/features/app_update/widgets/update_sheet.dart';
+import 'package:mostro/features/app_update/widgets/update_dialog.dart';
+import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/features/notifications/models/notification_model.dart';
 import 'package:mostro/features/notifications/providers/notifications_provider.dart';
 import 'package:mostro/features/notifications/screens/notifications_screen.dart';
@@ -15,7 +16,7 @@ import 'package:mostro/l10n/app_localizations_en.dart';
 import 'package:mostro/src/rust/api/app_update.dart';
 
 /// specs/007-update-notice §5: the fixed banner in Notifications and the
-/// sheet it opens.
+/// dialog it opens.
 
 final _en = AppLocalizationsEn();
 
@@ -99,9 +100,7 @@ void main() {
     ) async {
       await _pumpScreen(tester, update: _update(), backup: true);
 
-      final backup = tester.getTopLeft(
-        find.text(_en.youMustBackUpYourAccount),
-      );
+      final backup = tester.getTopLeft(find.text(_en.youMustBackUpYourAccount));
       final update = tester.getTopLeft(find.byKey(_banner));
       expect(backup.dy, lessThan(update.dy));
     });
@@ -145,8 +144,8 @@ void main() {
       await tester.tap(find.byKey(_banner));
       await tester.pumpAndSettle();
 
-      expect(find.text(_en.updateSheetTitle('2.2.0')), findsOneWidget);
-      expect(find.text(_en.updateSheetBody('2.1.3')), findsOneWidget);
+      expect(find.text(_en.updateDialogTitle('2.2.0')), findsOneWidget);
+      expect(find.text(_en.updateDialogBody('2.1.3')), findsOneWidget);
       expect(find.text(_en.updateOpenZapstore), findsOneWidget);
       expect(find.text(_en.updateOpenReleasePage), findsOneWidget);
       expect(find.text(_en.updateDownloadApk), findsNothing);
@@ -177,7 +176,7 @@ void main() {
     });
   });
 
-  testWidgets('the banners and the sheet fit in German at 2x text, 320 dp', (
+  testWidgets('the banners and the dialog fit in German at 2x text, 320 dp', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -200,11 +199,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(MostroDialog), findsOneWidget);
   });
 
-  group('the sheet', () {
-    Future<List<Uri>> pumpSheet(
+  group('the dialog', () {
+    Future<List<Uri>> pumpDialog(
       WidgetTester tester, {
       required bool opens,
     }) async {
@@ -216,7 +215,7 @@ void main() {
               builder:
                   (context) => TextButton(
                     onPressed:
-                        () => showUpdateSheet(
+                        () => showUpdateDialog(
                           context: context,
                           update: _update(),
                           installer: null,
@@ -237,7 +236,7 @@ void main() {
     }
 
     testWidgets('opens the APK of this build and closes', (tester) async {
-      final opened = await pumpSheet(tester, opens: true);
+      final opened = await pumpDialog(tester, opens: true);
 
       await tester.tap(find.text(_en.updateDownloadApk));
       await tester.pumpAndSettle();
@@ -248,11 +247,21 @@ void main() {
           'mostro-v2.2.0-arm64-v8a.apk',
         ),
       ]);
-      expect(find.text(_en.updateSheetTitle('2.2.0')), findsNothing);
+      expect(find.text(_en.updateDialogTitle('2.2.0')), findsNothing);
+    });
+
+    testWidgets('"Not now" closes it and opens nothing', (tester) async {
+      final opened = await pumpDialog(tester, opens: true);
+
+      await tester.tap(find.text(_en.updateNotNow));
+      await tester.pumpAndSettle();
+
+      expect(opened, isEmpty);
+      expect(find.text(_en.updateDialogTitle('2.2.0')), findsNothing);
     });
 
     testWidgets('opens the release page from its link', (tester) async {
-      final opened = await pumpSheet(tester, opens: true);
+      final opened = await pumpDialog(tester, opens: true);
 
       await tester.tap(find.text(_en.updateOpenReleasePage));
       await tester.pumpAndSettle();
@@ -263,7 +272,7 @@ void main() {
     });
 
     testWidgets('says so when the link cannot be opened', (tester) async {
-      await pumpSheet(tester, opens: false);
+      await pumpDialog(tester, opens: false);
 
       await tester.tap(find.text(_en.updateDownloadApk));
       await tester.pumpAndSettle();

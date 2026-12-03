@@ -18,10 +18,10 @@ Future<bool> _openOutside(Uri url) async {
   }
 }
 
-/// The sheet the update banner opens (specs/007-update-notice §5): where to
+/// The dialog the update banner opens (specs/007-update-notice §5): where to
 /// get [update] from, the place suggested for this install first. The
 /// release page on GitHub is always one of them.
-Future<void> showUpdateSheet({
+Future<void> showUpdateDialog({
   required BuildContext context,
   required AvailableUpdate update,
   required String? installer,
@@ -34,13 +34,13 @@ Future<void> showUpdateSheet({
   );
   final messenger = ScaffoldMessenger.of(context);
 
-  return showMostroSheet<void>(
+  return showMostroDialog<void>(
     context: context,
-    builder: (sheetContext) {
-      final l10n = AppLocalizations.of(sheetContext);
+    builder: (dialogContext) {
+      final l10n = AppLocalizations.of(dialogContext);
 
       Future<void> follow(UpdateLink link) async {
-        Navigator.of(sheetContext).pop();
+        Navigator.of(dialogContext).pop();
         if (await open(link.url)) return;
         messenger.showSnackBar(
           SnackBar(
@@ -56,13 +56,19 @@ Future<void> showUpdateSheet({
         UpdateSource.releasePage => l10n.updateOpenReleasePage,
       };
 
-      return MostroSheet(
-        title: l10n.updateSheetTitle(update.version),
-        body: l10n.updateSheetBody(update.installed),
+      return MostroDialog(
+        icon: Icons.system_update_alt_rounded,
+        title: l10n.updateDialogTitle(update.version),
+        body: l10n.updateDialogBody(update.installed),
         primary: ModalAction(
           label: labelOf(links.primary),
           onPressed: () => follow(links.primary),
           automationId: 'update-${links.primary.source.name}',
+        ),
+        secondary: ModalAction(
+          label: l10n.updateNotNow,
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          automationId: 'update-not-now',
         ),
         links: [
           for (final link in links.others)

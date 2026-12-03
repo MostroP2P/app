@@ -1403,24 +1403,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsBellUpdateAvailable =>
-      'Notificaciones, hay una nueva versión disponible';
+      'Notificaciones, hay una nueva versión de la app';
 
   @override
   String updateBannerTitle(String version) {
-    return 'Mostro $version está disponible';
+    return 'Nueva versión de la app disponible: $version';
   }
 
   @override
-  String get updateBannerSubtitle => 'Toca para actualizar la app.';
+  String get updateBannerSubtitle => 'Toca para actualizar.';
 
   @override
-  String updateSheetTitle(String version) {
-    return 'Actualiza a Mostro $version';
+  String updateDialogTitle(String version) {
+    return 'Actualiza la app a la versión $version';
   }
 
   @override
-  String updateSheetBody(String installed) {
-    return 'Este dispositivo tiene la versión $installed.';
+  String updateDialogBody(String installed) {
+    return 'Tienes instalada la versión $installed.';
   }
 
   @override
@@ -1431,6 +1431,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateOpenReleasePage => 'Ver la versión en GitHub';
+
+  @override
+  String get updateNotNow => 'Ahora no';
 
   @override
   String get updateLinkFailed => 'No se pudo abrir el enlace.';

@@ -10,7 +10,7 @@ import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/app_update.dart' show AvailableUpdate;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/app_update/providers/available_update_provider.dart';
-import 'package:mostro/features/app_update/widgets/update_sheet.dart';
+import 'package:mostro/features/app_update/widgets/update_dialog.dart';
 import 'package:mostro/features/notifications/models/notification_model.dart';
 import 'package:mostro/features/notifications/models/notification_view_rules.dart';
 import 'package:mostro/features/notifications/providers/notifications_provider.dart';
@@ -214,7 +214,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _openUpdate(BuildContext context, AvailableUpdate update) async {
     final installer = await ref.read(installerPackageProvider.future);
     if (!context.mounted) return;
-    await showUpdateSheet(
+    await showUpdateDialog(
       context: context,
       update: update,
       installer: installer,

@@ -84,10 +84,7 @@ void main() {
   test('the APK names are the ones a release uploads', () {
     final uploaded = releaseAssetNames('v$version');
 
-    expect(
-      apkAssetName(version, AndroidAbi.arm64V8A),
-      uploaded['android-v8'],
-    );
+    expect(apkAssetName(version, AndroidAbi.arm64V8A), uploaded['android-v8']);
     expect(
       apkAssetName(version, AndroidAbi.armeabiV7A),
       uploaded['android-v7'],

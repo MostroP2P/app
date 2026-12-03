@@ -5,8 +5,8 @@
 **Status**: Built — the reader in `rust/src/nostr/app_update.rs`, the stored version and the
 bridge in `rust/src/api/app_update.rs`, the links in
 `lib/features/app_update/update_links.dart`, the banner in
-`lib/features/notifications/screens/notifications_screen.dart`, the sheet in
-`lib/features/app_update/widgets/update_sheet.dart`
+`lib/features/notifications/screens/notifications_screen.dart`, the dialog in
+`lib/features/app_update/widgets/update_dialog.dart`
 **Input**: When a new release is published, the app says so and takes the user to it.
 **Issue**: [#952](https://github.com/MostroP2P/app/issues/952)
 
@@ -123,7 +123,8 @@ Nothing interrupts: no dialog, no snack bar, no takeover on launch (specs/006 §
 
 ### 5.3 Where it sends the user
 
-Tapping the banner opens a sheet with one suggested place and the others as links.
+Tapping the banner opens a centred dialog (`MostroDialog`) with one suggested place as its
+answer, the others as links, and "Not now" as the way out — the banner stays.
 
 | Install | Suggested | Also |
 |---|---|---|

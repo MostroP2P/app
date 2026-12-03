@@ -2517,50 +2517,56 @@ abstract class AppLocalizations {
   /// Semantic label of the bell while a newer release of the app is out
   ///
   /// In en, this message translates to:
-  /// **'Notifications, a new version is available'**
+  /// **'Notifications, a new version of the app is available'**
   String get notificationsBellUpdateAvailable;
 
   /// Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0
   ///
   /// In en, this message translates to:
-  /// **'Mostro {version} is available'**
+  /// **'New app version available: {version}'**
   String updateBannerTitle(String version);
 
   /// Second line of the update banner
   ///
   /// In en, this message translates to:
-  /// **'Tap to update the app.'**
+  /// **'Tap to update.'**
   String get updateBannerSubtitle;
 
-  /// Title of the sheet the update banner opens; version is like 2.2.0
+  /// Title of the dialog the update banner opens; version is like 2.2.0
   ///
   /// In en, this message translates to:
-  /// **'Update to Mostro {version}'**
-  String updateSheetTitle(String version);
+  /// **'Update the app to version {version}'**
+  String updateDialogTitle(String version);
 
-  /// Body of the update sheet: the version installed now
+  /// Body of the update dialog: the version installed now
   ///
   /// In en, this message translates to:
-  /// **'This device has version {installed}.'**
-  String updateSheetBody(String installed);
+  /// **'You have version {installed} installed.'**
+  String updateDialogBody(String installed);
 
-  /// Update sheet action that opens the app's page in Zapstore, an app store (proper noun)
+  /// Update dialog action that opens the app's page in Zapstore, an app store (proper noun)
   ///
   /// In en, this message translates to:
   /// **'Open in Zapstore'**
   String get updateOpenZapstore;
 
-  /// Update sheet action that downloads the Android APK of the new version
+  /// Update dialog action that downloads the Android APK of the new version
   ///
   /// In en, this message translates to:
   /// **'Download the APK'**
   String get updateDownloadApk;
 
-  /// Update sheet link to the release page on GitHub
+  /// Update dialog link to the release page on GitHub
   ///
   /// In en, this message translates to:
   /// **'See the release on GitHub'**
   String get updateOpenReleasePage;
+
+  /// Way out of the update dialog: closes it without opening a link; the banner stays
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateNotNow;
 
   /// Snack bar when an update link could not be opened
   ///

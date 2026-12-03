@@ -1391,24 +1391,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsBellUpdateAvailable =>
-      'Notifications, a new version is available';
+      'Notifications, a new version of the app is available';
 
   @override
   String updateBannerTitle(String version) {
-    return 'Mostro $version is available';
+    return 'New app version available: $version';
   }
 
   @override
-  String get updateBannerSubtitle => 'Tap to update the app.';
+  String get updateBannerSubtitle => 'Tap to update.';
 
   @override
-  String updateSheetTitle(String version) {
-    return 'Update to Mostro $version';
+  String updateDialogTitle(String version) {
+    return 'Update the app to version $version';
   }
 
   @override
-  String updateSheetBody(String installed) {
-    return 'This device has version $installed.';
+  String updateDialogBody(String installed) {
+    return 'You have version $installed installed.';
   }
 
   @override
@@ -1419,6 +1419,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateOpenReleasePage => 'See the release on GitHub';
+
+  @override
+  String get updateNotNow => 'Not now';
 
   @override
   String get updateLinkFailed => 'Could not open the link.';
