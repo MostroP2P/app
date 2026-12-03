@@ -229,8 +229,58 @@ void main() {
       expect(zapstore, contains(r'echo "publish=false" >> "$GITHUB_OUTPUT"'));
       expect(
         zapstore.split("if: steps.latest.outputs.publish == 'true'").length - 1,
-        3,
-        reason: 'the secret check, installing and running zsp wait for it',
+        5,
+        reason:
+            'the secret check, installing and running zsp, and the two '
+            'steps that copy the release event wait for it',
+      );
+    });
+
+    test('copies the release event to the default relays after zsp', () {
+      // Arrange
+      final zapstore = job('zapstore');
+
+      // Assert — the app looks for the event on its own relays, and zsp
+      // writes it to Zapstore's only (specs/007-update-notice §6).
+      final publish = zapstore.indexOf('run: zsp publish');
+      final copy = zapstore.indexOf(
+        r'run: node tool/release/copy_release_event.mjs "$TAG"',
+      );
+      expect(publish, isNonNegative);
+      expect(copy, greaterThan(publish));
+      expect(File('tool/release/copy_release_event.mjs').existsSync(), isTrue);
+    });
+
+    test('a relay that refuses the release event does not fail the release', () {
+      // Arrange
+      final zapstore = job('zapstore');
+      final copy = zapstore.substring(
+        zapstore.indexOf('name: Copy the release event to the default relays'),
+      );
+
+      // Assert — the app reads Zapstore's relay too, so the copy is a
+      // convenience; and it is already signed, so the step gets no secret.
+      expect(copy, contains('continue-on-error: true'));
+      expect(copy, isNot(contains('secrets.')));
+    });
+
+    test('the copy reads the relays, the publisher and the app id it uses', () {
+      // Act
+      final script =
+          File('tool/release/copy_release_event.mjs').readAsStringSync();
+
+      // Assert — one list of relays, one key, one app id in the repository:
+      // the script reads them from where the app defines them.
+      expect(script, contains("read('rust/src/config.rs')"));
+      expect(script, contains("read('zapstore.yaml')"));
+      expect(script, contains("read('rust/src/nostr/app_update.rs')"));
+      expect(
+        File('rust/src/config.rs').readAsStringSync(),
+        contains('pub const DEFAULT_RELAYS: &[&str] = &['),
+      );
+      expect(
+        File('rust/src/nostr/app_update.rs').readAsStringSync(),
+        contains('pub const APP_ID: &str = "foundation.mostro.app";'),
       );
     });
 
