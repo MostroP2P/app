@@ -62,6 +62,14 @@ NodeLinkTarget _target(String pubkey, {required bool trusted}) =>
       isActive: pubkey == _active,
     );
 
+/// The trusted node, as the core reports it once it is the active one.
+const _activeTrusted = NodeLinkTarget(
+  nodePubkey: _trusted,
+  nodeNpub: 'npub1far',
+  isTrusted: true,
+  isActive: true,
+);
+
 /// Serves [_registry] and records the node changes it is asked for.
 class _FakeNodes extends MostroNodesNotifier {
   _FakeNodes({this.failSelect = false, this.selectGate});
@@ -102,6 +110,7 @@ Future<_FakeNodes> _pump(
   bool? tradeInProgress = false,
   bool failSelect = false,
   Future<void>? selectGate,
+  Future<void>? restoreGate,
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(360, 900),
@@ -128,6 +137,7 @@ Future<_FakeNodes> _pump(
       mostroPubkeyProvider.overrideWith((ref) => _active),
       restoreAfterNodeSwitchProvider.overrideWithValue((_) async {
         _restores++;
+        await restoreGate;
       }),
     ],
   );
@@ -227,11 +237,30 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('a failed change says so and offers a retry', (tester) async {
-      // Act
+    testWidgets('a failed change that went through restores at once', (
+      tester,
+    ) async {
+      // Act — the switch failed after the choice was persisted.
       await _pump(
         tester,
-        answer: _target(_trusted, trusted: true),
+        answers: [_target(_trusted, trusted: true), _activeTrusted],
+        failSelect: true,
+      );
+
+      // Assert
+      expect(_restores, 1);
+      expect(find.text(_en.retry), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('a failed change says so and offers a retry', (tester) async {
+      // Act — the core then confirms the node did not change.
+      await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          _target(_trusted, trusted: true),
+        ],
         failSelect: true,
       );
 
@@ -408,25 +437,108 @@ void main() {
       expect(_restores, 1);
       expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
     });
+
+    testWidgets('a failed switch that went through restores before it', (
+      tester,
+    ) async {
+      // Arrange — the switch is running, and will fail after persisting.
+      final gate = Completer<void>();
+      await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          _activeTrusted,
+          _target(_impostor, trusted: false),
+        ],
+        failSelect: true,
+        selectGate: gate.future,
+      );
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+      gate.complete();
+      await _settle(tester);
+
+      // Assert
+      expect(_restores, 1);
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+    });
+
+    testWidgets('a retried restore finishes first', (tester) async {
+      // Arrange — a retry is restoring after a switch that went through.
+      final restoring = Completer<void>();
+      await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          Exception('unreadable'),
+          _activeTrusted,
+          _target(_impostor, trusted: false),
+        ],
+        failSelect: true,
+        restoreGate: restoring.future,
+      );
+      await tester.tap(find.text(_en.retry));
+      await _settle(tester);
+      expect(_restores, 1);
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+      final shownDuringRestore = find
+          .text(_en.nodeLinkUntrustedTitle)
+          .evaluate()
+          .isNotEmpty;
+      restoring.complete();
+      await _settle(tester);
+
+      // Assert
+      expect(shownDuringRestore, isFalse);
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+    });
+
+    testWidgets('closes the question the first link asked', (tester) async {
+      // Arrange — the first link asks before leaving a trade behind.
+      final nodes = await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          _target(_impostor, trusted: false),
+        ],
+        tradeInProgress: true,
+      );
+      final question = find.text(
+        _en.nodeSwitchConfirmBody('Home node', 'Far node'),
+      );
+      expect(question, findsOneWidget);
+
+      // Act
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+
+      // Assert
+      expect(question, findsNothing);
+      expect(nodes.selected, isEmpty);
+      expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
+    });
   });
 
   testWidgets('a retry that finds a failed switch went through restores', (
     tester,
   ) async {
-    // Arrange — the switch failed after the choice was persisted.
+    // Arrange — the switch failed, and whether it went through could not be
+    // told then.
     await _pump(
       tester,
       answers: [
         _target(_trusted, trusted: true),
-        const NodeLinkTarget(
-          nodePubkey: _trusted,
-          nodeNpub: 'npub1far',
-          isTrusted: true,
-          isActive: true,
-        ),
+        Exception('unreadable'),
+        _activeTrusted,
       ],
       failSelect: true,
     );
+    expect(find.text(_en.retry), findsOneWidget);
 
     // Act
     await tester.tap(find.text(_en.retry));
