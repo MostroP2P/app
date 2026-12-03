@@ -116,7 +116,7 @@ relay accepts is an error, not a silent success.
 The switch sends no trade message to either node; outside full privacy mode
 it asks the new node for the user's reputation (`UserInfo`). Once it returns,
 the app restores the account on the new node when the switch came from
-Settings or an order link (FR-058b, #813): that restore runs after the
+Settings, an order link or a node link (FR-058b, #813): that restore runs after the
 subscriptions are re-targeted and the PoW is refreshed. Pass
 `DEFAULT_MOSTRO_PUBKEY` to return to the default node.
 
@@ -159,6 +159,33 @@ input), `InvalidPubkey`, `NodeAlreadyExists` (trusted or already added),
 ### remove_custom_mostro_node(pubkey: String) → ()
 Removes a user-added node; removing an absent one is a no-op.
 **Errors**: `CannotRemoveActiveNode`, `NodeIsTrusted`, `NotInitialized`.
+
+### resolve_node_link(node: String) → NodeLinkTarget (`api/node_link.rs`)
+Reads the node a node link names (`#/node?mostro=<npub | hex>`, FR-058d,
+#949; see `docs/DEEP_LINKS.md`). `node` is the link's `mostro=` value, a
+64-char hex pubkey or an `npub`. Changes nothing: no node is added, selected
+or fetched, and no relay is asked.
+
+**Returns**:
+```text
+NodeLinkTarget {
+  node_pubkey: String   # 64-char lowercase hex
+  node_npub: String     # the same key; the only way an untrusted node is shown
+  is_trusted: bool      # in config::TRUSTED_MOSTRO_NODES: the link may change to it
+  is_active: bool       # already the active node
+}
+```
+
+Trust is the compiled-in registry alone: a node the user added by hand is
+not trusted here. The caller changes to a trusted node through
+`set_active_mostro_node`, the Settings path, then restores (FR-058b). It
+never changes to any other node from a link, and never shows that node's
+kind 0 name or picture. After a switch that reports failure, the caller
+resolves the target's key again to learn whether the choice was persisted
+(`is_active`), and restores if it was.
+
+**Errors**: `InvalidNodeLink` when the value is not a public key (an `nsec`
+included).
 
 ### refresh_mostro_node_metadata() → Vec<MostroNodeEntry>
 Fetches kind 0 profile events for all known nodes in one relay query (10s

@@ -50,23 +50,23 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
   /// The node being changed to, while that happens.
   String? _changingTo;
 
-  /// A trusted node whose switch was reported failed. The failure can come
-  /// after the choice was persisted, so a retry that finds it active still
-  /// owes the user the restore a switch ends with.
-  String? _unfinishedSwitch;
-
   /// Bumped for every link this screen opens. go_router reuses the page when
   /// only the query changes, so work for an earlier link checks it after each
   /// wait and gives up instead of acting on the new one.
   int _attempt = 0;
 
   /// A switch has started: it runs to its end, restore included, whatever
-  /// link comes meanwhile — stopping half way would leave the node changed
-  /// without the restore that goes with it.
+  /// link comes meanwhile and however the user leaves — stopping half way,
+  /// or dropping the screen that owes the restore, would leave the node
+  /// changed without the restore that goes with it.
   bool _switching = false;
 
   /// A new link came while [_switching]; it opens once the switch is done.
   bool _linkChangedDuringSwitch = false;
+
+  /// The user asked to leave while [_switching]; Book opens once the switch
+  /// is done, and a link that came meanwhile is dropped with the screen.
+  bool _leaveWhenDone = false;
 
   /// The question before leaving a trade behind is on screen. A new link
   /// closes it: its answer was about the earlier link's node.
@@ -104,9 +104,7 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     });
   }
 
-  /// Forgets what the earlier link led to and opens the current one. A
-  /// restore still owed ([_unfinishedSwitch]) stays owed: the node it is for
-  /// may be the active one whatever link comes next.
+  /// Forgets what the earlier link led to and opens the current one.
   void _restart() {
     setState(() {
       _failure = null;
@@ -139,11 +137,7 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     }
     if (!mounted || _stale(attempt)) return;
     if (target.isActive) {
-      if (target.isTrusted && _unfinishedSwitch == target.nodePubkey) {
-        await _finishSwitch(attempt, target.nodePubkey);
-      } else {
-        _toBook();
-      }
+      _toBook();
     } else if (!target.isTrusted) {
       setState(() => _untrusted = target);
     } else {
@@ -177,58 +171,42 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
       }
     }
 
-    setState(() => _changingTo = nodeName);
-    _switching = true;
+    setState(() {
+      _changingTo = nodeName;
+      _switching = true;
+    });
+    var changed = true;
     try {
       if (!await switchActiveNode(ref, pubkey)) {
-        final wentThrough = await _activeAfterFailure(pubkey);
-        if (!mounted) return;
-        if (wentThrough != true) {
-          // Not changed, or not known: a retry that finds it active restores.
-          if (wentThrough == null) _unfinishedSwitch = pubkey;
-          if (!_openChangedLink()) _fail(NodeLinkFailure.nodeChangeFailed);
-          return;
-        }
-        // Persisted before it failed: the node did change, and the restore
-        // is owed now, before any link that came meanwhile.
+        // It can fail after the choice was persisted: then the node did
+        // change, and the restore is owed now, before anything else.
+        changed = await _isActiveNode(pubkey);
       }
-      if (!mounted) return;
-      _unfinishedSwitch = null;
-      await afterNodeSwitch(context, ref, nodeName);
+      if (changed && mounted) await afterNodeSwitch(context, ref, nodeName);
     } finally {
-      _switching = false;
+      if (mounted) setState(() => _switching = false);
     }
-    if (!mounted || _openChangedLink()) return;
-    _toBook();
+    if (!mounted) return;
+    if (_leaveWhenDone) {
+      _linkChangedDuringSwitch = false;
+      _toBook();
+    } else if (!_openChangedLink()) {
+      changed ? _toBook() : _fail(NodeLinkFailure.nodeChangeFailed);
+    }
   }
 
-  /// Whether [pubkey] is the active node after its switch reported failure,
-  /// which can come after the choice was persisted; null when the core
-  /// cannot say.
-  Future<bool?> _activeAfterFailure(String pubkey) async {
+  /// Whether [pubkey] is the active node, asked after its switch reported
+  /// failure. The core answers; should it not, the node the app holds does —
+  /// `selectNode` puts the old one back only when persisting failed.
+  Future<bool> _isActiveNode(String pubkey) async {
     try {
       return (await ref.read(nodeLinkResolverProvider)(pubkey)).isActive;
     } catch (e) {
-      debugPrint('[node-link] active node unknown after a failed switch: $e');
-      return null;
+      debugPrint(
+        '[node-link] active node unreadable after a failed switch: $e',
+      );
+      return ref.read(mostroPubkeyProvider) == pubkey;
     }
-  }
-
-  /// The restore a switch reported failed still owes, once the node turned
-  /// out active after all. Like a switch, it runs to its end whatever link
-  /// comes meanwhile.
-  Future<void> _finishSwitch(int attempt, String pubkey) async {
-    final nodes = await _registry();
-    if (!mounted || _stale(attempt)) return;
-    _unfinishedSwitch = null;
-    _switching = true;
-    try {
-      await afterNodeSwitch(context, ref, nodeNameOf(pubkey, nodes));
-    } finally {
-      _switching = false;
-    }
-    if (!mounted || _openChangedLink() || _stale(attempt)) return;
-    _toBook();
   }
 
   /// The node registry, or none when it cannot be read: the trusted node is
@@ -257,6 +235,16 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
 
   /// Book, as a fresh stack: the link screen is not something to come back to.
   void _toBook() => context.go(AppRoute.home);
+
+  /// The way back: Book, or once a switch under way is done (see
+  /// [_switching]).
+  void _leave() {
+    if (_switching) {
+      _leaveWhenDone = true;
+    } else {
+      _toBook();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -318,14 +306,20 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: book.bg,
-      appBar: redesignAppBar(
-        context,
-        title: l10n.nodeLinkTitle,
-        onBack: _toBook,
+    return PopScope(
+      canPop: !_switching,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        backgroundColor: book.bg,
+        appBar: redesignAppBar(
+          context,
+          title: l10n.nodeLinkTitle,
+          onBack: _leave,
+        ),
+        body: body,
       ),
-      body: body,
     );
   }
 }

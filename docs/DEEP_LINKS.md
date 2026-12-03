@@ -133,9 +133,12 @@ reads the key and says whether the node is in the compiled-in trusted registry
 - An unreadable key (`InvalidNodeLink`) is told with nothing to retry.
 - **A second link while the screen is open** closes the question the first
   one asked. A switch already under way finishes first, restore included,
-  and only then does the new link open. That also holds for a switch that
-  reported failure after the node had changed: the core is asked which node
-  is active, and if it is the new one the restore runs as after a success.
+  and only then does the new link open; leaving the screen (back arrow or
+  system back) waits for it the same way, then opens Book. That also holds
+  for a switch that reported failure after the node had changed: the core is
+  asked which node is active (or, should it not answer, the node the app
+  holds decides), and if it is the new one the restore runs as after a
+  success.
 
 A first-run user who opens one goes through the walkthrough instead: the
 first-run redirect does not keep the link.
