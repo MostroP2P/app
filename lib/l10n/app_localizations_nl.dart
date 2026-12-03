@@ -1406,6 +1406,43 @@ class AppLocalizationsNl extends AppLocalizations {
       'Meldingen, een ongelezen beveiligingsupdate';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Meldingen, er is een nieuwe versie van de app beschikbaar';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Nieuwe versie van de app beschikbaar: $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Tik om bij te werken.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'Werk de app bij naar versie $version';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'Je hebt versie $installed geïnstalleerd.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Openen in Zapstore';
+
+  @override
+  String get updateDownloadApk => 'De APK downloaden';
+
+  @override
+  String get updateOpenReleasePage => 'De release op GitHub bekijken';
+
+  @override
+  String get updateNotNow => 'Niet nu';
+
+  @override
+  String get updateLinkFailed => 'De link kon niet worden geopend.';
+
+  @override
   String get searchCurrenciesHint => 'Valuta zoeken…';
 
   @override

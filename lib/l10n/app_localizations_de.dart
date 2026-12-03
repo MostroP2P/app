@@ -1407,6 +1407,43 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigungen, ein ungelesenes Sicherheitsupdate';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Benachrichtigungen, eine neue Version der App ist verfügbar';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Neue App-Version verfügbar: $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Tippe zum Aktualisieren.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'App auf Version $version aktualisieren';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'Du hast Version $installed installiert.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'In Zapstore öffnen';
+
+  @override
+  String get updateDownloadApk => 'APK herunterladen';
+
+  @override
+  String get updateOpenReleasePage => 'Version auf GitHub ansehen';
+
+  @override
+  String get updateNotNow => 'Nicht jetzt';
+
+  @override
+  String get updateLinkFailed => 'Der Link konnte nicht geöffnet werden.';
+
+  @override
   String get searchCurrenciesHint => 'Währungen suchen…';
 
   @override
