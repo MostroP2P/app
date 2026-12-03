@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `abi_of`, `android_abi`, `check_for_update`, `emit`, `record_release`, `stored_update`, `to_update`, `tx`
+// These functions are ignored because they are not marked as `pub`: `abi_of`, `android_abi`, `check_for_update`, `emit`, `recheck_after`, `record_release`, `stored_update`, `to_update`, `tx`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
 
 /// The update this install has been told about, or `None`. Read from the

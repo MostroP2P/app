@@ -16,7 +16,13 @@ import 'package:mostro/src/rust/api/app_update.dart' show AvailableUpdate;
 final availableUpdateProvider = StreamProvider<AvailableUpdate?>((ref) async* {
   // Subscribe before the snapshot so no answer is missed in between.
   final stream = await app_update_api.onAvailableUpdateChanged();
-  yield await app_update_api.getAvailableUpdate();
+  try {
+    yield await app_update_api.getAvailableUpdate();
+  } catch (_) {
+    // A snapshot that could not be read must not end the stream: the next
+    // lookup's answer still arrives below.
+    yield null;
+  }
 
   while (true) {
     yield await stream.next();

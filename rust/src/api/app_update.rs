@@ -48,6 +48,7 @@ pub async fn get_available_update() -> Result<Option<AvailableUpdate>> {
     let Some(db) = crate::db::app_db::db() else {
         return Ok(None);
     };
+    let _store = STORE.lock().await;
     Ok(stored_update(db, &app_version()).await?.map(to_update))
 }
 
@@ -77,6 +78,11 @@ fn abi_of(arch: &str) -> Option<AndroidAbi> {
 }
 
 // ── The stored version ────────────────────────────────────────────────────────
+
+/// Held across a read of the stored version and what follows from it, by the
+/// getter and by the lookup: the getter drops a version the build has
+/// reached, and must not drop the newer one a lookup wrote in between.
+static STORE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// The stored release when it is still ahead of `current`. One the installed
 /// build has reached is dropped here: updating is what clears the notice.
@@ -126,7 +132,8 @@ async fn record_release<S: Storage + ?Sized>(
 /// relay.
 const RECHECK_AFTER_ANSWER: Duration = Duration::from_secs(6 * 60 * 60);
 
-/// After a lookup no relay answered, the next trigger may try again this soon.
+/// After a lookup no relay answered, or whose answer could not be stored,
+/// the next trigger may try again this soon.
 const RECHECK_AFTER_SILENCE: Duration = Duration::from_secs(10 * 60);
 
 /// When the next lookup may run. Held for the whole lookup, so two triggers
@@ -152,21 +159,33 @@ pub(crate) async fn check_for_update() {
     };
     let pool = crate::api::nostr::get_pool().ok().map(|pool| pool.client());
     let found = crate::nostr::app_update::find_latest_release(pool.as_deref()).await;
-    let wait = match &found {
-        Some(_) => RECHECK_AFTER_ANSWER,
-        None => RECHECK_AFTER_SILENCE,
+    let recorded = match &found {
+        Some(found) => {
+            let _store = STORE.lock().await;
+            Some(record_release(db, found, &app_version()).await)
+        }
+        None => None,
     };
-    *next_lookup = Some(Instant::now() + wait);
-    let Some(found) = found else {
+    *next_lookup = Some(Instant::now() + recheck_after(recorded.as_ref()));
+    let (Some(found), Some(recorded)) = (found, recorded) else {
         log::debug!("[app-update] no release answered");
         return;
     };
-    match record_release(db, &found, &app_version()).await {
+    match recorded {
         Ok(update) => {
             log::info!("[app-update] latest release {found}, notice: {update:?}");
             emit(update.map(to_update));
         }
         Err(e) => log::warn!("[app-update] recording release {found} failed: {e}"),
+    }
+}
+
+/// How long the next lookup waits, given what this one recorded: the long
+/// wait only once a release is stored, so a failed write is tried again soon.
+fn recheck_after<T, E>(recorded: Option<&std::result::Result<T, E>>) -> Duration {
+    match recorded {
+        Some(Ok(_)) => RECHECK_AFTER_ANSWER,
+        Some(Err(_)) | None => RECHECK_AFTER_SILENCE,
     }
 }
 
@@ -351,6 +370,18 @@ mod tests {
 
         // Assert
         assert_eq!(stored(&db).await.as_deref(), Some("2.2.0"));
+    }
+
+    #[test]
+    fn a_release_that_could_not_be_stored_is_looked_up_again_soon() {
+        // Arrange
+        let stored: std::result::Result<(), ()> = Ok(());
+        let failed: std::result::Result<(), ()> = Err(());
+
+        // Act + Assert
+        assert_eq!(recheck_after(Some(&stored)), RECHECK_AFTER_ANSWER);
+        assert_eq!(recheck_after(Some(&failed)), RECHECK_AFTER_SILENCE);
+        assert_eq!(recheck_after::<(), ()>(None), RECHECK_AFTER_SILENCE);
     }
 
     #[test]
