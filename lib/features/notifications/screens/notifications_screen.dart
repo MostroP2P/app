@@ -592,10 +592,7 @@ class _FixedBanner extends StatelessWidget {
           onTap: onTap,
           borderRadius: radius,
           child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm + 2,
-            ),
+            padding: const EdgeInsets.all(14),
             // The border only: a fill here would cover the ripple.
             decoration: BoxDecoration(
               borderRadius: radius,
