@@ -7,7 +7,10 @@ import 'package:mostro/core/activity_palette.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/src/rust/api/app_update.dart' show AvailableUpdate;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/app_update/providers/available_update_provider.dart';
+import 'package:mostro/features/app_update/widgets/update_sheet.dart';
 import 'package:mostro/features/notifications/models/notification_model.dart';
 import 'package:mostro/features/notifications/models/notification_view_rules.dart';
 import 'package:mostro/features/notifications/providers/notifications_provider.dart';
@@ -49,6 +52,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final backupActive = ref.watch(backupReminderProvider);
+    final update = ref.watch(availableUpdateProvider).valueOrNull;
     final notifications = ref.watch(notificationsProvider);
     final book = OrderBookPalette.of(context);
 
@@ -95,6 +99,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: _buildBody(
           context: context,
           backupActive: backupActive,
+          update: update,
           notifications: notifications,
         ),
       ),
@@ -104,13 +109,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget _buildBody({
     required BuildContext context,
     required bool backupActive,
+    required AvailableUpdate? update,
     required List<NotificationModel> notifications,
   }) {
     final visible = [
       for (final n in notifications)
         if (!_hidden.contains(n.id)) n,
     ];
-    final hasContent = backupActive || visible.isNotEmpty;
+    final hasContent = backupActive || update != null || visible.isNotEmpty;
 
     if (!hasContent) {
       return const _EmptyState();
@@ -172,6 +178,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const _BackupReminderBanner(),
           const SizedBox(height: AppSpacing.sm),
         ],
+        // Under the backup reminder when both show (specs/007 §5): the
+        // secret words come first. Fixed like it — no swipe, no menu action
+        // removes it; installing the release does.
+        if (update != null) ...[
+          _UpdateBanner(
+            update: update,
+            onTap: () => _openUpdate(context, update),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         // Security updates come before the trades that need action: the
         // user reads them before continuing one (specs/006 §3.4).
         for (final entry in sections.critical) ...[
@@ -190,6 +206,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const SizedBox(height: AppSpacing.sm),
         ],
       ],
+    );
+  }
+
+  /// The update banner was tapped: offer where to get the release from,
+  /// the store that installed the app first when there is one.
+  Future<void> _openUpdate(BuildContext context, AvailableUpdate update) async {
+    final installer = await ref.read(installerPackageProvider.future);
+    if (!context.mounted) return;
+    await showUpdateSheet(
+      context: context,
+      update: update,
+      installer: installer,
     );
   }
 
@@ -471,69 +499,134 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-// ── Backup reminder banner ────────────────────────────────────────────────────
+// ── Fixed banners ─────────────────────────────────────────────────────────────
 
 class _BackupReminderBanner extends StatelessWidget {
   const _BackupReminderBanner();
 
   @override
   Widget build(BuildContext context) {
-    final book = OrderBookPalette.of(context);
     final pal = ActivityPalette.of(context);
+    final l10n = AppLocalizations.of(context);
 
-    return GestureDetector(
+    return _FixedBanner(
+      icon: Icons.warning_amber_rounded,
+      border: pal.chipWaitBorder,
+      tileColor: pal.chipWaitBg,
+      iconColor: pal.chipWaitInk,
+      title: l10n.youMustBackUpYourAccount,
+      subtitle: l10n.tapToViewAndSaveSecretWords,
       onTap: () => context.push(AppRoute.keyManagement),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm + 2,
-        ),
-        decoration: BoxDecoration(
-          color: book.surface,
-          borderRadius: BorderRadius.circular(_cardRadius),
-          border: Border.all(color: pal.chipWaitBorder),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: pal.chipWaitBg,
-                borderRadius: BorderRadius.circular(_tileRadius),
+    );
+  }
+}
+
+/// A newer release of the app is out (specs/007-update-notice §5). Painted
+/// in the lime of an action the user can take, where the backup reminder is
+/// the amber of a warning.
+class _UpdateBanner extends StatelessWidget {
+  const _UpdateBanner({required this.update, required this.onTap});
+
+  final AvailableUpdate update;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = ActivityPalette.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return _FixedBanner(
+      key: const ValueKey('update-banner'),
+      icon: Icons.system_update_alt_rounded,
+      border: pal.chipActionBorder,
+      tileColor: pal.chipActionBg,
+      iconColor: pal.chipActionInk,
+      title: l10n.updateBannerTitle(update.version),
+      subtitle: l10n.updateBannerSubtitle,
+      onTap: onTap,
+    );
+  }
+}
+
+/// The banner pinned above the list: an icon tile, two lines and a chevron.
+/// It is not a notification — it cannot be swiped away or cleared, and goes
+/// only when what it asks for is done.
+class _FixedBanner extends StatelessWidget {
+  const _FixedBanner({
+    super.key,
+    required this.icon,
+    required this.border,
+    required this.tileColor,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color border;
+  final Color tileColor;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm + 2,
+          ),
+          decoration: BoxDecoration(
+            color: book.surface,
+            borderRadius: BorderRadius.circular(_cardRadius),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: tileColor,
+                  borderRadius: BorderRadius.circular(_tileRadius),
+                ),
+                child: Icon(icon, color: iconColor, size: 18),
               ),
-              child: Icon(
-                Icons.warning_amber_rounded,
-                color: pal.chipWaitInk,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).youMustBackUpYourAccount,
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                      color: book.textPrimary,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: book.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    AppLocalizations.of(context).tapToViewAndSaveSecretWords,
-                    style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                      fontSize: 11,
-                      color: book.textSecondary,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        fontSize: 11,
+                        color: book.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.chevron_right, size: 20, color: book.textSecondary),
-          ],
+              Icon(Icons.chevron_right, size: 20, color: book.textSecondary),
+            ],
+          ),
         ),
       ),
     );

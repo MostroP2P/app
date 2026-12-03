@@ -2514,6 +2514,60 @@ abstract class AppLocalizations {
   /// **'Notifications, a security update is unread'**
   String get notificationsBellCritical;
 
+  /// Semantic label of the bell while a newer release of the app is out
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, a new version is available'**
+  String get notificationsBellUpdateAvailable;
+
+  /// Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0
+  ///
+  /// In en, this message translates to:
+  /// **'Mostro {version} is available'**
+  String updateBannerTitle(String version);
+
+  /// Second line of the update banner
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to update the app.'**
+  String get updateBannerSubtitle;
+
+  /// Title of the sheet the update banner opens; version is like 2.2.0
+  ///
+  /// In en, this message translates to:
+  /// **'Update to Mostro {version}'**
+  String updateSheetTitle(String version);
+
+  /// Body of the update sheet: the version installed now
+  ///
+  /// In en, this message translates to:
+  /// **'This device has version {installed}.'**
+  String updateSheetBody(String installed);
+
+  /// Update sheet action that opens the app's page in Zapstore, an app store (proper noun)
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Zapstore'**
+  String get updateOpenZapstore;
+
+  /// Update sheet action that downloads the Android APK of the new version
+  ///
+  /// In en, this message translates to:
+  /// **'Download the APK'**
+  String get updateDownloadApk;
+
+  /// Update sheet link to the release page on GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'See the release on GitHub'**
+  String get updateOpenReleasePage;
+
+  /// Snack bar when an update link could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get updateLinkFailed;
+
   /// Hint text of the currency search field
   ///
   /// In en, this message translates to:

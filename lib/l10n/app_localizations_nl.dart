@@ -1406,6 +1406,40 @@ class AppLocalizationsNl extends AppLocalizations {
       'Meldingen, een ongelezen beveiligingsupdate';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Meldingen, er is een nieuwe versie beschikbaar';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Mostro $version is beschikbaar';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Tik om de app bij te werken.';
+
+  @override
+  String updateSheetTitle(String version) {
+    return 'Bijwerken naar Mostro $version';
+  }
+
+  @override
+  String updateSheetBody(String installed) {
+    return 'Dit apparaat heeft versie $installed.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Openen in Zapstore';
+
+  @override
+  String get updateDownloadApk => 'De APK downloaden';
+
+  @override
+  String get updateOpenReleasePage => 'De release op GitHub bekijken';
+
+  @override
+  String get updateLinkFailed => 'De link kon niet worden geopend.';
+
+  @override
   String get searchCurrenciesHint => 'Valuta zoeken…';
 
   @override

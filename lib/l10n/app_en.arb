@@ -1746,6 +1746,57 @@
   "@notificationsBellCritical": {
     "description": "Semantic label of the bell while a critical announcement is unread"
   },
+  "notificationsBellUpdateAvailable": "Notifications, a new version is available",
+  "@notificationsBellUpdateAvailable": {
+    "description": "Semantic label of the bell while a newer release of the app is out"
+  },
+  "updateBannerTitle": "Mostro {version} is available",
+  "@updateBannerTitle": {
+    "description": "Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerSubtitle": "Tap to update the app.",
+  "@updateBannerSubtitle": {
+    "description": "Second line of the update banner"
+  },
+  "updateSheetTitle": "Update to Mostro {version}",
+  "@updateSheetTitle": {
+    "description": "Title of the sheet the update banner opens; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSheetBody": "This device has version {installed}.",
+  "@updateSheetBody": {
+    "description": "Body of the update sheet: the version installed now",
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOpenZapstore": "Open in Zapstore",
+  "@updateOpenZapstore": {
+    "description": "Update sheet action that opens the app's page in Zapstore, an app store (proper noun)"
+  },
+  "updateDownloadApk": "Download the APK",
+  "@updateDownloadApk": {
+    "description": "Update sheet action that downloads the Android APK of the new version"
+  },
+  "updateOpenReleasePage": "See the release on GitHub",
+  "@updateOpenReleasePage": {
+    "description": "Update sheet link to the release page on GitHub"
+  },
+  "updateLinkFailed": "Could not open the link.",
+  "@updateLinkFailed": {
+    "description": "Snack bar when an update link could not be opened"
+  },
   "searchCurrenciesHint": "Search currencies…",
   "@searchCurrenciesHint": {
     "description": "Hint text of the currency search field"

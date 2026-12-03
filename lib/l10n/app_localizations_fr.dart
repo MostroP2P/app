@@ -1404,6 +1404,41 @@ class AppLocalizationsFr extends AppLocalizations {
       'Notifications, une mise à jour de sécurité non lue';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Notifications, une nouvelle version est disponible';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Mostro $version est disponible';
+  }
+
+  @override
+  String get updateBannerSubtitle =>
+      'Touchez pour mettre à jour l\'application.';
+
+  @override
+  String updateSheetTitle(String version) {
+    return 'Mettre à jour vers Mostro $version';
+  }
+
+  @override
+  String updateSheetBody(String installed) {
+    return 'Cet appareil a la version $installed.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Ouvrir dans Zapstore';
+
+  @override
+  String get updateDownloadApk => 'Télécharger l\'APK';
+
+  @override
+  String get updateOpenReleasePage => 'Voir la version sur GitHub';
+
+  @override
+  String get updateLinkFailed => 'Impossible d\'ouvrir le lien.';
+
+  @override
   String get searchCurrenciesHint => 'Rechercher des devises…';
 
   @override
