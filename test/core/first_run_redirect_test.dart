@@ -21,6 +21,36 @@ void main() {
       }
     });
 
+    test('keeps a node link through the walkthrough until it is complete', () {
+      expect(
+        firstRunRedirect(
+          done: false,
+          location: AppRoute.nodeLink,
+          query: const {'mostro': 'npub1x'},
+        ),
+        AppRoute.walkthroughPath(nodeLink: 'npub1x'),
+      );
+      expect(
+        AppRoute.walkthroughPath(nodeLink: 'npub1x'),
+        '/walkthrough?mostro=npub1x',
+      );
+      expect(
+        firstRunRedirect(done: false, location: AppRoute.nodeLink),
+        AppRoute.walkthrough,
+      );
+    });
+
+    test('leaves a node link alone once complete', () {
+      expect(
+        firstRunRedirect(
+          done: true,
+          location: AppRoute.nodeLink,
+          query: const {'mostro': 'npub1x'},
+        ),
+        isNull,
+      );
+    });
+
     test('sends a completed user who reaches the node choice home', () {
       // A deep link must not switch nodes past the trade-in-progress warning
       // of the Settings selector.

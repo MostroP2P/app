@@ -5,19 +5,58 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/mostro_defaults.dart';
+import 'package:mostro/features/deep_links/models/node_link_rules.dart';
+import 'package:mostro/features/deep_links/providers/node_link_providers.dart';
+import 'package:mostro/features/settings/providers/mostro_nodes_provider.dart';
 import 'package:mostro/features/walkthrough/providers/first_run_provider.dart';
 import 'package:mostro/features/walkthrough/providers/node_prefetch_provider.dart';
 import 'package:mostro/features/walkthrough/screens/walkthrough_screen.dart';
 import 'package:mostro/features/walkthrough/walkthrough_slides.dart';
 import 'package:mostro/features/walkthrough/widgets/walkthrough_art.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/src/rust/api/node_link.dart';
+import 'package:mostro/src/rust/api/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/load_app_fonts.dart';
 
 const _chooseNode = 'node choice screen';
+const _book = 'book';
 
-ProviderContainer _container() {
+/// A trusted node other than the default one, named by a node link.
+const _linkedNode =
+    'a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1';
+
+/// Records the node the walkthrough selects — no Rust bridge.
+class _FakeNodes extends MostroNodesNotifier {
+  _FakeNodes({this.failSelect = false});
+
+  final bool failSelect;
+  final List<String> selected = [];
+
+  @override
+  Future<List<MostroNodeEntry>> build() async => const [];
+
+  @override
+  Future<void> refreshMetadata() async {}
+
+  @override
+  Future<void> selectNode(String pubkey) async {
+    if (failSelect) throw Exception('boom');
+    selected.add(pubkey);
+  }
+}
+
+/// What the core says about the linked node, or the error it throws.
+Object _linked({required bool trusted}) => NodeLinkTarget(
+  nodePubkey: _linkedNode,
+  nodeNpub: 'npub1linked',
+  isTrusted: trusted,
+  isActive: false,
+);
+
+ProviderContainer _container({Object? linkAnswer, _FakeNodes? nodes}) {
   final container = ProviderContainer(
     overrides: [
       firstRunProvider.overrideWith(
@@ -25,6 +64,15 @@ ProviderContainer _container() {
       ),
       // The prefetch asks the relays through the Rust bridge.
       firstRunNodePrefetchProvider.overrideWith((ref) {}),
+      if (linkAnswer != null)
+        nodeLinkResolverProvider.overrideWithValue((_) async {
+          if (linkAnswer is NodeLinkTarget) return linkAnswer;
+          throw linkAnswer;
+        }),
+      if (nodes != null) ...[
+        mostroNodesProvider.overrideWith(() => nodes),
+        mostroPubkeyProvider.overrideWith((ref) => defaultMostroPubkey),
+      ],
     ],
   );
   addTearDown(container.dispose);
@@ -38,18 +86,28 @@ Future<ProviderContainer> _pumpWalkthrough(
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.dark,
   double textScale = 1,
+  String? nodeLink,
+  Object? linkAnswer,
+  _FakeNodes? nodes,
 }) async {
-  final container = _container();
+  final container = _container(linkAnswer: linkAnswer, nodes: nodes);
   final router = GoRouter(
-    initialLocation: AppRoute.walkthrough,
+    initialLocation: AppRoute.walkthroughPath(nodeLink: nodeLink),
     routes: [
+      GoRoute(
+        path: AppRoute.home,
+        builder: (_, __) => const Scaffold(body: Text(_book)),
+      ),
       GoRoute(
         path: AppRoute.chooseNode,
         builder: (_, __) => const Scaffold(body: Text(_chooseNode)),
       ),
       GoRoute(
         path: AppRoute.walkthrough,
-        builder: (_, __) => const WalkthroughScreen(),
+        builder:
+            (_, state) => WalkthroughScreen(
+              nodeLink: state.uri.queryParameters[nodeLinkParameter],
+            ),
       ),
     ],
   );
@@ -415,4 +473,93 @@ void main() {
       },
     );
   }
+
+  group('opened from a node link', () {
+    Future<void> skip(WidgetTester tester) async {
+      await tester.tap(find.text(_en().skip));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('to a trusted node, ends on Book with that node', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: true),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_book), findsOneWidget);
+      expect(nodes.selected, [_linkedNode]);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(true));
+      expect(container.read(backupReminderProvider), isTrue);
+    });
+
+    testWidgets('to an untrusted node, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: false),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(nodes.selected, isEmpty);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(false));
+    });
+
+    testWidgets('that cannot be read, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      await _pumpWalkthrough(
+        tester,
+        nodeLink: 'garbage',
+        linkAnswer: Exception('InvalidNodeLink'),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(nodes.selected, isEmpty);
+    });
+
+    testWidgets('whose node cannot be selected, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: true),
+        nodes: _FakeNodes(failSelect: true),
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(false));
+    });
+  });
 }
