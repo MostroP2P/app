@@ -152,6 +152,9 @@ comes first, as always, and the first-run redirect keeps the link's value
   without a link: a link never picks a node outside the registry;
 - **a failed selection or save** leads to the node choice too, so the user
   is never stuck.
+- **a newer link that arrives meanwhile** waits for the one under way. If the
+  first run then completed, the newer link opens like any node link. If it
+  did not, the newer link is tried in its place.
 
 Once the first run is complete the link takes the path above, restore
 included.

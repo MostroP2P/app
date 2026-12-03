@@ -73,11 +73,30 @@ class _WalkthroughScreenState extends ConsumerState<WalkthroughScreen> {
   /// Set once Done or Skip was tapped: the walkthrough is left once.
   bool _leaving = false;
 
+  /// Leaves the walkthrough: Book on a trusted linked node, else the node
+  /// choice. A link can come while one is applied (the redirect updates this
+  /// page): the one under way finishes first, then the latest decides — once
+  /// the first run is complete it opens as any node link does, and until
+  /// then it is tried in turn.
   Future<void> _finish() async {
     if (_leaving) return;
     _leaving = true;
-    final link = widget.nodeLink;
-    if (link != null && await _completeOnLinkedNode(link)) return;
+    var link = widget.nodeLink;
+    while (link != null) {
+      final completed = await _completeOnLinkedNode(link);
+      if (!mounted) return;
+      final latest = widget.nodeLink;
+      if (completed) {
+        context.go(
+          latest == null || latest == link
+              ? AppRoute.home
+              : AppRoute.nodeLinkPath(latest),
+        );
+        return;
+      }
+      if (latest == link) break;
+      link = latest;
+    }
     if (mounted) context.go(AppRoute.chooseNode);
   }
 
@@ -89,12 +108,11 @@ class _WalkthroughScreenState extends ConsumerState<WalkthroughScreen> {
       if (!target.isTrusted) return false;
       await selectFirstRunNode(ref, target.nodePubkey);
       await saveFirstRunComplete(ref);
+      return true;
     } catch (e) {
       debugPrint('[walkthrough] node link not applied: $e');
       return false;
     }
-    if (mounted) context.go(AppRoute.home);
-    return true;
   }
 
   @override
