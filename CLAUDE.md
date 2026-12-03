@@ -419,6 +419,8 @@ bridged by flutter_rust_bridge.
   (`api::node_link`); a node the user added by hand is not trusted here. Any other node gets a
   warning shown by its `npub` only — never its kind 0 name or picture, which an impersonator
   copies — and no way to switch or add it from the link: that is done by hand in Settings.
+  On the first run the redirect keeps the link (`/walkthrough?mostro=…`), and a trusted node
+  replaces the node choice: the walkthrough ends on Book with that node selected.
 - **A node's picture is drawn from the device, not from its URL.** `rust/src/node_pictures.rs`
   downloads each node's kind 0 `picture` once per URL, after every metadata refresh (the first
   at launch, once the warm-up has the relays), and `NodeAvatar` draws the stored bytes

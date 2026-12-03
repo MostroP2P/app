@@ -40,6 +40,16 @@ import 'package:mostro/features/walkthrough/screens/walkthrough_screen.dart';
 
 abstract final class AppRoute {
   static const walkthrough = '/walkthrough';
+
+  /// The walkthrough, carrying the `mostro=` value of a node link the first
+  /// run interrupted, so it ends on that node when it is trusted.
+  static String walkthroughPath({String? nodeLink}) =>
+      nodeLink == null
+          ? walkthrough
+          : Uri(
+            path: walkthrough,
+            queryParameters: {nodeLinkParameter: nodeLink},
+          ).toString();
   static const chooseNode = '/choose-node';
   static const home = '/';
   static const orderBook = '/order_book';
@@ -125,15 +135,24 @@ ProviderContainer? routerContainer;
 
 const _firstRunRoutes = {AppRoute.walkthrough, AppRoute.chooseNode};
 
-/// Where the first run sends [location], or `null` to stay. Until the first
-/// run is complete every route but its own two (`/walkthrough`, then
-/// `/choose-node`) leads to `/walkthrough`. Afterwards `/choose-node` leads
-/// home: node switches then go through Settings, which warns about a trade
-/// left behind.
+/// Where the first run sends [location] (with its [query]), or `null` to
+/// stay. Until the first run is complete every route but its own two
+/// (`/walkthrough`, then `/choose-node`) leads to `/walkthrough` — a node
+/// link with its `mostro=` value kept, so a trusted node ends the first run
+/// instead of the node choice (#949). Afterwards `/choose-node` leads home:
+/// node switches then go through Settings, which warns about a trade left
+/// behind.
 @visibleForTesting
-String? firstRunRedirect({required bool done, required String location}) {
+String? firstRunRedirect({
+  required bool done,
+  required String location,
+  Map<String, String> query = const {},
+}) {
   if (!done) {
-    return _firstRunRoutes.contains(location) ? null : AppRoute.walkthrough;
+    if (_firstRunRoutes.contains(location)) return null;
+    return AppRoute.walkthroughPath(
+      nodeLink: location == AppRoute.nodeLink ? query[nodeLinkParameter] : null,
+    );
   }
   return location == AppRoute.chooseNode ? AppRoute.home : null;
 }
@@ -161,8 +180,11 @@ final GoRouter appRouter = GoRouter(
 
     return firstRunAsync.when(
       data:
-          (done) =>
-              firstRunRedirect(done: done, location: state.matchedLocation),
+          (done) => firstRunRedirect(
+            done: done,
+            location: state.matchedLocation,
+            query: state.uri.queryParameters,
+          ),
       // While loading or on error: fail-safe, no redirect (go to home).
       loading: () => null,
       error: (_, __) => null,
@@ -171,7 +193,10 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoute.walkthrough,
-      builder: (_, __) => const WalkthroughScreen(),
+      builder:
+          (_, state) => WalkthroughScreen(
+            nodeLink: state.uri.queryParameters[nodeLinkParameter],
+          ),
     ),
     GoRoute(
       path: AppRoute.chooseNode,

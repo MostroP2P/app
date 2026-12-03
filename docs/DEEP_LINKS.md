@@ -140,8 +140,21 @@ reads the key and says whether the node is in the compiled-in trusted registry
   holds decides), and if it is the new one the restore runs as after a
   success.
 
-A first-run user who opens one goes through the walkthrough instead: the
-first-run redirect does not keep the link.
+**On the first run** (a browser that never opened Mostro) the walkthrough
+comes first, as always, and the first-run redirect keeps the link's value
+(`/walkthrough?mostro=…`). When the user finishes or skips it:
+
+- **a trusted node** ends the first run on it, without the node choice: the
+  node is selected, the backup reminder armed and the first run marked
+  complete, then Book opens with its orders. No restore runs, as on the node
+  choice (FR-058b): a fresh identity has nothing to restore;
+- **an untrusted node or an unreadable key** leads to the node choice, as
+  without a link: a link never picks a node outside the registry;
+- **a failed selection or save** leads to the node choice too, so the user
+  is never stuck.
+
+Once the first run is complete the link takes the path above, restore
+included.
 
 ## Trying it
 
