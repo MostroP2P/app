@@ -16,8 +16,14 @@
 //! an event — never its text, never a URL. Every link the app offers is built
 //! from that version by the app itself.
 
+use futures_util::future::join;
+use futures_util::{stream, StreamExt};
 use nostr_sdk::prelude::*;
 use semver::Version;
+
+use crate::nostr::first_answer::newest_answer;
+use crate::nostr::order_link::{answers_from, lookup_client};
+use crate::rt::time::{Duration, Instant};
 
 /// A software release (Zapstore's release event).
 pub const KIND_RELEASE: u16 = 30063;
@@ -30,6 +36,19 @@ pub const PUBLISHER: &str = "npub1m0str0kss9282qw6mlslgrdgagw8n63qy9qagtv26ar0p7
 /// This app among the publisher's: the Android application id, which is what
 /// the release event's `i` tag carries.
 pub const APP_ID: &str = "foundation.mostro.app";
+
+/// The relay `zsp publish` writes to. Asked through a client of its own that
+/// lives for one lookup: it never joins the pool, is never persisted and gets
+/// none of the long-lived subscriptions.
+pub const ZAPSTORE_RELAY: &str = "wss://relay.zapstore.dev";
+
+/// How long the relays get to answer, the budget of the other one-shot reads.
+const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// How long the lookup keeps listening after the first release, for the relay
+/// that holds a newer one and answers later: the Zapstore relay is connected
+/// cold, after the pool's warm ones.
+const ANSWER_GRACE: Duration = Duration::from_secs(3);
 
 /// Releases asked of each relay. They come newest first; a patch to an older
 /// line published after the latest release must not push that one out.
@@ -113,6 +132,56 @@ fn tag_value<'a>(event: &'a Event, name: &str) -> Option<&'a str> {
         [key, value, ..] if key == name => Some(value.as_str()),
         _ => None,
     })
+}
+
+/// The highest version this app was released at, asked of `pool`'s relays and
+/// of [`ZAPSTORE_RELAY`] at once. `None` when no relay holds a release, or
+/// none answered in time.
+pub async fn find_latest_release(pool: Option<&Client>) -> Option<Version> {
+    let publisher = publisher()?;
+    let filter = release_filter(&publisher);
+    let deadline = Instant::now() + LOOKUP_TIMEOUT;
+
+    let ask_pool = async {
+        match pool {
+            Some(client) => answers_from(client, &filter, deadline).await,
+            None => stream::empty().boxed(),
+        }
+    };
+    let ask_zapstore = async {
+        let client = lookup_client(&[ZAPSTORE_RELAY.to_string()]).await;
+        let events = match &client {
+            Some(client) => answers_from(client, &filter, deadline).await,
+            None => stream::empty().boxed(),
+        };
+        (client, events)
+    };
+    let (from_pool, (zapstore, from_zapstore)) = join(ask_pool, ask_zapstore).await;
+
+    let latest = highest_release(stream::select(from_pool, from_zapstore), &publisher).await;
+
+    if let Some(client) = zapstore {
+        client.shutdown().await;
+    }
+    latest
+}
+
+/// The highest version among the releases in `answers`: the first one, then
+/// whatever higher arrives within [`ANSWER_GRACE`] of it or before `answers`
+/// ends. By version, not by date: a patch to an older line is published later
+/// and is not the newest release.
+async fn highest_release(
+    answers: impl futures_util::Stream<Item = Event> + Unpin,
+    publisher: &PublicKey,
+) -> Option<Version> {
+    let versions = answers.filter_map(|event| {
+        let version = released_version(&event, publisher);
+        if let Err(reason) = &version {
+            log::debug!("[app-update] event {} dropped: {reason}", event.id);
+        }
+        std::future::ready(version.ok())
+    });
+    newest_answer(Box::pin(versions), ANSWER_GRACE, Version::clone).await
 }
 
 #[cfg(test)]
@@ -320,5 +389,36 @@ mod tests {
             &release(&keys, "foundation.mostro.bosstro", "2.1.3"),
             MatchEventOptions::new()
         ));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_highest_version_wins_not_the_last_published() {
+        // Arrange: 2.1.4 patches an older line after 2.2.0 came out, and a
+        // release of another app sits among them.
+        let keys = Keys::generate();
+        let answers = stream::iter(vec![
+            release(&keys, APP_ID, "2.2.0"),
+            release(&keys, "foundation.mostro.bosstro", "9.0.0"),
+            release(&keys, APP_ID, "2.1.4"),
+        ]);
+
+        // Act
+        let got = highest_release(answers, &keys.public_key()).await;
+
+        // Assert
+        assert_eq!(got, Some(version("2.2.0")));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn no_release_of_this_app_gives_nothing() {
+        // Arrange
+        let keys = Keys::generate();
+        let answers = stream::iter(vec![release(&keys, "foundation.mostro.bosstro", "9.0.0")]);
+
+        // Act
+        let got = highest_release(answers, &keys.public_key()).await;
+
+        // Assert
+        assert_eq!(got, None);
     }
 }
