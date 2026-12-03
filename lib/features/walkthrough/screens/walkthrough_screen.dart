@@ -9,8 +9,10 @@ import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
+import 'package:mostro/features/deep_links/providers/node_link_providers.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart';
 import 'package:mostro/features/walkthrough/providers/node_prefetch_provider.dart';
+import 'package:mostro/features/walkthrough/services/first_run_completion.dart';
 import 'package:mostro/features/walkthrough/walkthrough_slides.dart';
 import 'package:mostro/features/walkthrough/widgets/walkthrough_art.dart';
 import 'package:mostro/l10n/app_localizations.dart';
@@ -20,11 +22,17 @@ import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 ///
 /// Shown once, while `firstRunComplete` is `false`. Done (last slide) and
 /// Skip (any other) lead to the node choice ([AppRoute.chooseNode]), which
-/// completes the first run. Next and Back, a horizontal swipe and the arrow
+/// completes the first run — unless the app was opened from a node link to a
+/// trusted node ([nodeLink], #949): the user already asked for that node, so
+/// the first run completes on it and Book opens. An untrusted or unreadable
+/// link, or a selection that fails, leads to the node choice as usual. Next and Back, a horizontal swipe and the arrow
 /// keys move between slides. Meanwhile the nodes' data downloads in the
 /// background ([firstRunNodePrefetchProvider]), so that choice opens filled.
 class WalkthroughScreen extends ConsumerStatefulWidget {
-  const WalkthroughScreen({super.key});
+  const WalkthroughScreen({super.key, this.nodeLink});
+
+  /// The `mostro=` value of the node link the first run interrupted, unchecked.
+  final String? nodeLink;
 
   @override
   ConsumerState<WalkthroughScreen> createState() => _WalkthroughScreenState();
@@ -62,7 +70,50 @@ class _WalkthroughScreenState extends ConsumerState<WalkthroughScreen> {
     _dragDx = 0;
   }
 
-  void _finish() => context.go(AppRoute.chooseNode);
+  /// Set once Done or Skip was tapped: the walkthrough is left once.
+  bool _leaving = false;
+
+  /// Leaves the walkthrough: Book on a trusted linked node, else the node
+  /// choice. A link can come while one is applied (the redirect updates this
+  /// page): the one under way finishes first, then the latest decides — once
+  /// the first run is complete it opens as any node link does, and until
+  /// then it is tried in turn.
+  Future<void> _finish() async {
+    if (_leaving) return;
+    _leaving = true;
+    var link = widget.nodeLink;
+    while (link != null) {
+      final completed = await _completeOnLinkedNode(link);
+      if (!mounted) return;
+      final latest = widget.nodeLink;
+      if (completed) {
+        context.go(
+          latest == null || latest == link
+              ? AppRoute.home
+              : AppRoute.nodeLinkPath(latest),
+        );
+        return;
+      }
+      if (latest == link) break;
+      link = latest;
+    }
+    if (mounted) context.go(AppRoute.chooseNode);
+  }
+
+  /// Ends the first run on the linked node when it is trusted; whether it
+  /// did. Trust is the core's decision, as on the node link screen.
+  Future<bool> _completeOnLinkedNode(String link) async {
+    try {
+      final target = await ref.read(nodeLinkResolverProvider)(link);
+      if (!target.isTrusted) return false;
+      await selectFirstRunNode(ref, target.nodePubkey);
+      await saveFirstRunComplete(ref);
+      return true;
+    } catch (e) {
+      debugPrint('[walkthrough] node link not applied: $e');
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

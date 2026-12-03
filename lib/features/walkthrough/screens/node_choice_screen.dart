@@ -17,8 +17,8 @@ import 'package:mostro/features/settings/providers/node_stats_provider.dart';
 import 'package:mostro/features/settings/providers/settings_provider.dart';
 import 'package:mostro/features/settings/widgets/node_card.dart';
 import 'package:mostro/features/settings/widgets/node_operator_disclaimer.dart';
-import 'package:mostro/features/walkthrough/providers/first_run_provider.dart';
 import 'package:mostro/features/walkthrough/providers/node_prefetch_provider.dart';
+import 'package:mostro/features/walkthrough/services/first_run_completion.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 import 'package:mostro/src/rust/api/node_stats.dart' show MostroNodeStats;
@@ -54,9 +54,7 @@ class _NodeChoiceScreenState extends ConsumerState<NodeChoiceScreen> {
     setState(() => _busy = true);
     final l10n = AppLocalizations.of(context);
     try {
-      if (ref.read(mostroPubkeyProvider) != pubkey) {
-        await ref.read(mostroNodesProvider.notifier).selectNode(pubkey);
-      }
+      await selectFirstRunNode(ref, pubkey);
     } catch (e) {
       debugPrint('[NodeChoice] selectNode failed: $e');
       if (!mounted) return;
@@ -65,10 +63,7 @@ class _NodeChoiceScreenState extends ConsumerState<NodeChoiceScreen> {
       return;
     }
     try {
-      // The reminder first: once the first run is complete this screen never
-      // comes back to arm it again.
-      await ref.read(backupReminderProvider.notifier).showBackupReminder();
-      await ref.read(firstRunProvider.notifier).markFirstRunComplete();
+      await saveFirstRunComplete(ref);
     } catch (e) {
       // A failed write must not leave both actions dead: say so, let a
       // retry in.

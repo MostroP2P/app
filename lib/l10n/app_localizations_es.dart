@@ -4829,6 +4829,43 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este nodo no está en tu lista. Cambia a él solo si confías en quien te envió el enlace: el nodo en el que operas liquida tus operaciones y resuelve sus disputas.';
 
   @override
+  String get nodeLinkTitle => 'Enlace a nodo';
+
+  @override
+  String get nodeLinkChecking => 'Comprobando el nodo…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'No indica un nodo Mostro, o la clave del nodo no es válida.';
+
+  @override
+  String get nodeLinkFailedTitle => 'No se pudo cambiar de nodo';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Nodo desconocido';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Este enlace lleva a un nodo Mostro que no es uno de los nodos de confianza, así que la app no cambiará a él desde este enlace.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Cualquiera puede montar un nodo y ponerle el nombre y la imagen de uno de confianza. No confíes en un nodo por su aspecto: el nodo en el que operas custodia tus sats y resuelve tus disputas.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Si aun así quieres usar un nodo no confiable, añádelo tú mismo en Configuración, en Nodo Mostro, o selecciónalo ahí si ya lo añadiste.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Clave del nodo del enlace';
+
+  @override
+  String get nodeLinkBackToBook => 'Volver al libro de órdenes';
+
+  @override
+  String get nodeLinkOpenSettings => 'Abrir Configuración';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Este Mostro no exporta reputación.';
 

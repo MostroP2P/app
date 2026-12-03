@@ -414,6 +414,13 @@ bridged by flutter_rust_bridge.
   stays on 6.x until the app builds with Flutter 3.44 (7.1+). Release Linux and Windows builds
   are single-instance on purpose — that is how a link reaches the window already open — and
   debug builds are not, so `flutter run` still works next to an open release.
+- **A node link switches only to a trusted node** (`#/node?mostro=<npub|hex>`, #949,
+  `docs/DEEP_LINKS.md`). Trust is `TRUSTED_MOSTRO_NODES` alone, decided in Rust
+  (`api::node_link`); a node the user added by hand is not trusted here. Any other node gets a
+  warning shown by its `npub` only — never its kind 0 name or picture, which an impersonator
+  copies — and no way to switch or add it from the link: that is done by hand in Settings.
+  On the first run the redirect keeps the link (`/walkthrough?mostro=…`), and a trusted node
+  replaces the node choice: the walkthrough ends on Book with that node selected.
 - **A node's picture is drawn from the device, not from its URL.** `rust/src/node_pictures.rs`
   downloads each node's kind 0 `picture` once per URL, after every metadata refresh (the first
   at launch, once the warm-up has the relays), and `NodeAvatar` draws the stored bytes

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,19 +7,66 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/mostro_defaults.dart';
+import 'package:mostro/features/deep_links/models/node_link_rules.dart';
+import 'package:mostro/features/deep_links/providers/node_link_providers.dart';
+import 'package:mostro/features/settings/providers/mostro_nodes_provider.dart';
 import 'package:mostro/features/walkthrough/providers/first_run_provider.dart';
 import 'package:mostro/features/walkthrough/providers/node_prefetch_provider.dart';
 import 'package:mostro/features/walkthrough/screens/walkthrough_screen.dart';
 import 'package:mostro/features/walkthrough/walkthrough_slides.dart';
 import 'package:mostro/features/walkthrough/widgets/walkthrough_art.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/src/rust/api/node_link.dart';
+import 'package:mostro/src/rust/api/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/load_app_fonts.dart';
 
 const _chooseNode = 'node choice screen';
 
-ProviderContainer _container() {
+/// The router [_pumpWalkthrough] built, for a test that follows a second link.
+late GoRouter _router;
+const _book = 'book';
+
+/// A trusted node other than the default one, named by a node link.
+const _linkedNode =
+    'a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1';
+
+/// Records the node the walkthrough selects — no Rust bridge.
+class _FakeNodes extends MostroNodesNotifier {
+  _FakeNodes({this.failSelect = false});
+
+  final bool failSelect;
+  final List<String> selected = [];
+
+  @override
+  Future<List<MostroNodeEntry>> build() async => const [];
+
+  @override
+  Future<void> refreshMetadata() async {}
+
+  @override
+  Future<void> selectNode(String pubkey) async {
+    if (failSelect) throw Exception('boom');
+    selected.add(pubkey);
+  }
+}
+
+/// A second trusted node, named by a link that comes later.
+const _otherNode =
+    'b0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1';
+
+/// What the core says about the linked node, or the error it throws.
+NodeLinkTarget _linked({required bool trusted, String node = _linkedNode}) =>
+    NodeLinkTarget(
+      nodePubkey: node,
+      nodeNpub: 'npub1linked',
+      isTrusted: trusted,
+      isActive: false,
+    );
+
+ProviderContainer _container({Object? linkAnswer, _FakeNodes? nodes}) {
   final container = ProviderContainer(
     overrides: [
       firstRunProvider.overrideWith(
@@ -25,6 +74,20 @@ ProviderContainer _container() {
       ),
       // The prefetch asks the relays through the Rust bridge.
       firstRunNodePrefetchProvider.overrideWith((ref) {}),
+      if (linkAnswer != null)
+        nodeLinkResolverProvider.overrideWithValue((_) async {
+          // One answer for every lookup, or each lookup's in turn; a
+          // Completer answers when the test says.
+          final next =
+              linkAnswer is List<Object> ? linkAnswer.removeAt(0) : linkAnswer;
+          if (next is NodeLinkTarget) return next;
+          if (next is Completer<NodeLinkTarget>) return next.future;
+          throw next;
+        }),
+      if (nodes != null) ...[
+        mostroNodesProvider.overrideWith(() => nodes),
+        mostroPubkeyProvider.overrideWith((ref) => defaultMostroPubkey),
+      ],
     ],
   );
   addTearDown(container.dispose);
@@ -38,21 +101,41 @@ Future<ProviderContainer> _pumpWalkthrough(
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.dark,
   double textScale = 1,
+  String? nodeLink,
+  Object? linkAnswer,
+  _FakeNodes? nodes,
 }) async {
-  final container = _container();
-  final router = GoRouter(
-    initialLocation: AppRoute.walkthrough,
-    routes: [
-      GoRoute(
-        path: AppRoute.chooseNode,
-        builder: (_, __) => const Scaffold(body: Text(_chooseNode)),
-      ),
-      GoRoute(
-        path: AppRoute.walkthrough,
-        builder: (_, __) => const WalkthroughScreen(),
-      ),
-    ],
-  );
+  final container = _container(linkAnswer: linkAnswer, nodes: nodes);
+  final router =
+      _router = GoRouter(
+        initialLocation: AppRoute.walkthroughPath(nodeLink: nodeLink),
+        routes: [
+          GoRoute(
+            path: AppRoute.home,
+            builder: (_, __) => const Scaffold(body: Text(_book)),
+          ),
+          GoRoute(
+            path: AppRoute.chooseNode,
+            builder: (_, __) => const Scaffold(body: Text(_chooseNode)),
+          ),
+          GoRoute(
+            path: AppRoute.nodeLink,
+            builder:
+                (_, state) => Scaffold(
+                  body: Text(
+                    'link ${state.uri.queryParameters[nodeLinkParameter]}',
+                  ),
+                ),
+          ),
+          GoRoute(
+            path: AppRoute.walkthrough,
+            builder:
+                (_, state) => WalkthroughScreen(
+                  nodeLink: state.uri.queryParameters[nodeLinkParameter],
+                ),
+          ),
+        ],
+      );
   addTearDown(router.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -415,4 +498,148 @@ void main() {
       },
     );
   }
+
+  group('opened from a node link', () {
+    Future<void> skip(WidgetTester tester) async {
+      await tester.tap(find.text(_en().skip));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('to a trusted node, ends on Book with that node', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: true),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_book), findsOneWidget);
+      expect(nodes.selected, [_linkedNode]);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(true));
+      expect(container.read(backupReminderProvider), isTrue);
+    });
+
+    testWidgets('to an untrusted node, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: false),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(nodes.selected, isEmpty);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(false));
+    });
+
+    testWidgets('that cannot be read, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final nodes = _FakeNodes();
+      await _pumpWalkthrough(
+        tester,
+        nodeLink: 'garbage',
+        linkAnswer: Exception('InvalidNodeLink'),
+        nodes: nodes,
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(nodes.selected, isEmpty);
+    });
+
+    testWidgets('whose node cannot be selected, leads to the node choice', (
+      tester,
+    ) async {
+      // Arrange
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: _linked(trusted: true),
+        nodes: _FakeNodes(failSelect: true),
+      );
+
+      // Act
+      await skip(tester);
+
+      // Assert
+      expect(find.text(_chooseNode), findsOneWidget);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(false));
+    });
+
+    testWidgets('a link that comes while one is applied opens after it', (
+      tester,
+    ) async {
+      // Arrange — the first link's lookup is still out when the second comes.
+      final first = Completer<NodeLinkTarget>();
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1linked',
+        linkAnswer: <Object>[first],
+        nodes: nodes,
+      );
+      await tester.tap(find.text(_en().skip));
+      await tester.pump();
+
+      // Act
+      _router.go(AppRoute.walkthroughPath(nodeLink: 'npub1other'));
+      await tester.pump();
+      first.complete(_linked(trusted: true));
+      await tester.pumpAndSettle();
+
+      // Assert — the first run ended on the first node; the second link then
+      // takes the path of a completed first run.
+      expect(nodes.selected, [_linkedNode]);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(true));
+      expect(find.text('link npub1other'), findsOneWidget);
+    });
+
+    testWidgets('a link that comes while an untrusted one is checked wins', (
+      tester,
+    ) async {
+      // Arrange
+      final first = Completer<NodeLinkTarget>();
+      final nodes = _FakeNodes();
+      final container = await _pumpWalkthrough(
+        tester,
+        nodeLink: 'npub1stranger',
+        linkAnswer: <Object>[first, _linked(trusted: true, node: _otherNode)],
+        nodes: nodes,
+      );
+      await tester.tap(find.text(_en().skip));
+      await tester.pump();
+
+      // Act
+      _router.go(AppRoute.walkthroughPath(nodeLink: 'npub1other'));
+      await tester.pump();
+      first.complete(_linked(trusted: false));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(nodes.selected, [_otherNode]);
+      expect(container.read(firstRunProvider), const AsyncData<bool>(true));
+      expect(find.text(_book), findsOneWidget);
+    });
+  });
 }

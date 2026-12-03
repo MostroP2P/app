@@ -19,6 +19,7 @@ import 'api/invoice.dart';
 import 'api/logging.dart';
 import 'api/messages.dart';
 import 'api/my_reputation.dart';
+import 'api/node_link.dart';
 import 'api/node_stats.dart';
 import 'api/nodes.dart';
 import 'api/nostr.dart';
@@ -1008,6 +1009,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewOrderParams dco_decode_new_order_params(dynamic raw);
+
+  @protected
+  NodeLinkTarget dco_decode_node_link_target(dynamic raw);
 
   @protected
   NodeMetadata dco_decode_node_metadata(dynamic raw);
@@ -2204,6 +2208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewOrderParams sse_decode_new_order_params(SseDeserializer deserializer);
+
+  @protected
+  NodeLinkTarget sse_decode_node_link_target(SseDeserializer deserializer);
 
   @protected
   NodeMetadata sse_decode_node_metadata(SseDeserializer deserializer);
@@ -3727,6 +3734,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_new_order_params(
     NewOrderParams self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_node_link_target(
+    NodeLinkTarget self,
     SseSerializer serializer,
   );
 

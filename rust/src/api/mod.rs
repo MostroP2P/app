@@ -11,6 +11,7 @@ pub mod invoice;
 pub mod logging;
 pub mod messages;
 pub mod my_reputation;
+pub mod node_link;
 pub mod node_stats;
 pub mod nodes;
 pub mod nostr;

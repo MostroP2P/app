@@ -104,6 +104,61 @@ Handing a link to a running window takes a release or profile build.
 
 `test/ci/order_link_scheme_test.dart` holds these registrations.
 
+## Node links (web)
+
+A link can also name a node alone, so a community can share "open Mostro on our
+node" (#949):
+
+```text
+https://mostro.network/app/#/node?mostro=<npub | 64-hex pubkey>
+```
+
+The path is a go_router route (`AppRoute.nodeLink`, nested under Book like
+every screen), so it is a plain URL on web; native platforms have no
+`mostro:` form of it yet. `resolve_node_link` (`rust/src/api/node_link.rs`)
+reads the key and says whether the node is in the compiled-in trusted registry
+(`TRUSTED_MOSTRO_NODES`). It changes nothing and asks no relay.
+
+- **A trusted node** is changed to as Settings does it: a trade in progress
+  on the active node is named first (`showNodeSwitchConfirmSheet`), then
+  `selectNode` and the restore sheet (#813), and the user lands on Book with
+  that node's orders. The active node just opens Book.
+- **Any other node is never changed to from a link** — one the user once
+  added by hand included. Anyone can run a node and give its kind 0 the name
+  and picture of a trusted one, then spread the link. The screen says the node
+  is unknown, shows it **by its `npub` only** (never the name or picture it
+  gives itself), warns that looks prove nothing, and says an untrusted node is
+  added by hand in Settings. It offers Book and a way to Settings, which is
+  not prefilled: typing the key there is the user's own step.
+- An unreadable key (`InvalidNodeLink`) is told with nothing to retry.
+- **A second link while the screen is open** closes the question the first
+  one asked. A switch already under way finishes first, restore included,
+  and only then does the new link open; leaving the screen (back arrow or
+  system back) waits for it the same way, then opens Book. That also holds
+  for a switch that reported failure after the node had changed: the core is
+  asked which node is active (or, should it not answer, the node the app
+  holds decides), and if it is the new one the restore runs as after a
+  success.
+
+**On the first run** (a browser that never opened Mostro) the walkthrough
+comes first, as always, and the first-run redirect keeps the link's value
+(`/walkthrough?mostro=…`). When the user finishes or skips it:
+
+- **a trusted node** ends the first run on it, without the node choice: the
+  node is selected, the backup reminder armed and the first run marked
+  complete, then Book opens with its orders. No restore runs, as on the node
+  choice (FR-058b): a fresh identity has nothing to restore;
+- **an untrusted node or an unreadable key** leads to the node choice, as
+  without a link: a link never picks a node outside the registry;
+- **a failed selection or save** leads to the node choice too, so the user
+  is never stuck.
+- **a newer link that arrives meanwhile** waits for the one under way. If the
+  first run then completed, the newer link opens like any node link. If it
+  did not, the newer link is tried in its place.
+
+Once the first run is complete the link takes the path above, restore
+included.
+
 ## Trying it
 
 Take a real link from the `source` tag of a pending order — any client that

@@ -4838,6 +4838,43 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze node staat niet in je lijst. Schakel er alleen naar over als je vertrouwt wie je de link stuurde: de node waarop je handelt rondt je trades af en beslist over hun disputen.';
 
   @override
+  String get nodeLinkTitle => 'Node-link';
+
+  @override
+  String get nodeLinkChecking => 'Node controleren…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'Hij noemt geen Mostro-node, of de sleutel van de node is ongeldig.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Kon niet van node wisselen';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Onbekende node';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Deze link leidt naar een Mostro-node die niet bij de vertrouwde nodes hoort, dus de app schakelt er via deze link niet naar over.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Iedereen kan een node draaien en die de naam en afbeelding van een vertrouwde node geven. Vertrouw een node niet op zijn uiterlijk: de node waarop je handelt houdt je sats in escrow en beslist over je disputen.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Wil je toch een niet-vertrouwde node gebruiken, voeg hem dan zelf toe in Instellingen, onder Mostro-node, of kies hem daar als je hem al hebt toegevoegd.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Node-sleutel van de link';
+
+  @override
+  String get nodeLinkBackToBook => 'Terug naar het orderboek';
+
+  @override
+  String get nodeLinkOpenSettings => 'Instellingen openen';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Deze Mostro exporteert geen reputatie.';
 

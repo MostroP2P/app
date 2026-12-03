@@ -7902,6 +7902,72 @@ abstract class AppLocalizations {
   /// **'This node isn\'t in your list. Change to it only if you trust whoever sent you the link: the node you trade on settles your trades and resolves their disputes.'**
   String get orderLinkUnknownNodeWarning;
 
+  /// App bar title of the screen a node link (#/node?mostro=…) opens
+  ///
+  /// In en, this message translates to:
+  /// **'Node link'**
+  String get nodeLinkTitle;
+
+  /// Shown while the app reads the node a node link names
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the node…'**
+  String get nodeLinkChecking;
+
+  /// Body when a node link names no node or an invalid key
+  ///
+  /// In en, this message translates to:
+  /// **'It doesn\'t name a Mostro node, or the node\'s key isn\'t valid.'**
+  String get nodeLinkInvalidBody;
+
+  /// Title when changing to a trusted node from a node link failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change node'**
+  String get nodeLinkFailedTitle;
+
+  /// Title when a node link names a node outside the trusted registry
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown node'**
+  String get nodeLinkUntrustedTitle;
+
+  /// Explains that the app never changes to an untrusted node from a link
+  ///
+  /// In en, this message translates to:
+  /// **'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from this link.'**
+  String get nodeLinkUntrustedBody;
+
+  /// Warning that a node's name and picture can be copied by an impersonator
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can run a node and give it the name and picture of a trusted one. Don\'t trust a node because of how it looks: the node you trade on holds your sats in escrow and resolves your disputes.'**
+  String get nodeLinkImpersonationWarning;
+
+  /// Tells the user that an untrusted node can only be added by hand in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node, or select it there if you already added it.'**
+  String get nodeLinkAddManually;
+
+  /// Label above the npub of the node a link names
+  ///
+  /// In en, this message translates to:
+  /// **'The link\'s node key'**
+  String get nodeLinkKeyLabel;
+
+  /// Primary button on the untrusted-node screen: leave to the order book
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the order book'**
+  String get nodeLinkBackToBook;
+
+  /// Link on the untrusted-node screen to the Settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get nodeLinkOpenSettings;
+
   /// Reputation portability (#674): the active node does not advertise reputation_issuer, so it cannot export
   ///
   /// In en, this message translates to:
