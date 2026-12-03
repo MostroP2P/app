@@ -4762,6 +4762,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'This node isn\'t in your list. Change to it only if you trust whoever sent you the link: the node you trade on settles your trades and resolves their disputes.';
 
   @override
+  String get nodeLinkTitle => 'Node link';
+
+  @override
+  String get nodeLinkChecking => 'Checking the node…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'It doesn\'t name a Mostro node, or the node\'s key isn\'t valid.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Couldn\'t change node';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Unknown node';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'This link leads to a Mostro node that isn\'t one of the trusted nodes, so the app won\'t change to it from this link.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Anyone can run a node and give it the name and picture of a trusted one. Don\'t trust a node because of how it looks: the node you trade on holds your sats in escrow and resolves your disputes.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'If you still want to use an untrusted node, add it yourself in Settings, under Mostro Node, or select it there if you already added it.';
+
+  @override
+  String get nodeLinkKeyLabel => 'The link\'s node key';
+
+  @override
+  String get nodeLinkBackToBook => 'Back to the order book';
+
+  @override
+  String get nodeLinkOpenSettings => 'Open Settings';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'This Mostro does not export reputation.';
 

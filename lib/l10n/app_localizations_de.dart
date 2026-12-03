@@ -4817,6 +4817,43 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Node ist nicht in deiner Liste. Wechsle nur zu ihm, wenn du der Person vertraust, die dir den Link geschickt hat: Der Node, auf dem du handelst, wickelt deine Trades ab und entscheidet ihre Streitfälle.';
 
   @override
+  String get nodeLinkTitle => 'Node-Link';
+
+  @override
+  String get nodeLinkChecking => 'Node wird geprüft…';
+
+  @override
+  String get nodeLinkInvalidBody =>
+      'Er nennt keinen Mostro-Node, oder der Schlüssel des Nodes ist ungültig.';
+
+  @override
+  String get nodeLinkFailedTitle => 'Node konnte nicht gewechselt werden';
+
+  @override
+  String get nodeLinkUntrustedTitle => 'Unbekannter Node';
+
+  @override
+  String get nodeLinkUntrustedBody =>
+      'Dieser Link führt zu einem Mostro-Node, der nicht zu den vertrauenswürdigen Nodes gehört. Die App wechselt über diesen Link nicht zu ihm.';
+
+  @override
+  String get nodeLinkImpersonationWarning =>
+      'Jeder kann einen Node betreiben und ihm Namen und Bild eines vertrauenswürdigen geben. Vertraue einem Node nicht wegen seines Aussehens: Der Node, auf dem du handelst, verwahrt deine Sats treuhänderisch und entscheidet deine Streitfälle.';
+
+  @override
+  String get nodeLinkAddManually =>
+      'Wenn du trotzdem einen nicht vertrauenswürdigen Node nutzen willst, füge ihn selbst in den Einstellungen unter Mostro-Node hinzu, oder wähle ihn dort aus, wenn du ihn schon hinzugefügt hast.';
+
+  @override
+  String get nodeLinkKeyLabel => 'Node-Schlüssel des Links';
+
+  @override
+  String get nodeLinkBackToBook => 'Zurück zum Orderbuch';
+
+  @override
+  String get nodeLinkOpenSettings => 'Einstellungen öffnen';
+
+  @override
   String get reputationNodeDoesNotExport =>
       'Dieser Mostro exportiert keine Reputation.';
 

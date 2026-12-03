@@ -16,6 +16,8 @@ import 'package:mostro/features/order/screens/my_order_screen.dart';
 import 'package:mostro/features/order/screens/take_order_screen.dart';
 import 'package:mostro/features/chat/screens/chat_room_screen.dart';
 import 'package:mostro/features/chat/screens/chat_rooms_screen.dart';
+import 'package:mostro/features/deep_links/models/node_link_rules.dart';
+import 'package:mostro/features/deep_links/screens/node_link_screen.dart';
 import 'package:mostro/features/deep_links/screens/order_link_screen.dart';
 import 'package:mostro/features/disputes/screens/dispute_chat_screen.dart';
 import 'package:mostro/features/rate/screens/rate_counterpart_screen.dart';
@@ -38,6 +40,16 @@ import 'package:mostro/features/walkthrough/screens/walkthrough_screen.dart';
 
 abstract final class AppRoute {
   static const walkthrough = '/walkthrough';
+
+  /// The walkthrough, carrying the `mostro=` value of a node link the first
+  /// run interrupted, so it ends on that node when it is trusted.
+  static String walkthroughPath({String? nodeLink}) =>
+      nodeLink == null
+          ? walkthrough
+          : Uri(
+            path: walkthrough,
+            queryParameters: {nodeLinkParameter: nodeLink},
+          ).toString();
   static const chooseNode = '/choose-node';
   static const home = '/';
   static const orderBook = '/order_book';
@@ -84,6 +96,15 @@ abstract final class AppRoute {
   static String orderLinkPath(String link) =>
       Uri(path: orderLink, queryParameters: {'link': link}).toString();
 
+  /// A link to a Mostro node (#949): `/node?mostro=<npub | hex>`.
+  static const nodeLink = '/node';
+
+  static String nodeLinkPath(String node) =>
+      Uri(
+        path: nodeLink,
+        queryParameters: {nodeLinkParameter: node},
+      ).toString();
+
   /// Build a path with a single [id] substituted for the `:orderId` segment.
   static String tradeDetailPath(String orderId) => '/trade_detail/$orderId';
   static String myOrderPath(String orderId) => '/my_order/$orderId';
@@ -114,15 +135,24 @@ ProviderContainer? routerContainer;
 
 const _firstRunRoutes = {AppRoute.walkthrough, AppRoute.chooseNode};
 
-/// Where the first run sends [location], or `null` to stay. Until the first
-/// run is complete every route but its own two (`/walkthrough`, then
-/// `/choose-node`) leads to `/walkthrough`. Afterwards `/choose-node` leads
-/// home: node switches then go through Settings, which warns about a trade
-/// left behind.
+/// Where the first run sends [location] (with its [query]), or `null` to
+/// stay. Until the first run is complete every route but its own two
+/// (`/walkthrough`, then `/choose-node`) leads to `/walkthrough` — a node
+/// link with its `mostro=` value kept, so a trusted node ends the first run
+/// instead of the node choice (#949). Afterwards `/choose-node` leads home:
+/// node switches then go through Settings, which warns about a trade left
+/// behind.
 @visibleForTesting
-String? firstRunRedirect({required bool done, required String location}) {
+String? firstRunRedirect({
+  required bool done,
+  required String location,
+  Map<String, String> query = const {},
+}) {
   if (!done) {
-    return _firstRunRoutes.contains(location) ? null : AppRoute.walkthrough;
+    if (_firstRunRoutes.contains(location)) return null;
+    return AppRoute.walkthroughPath(
+      nodeLink: location == AppRoute.nodeLink ? query[nodeLinkParameter] : null,
+    );
   }
   return location == AppRoute.chooseNode ? AppRoute.home : null;
 }
@@ -150,8 +180,11 @@ final GoRouter appRouter = GoRouter(
 
     return firstRunAsync.when(
       data:
-          (done) =>
-              firstRunRedirect(done: done, location: state.matchedLocation),
+          (done) => firstRunRedirect(
+            done: done,
+            location: state.matchedLocation,
+            query: state.uri.queryParameters,
+          ),
       // While loading or on error: fail-safe, no redirect (go to home).
       loading: () => null,
       error: (_, __) => null,
@@ -160,7 +193,10 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoute.walkthrough,
-      builder: (_, __) => const WalkthroughScreen(),
+      builder:
+          (_, state) => WalkthroughScreen(
+            nodeLink: state.uri.queryParameters[nodeLinkParameter],
+          ),
     ),
     GoRoute(
       path: AppRoute.chooseNode,
@@ -325,6 +361,13 @@ final GoRouter appRouter = GoRouter(
           builder:
               (context, state) => OrderLinkScreen(
                 link: state.uri.queryParameters['link'] ?? '',
+              ),
+        ),
+        _onHome(
+          AppRoute.nodeLink,
+          builder:
+              (context, state) => NodeLinkScreen(
+                node: state.uri.queryParameters[nodeLinkParameter] ?? '',
               ),
         ),
       ],

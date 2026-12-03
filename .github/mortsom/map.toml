@@ -70,7 +70,7 @@ full = true
 name = "order book, creation and trade screens"
 paths = [
   "lib/features/order/**", "lib/features/trades/**", "lib/features/home/**",
-  "rust/src/api/orders.rs", "rust/src/api/orders/**", "rust/src/api/order_link.rs",
+  "rust/src/api/orders.rs", "rust/src/api/orders/**", "rust/src/api/order_link.rs", "rust/src/api/node_link.rs",
   "rust/src/api/trade_touch.rs", "rust/src/api/nodes.rs",
   "rust/src/mostro/trade_index.rs", "rust/src/mostro/trade_node.rs",
   "rust/src/mostro/pending.rs", "rust/src/mostro/delete_effects.rs",

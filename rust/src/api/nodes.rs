@@ -63,7 +63,7 @@ pub(crate) struct NodeMetadata {
 ///
 /// **Errors** (stable markers, translated on the Dart side):
 /// `PrivateKeyNotAllowed` for `nsec` input, `InvalidPubkey` otherwise.
-fn parse_node_pubkey(input: &str) -> Result<String> {
+pub(crate) fn parse_node_pubkey(input: &str) -> Result<String> {
     let trimmed = input.trim();
     if trimmed.to_ascii_lowercase().starts_with("nsec") {
         bail!("PrivateKeyNotAllowed: expected a public key, got an nsec");
@@ -88,7 +88,7 @@ fn normalize_name(name: Option<String>) -> Option<String> {
 }
 
 /// `true` when `pubkey` (lowercase hex) is in the compiled-in trusted registry.
-fn is_trusted_pubkey(pubkey: &str) -> bool {
+pub(crate) fn is_trusted_pubkey(pubkey: &str) -> bool {
     crate::config::TRUSTED_MOSTRO_NODES
         .iter()
         .any(|n| n.pubkey == pubkey)
