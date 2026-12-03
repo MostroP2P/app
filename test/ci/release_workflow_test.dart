@@ -229,9 +229,9 @@ void main() {
       expect(zapstore, contains(r'echo "publish=false" >> "$GITHUB_OUTPUT"'));
       expect(
         zapstore.split("if: steps.latest.outputs.publish == 'true'").length - 1,
-        5,
+        6,
         reason:
-            'the secret check, installing and running zsp, and the two '
+            'the secret check, installing and running zsp, and the three '
             'steps that copy the release event wait for it',
       );
     });
@@ -251,17 +251,45 @@ void main() {
       expect(File('tool/release/copy_release_event.mjs').existsSync(), isTrue);
     });
 
-    test('a relay that refuses the release event does not fail the release', () {
+    test(
+      'a relay that refuses the release event does not fail the release',
+      () {
+        // Arrange
+        final zapstore = job('zapstore');
+        final copy = zapstore.substring(
+          zapstore.indexOf(
+            'name: Copy the release event to the default relays',
+          ),
+        );
+
+        // Assert — the app reads Zapstore's relay too, so the copy is a
+        // convenience; and it is already signed, so the step gets no secret.
+        expect(copy, contains('continue-on-error: true'));
+        expect(copy, isNot(contains('secrets.')));
+      },
+    );
+
+    test('a Node that cannot be set up does not fail the release', () {
       // Arrange
       final zapstore = job('zapstore');
-      final copy = zapstore.substring(
-        zapstore.indexOf('name: Copy the release event to the default relays'),
+      final setup = zapstore.substring(
+        zapstore.indexOf('name: Set up Node'),
+        zapstore.indexOf('name: Warn that the release event was not copied'),
       );
 
-      // Assert — the app reads Zapstore's relay too, so the copy is a
-      // convenience; and it is already signed, so the step gets no secret.
-      expect(copy, contains('continue-on-error: true'));
-      expect(copy, isNot(contains('secrets.')));
+      // Assert — zsp has published by then: the setup is tolerated, and the
+      // copy runs only when it worked.
+      expect(setup, contains('id: node'));
+      expect(setup, contains('continue-on-error: true'));
+      expect(zapstore, contains("steps.node.outcome != 'success'"));
+      expect(
+        zapstore,
+        contains(
+          "if: steps.latest.outputs.publish == 'true' && "
+          "steps.node.outcome == 'success'\n"
+          '        continue-on-error: true',
+        ),
+      );
     });
 
     test('the copy reads the relays, the publisher and the app id it uses', () {

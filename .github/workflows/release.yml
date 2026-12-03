@@ -451,16 +451,22 @@ jobs:
       # The app looks for the release event on its own relays too, and zsp
       # writes it to Zapstore's only (specs/007-update-notice §6). The event
       # is already signed, so these steps see no secret. A relay that refuses
-      # it is a warning, never a failed release: the app reads Zapstore's
-      # relay as well.
+      # it, or a Node that could not be set up, is a warning, never a failed
+      # release: the app reads Zapstore's relay as well.
       - name: Set up Node
+        id: node
         if: steps.latest.outputs.publish == 'true'
+        continue-on-error: true
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
+      - name: Warn that the release event was not copied
+        if: steps.latest.outputs.publish == 'true' && steps.node.outcome != 'success'
+        run: echo "::warning::Node could not be set up, so the release event was not copied to the default relays. The app still reads it from Zapstore's relay."
+
       - name: Copy the release event to the default relays
-        if: steps.latest.outputs.publish == 'true'
+        if: steps.latest.outputs.publish == 'true' && steps.node.outcome == 'success'
         continue-on-error: true
         env:
           TAG: ${{ needs.prepare.outputs.tag }}

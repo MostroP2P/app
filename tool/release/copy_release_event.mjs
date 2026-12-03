@@ -111,7 +111,17 @@ function exchange(relay, request, onMessage) {
       } catch {
         return;
       }
-      const answer = onMessage(frame);
+      // A relay message is an array; anything else is not an answer.
+      if (!Array.isArray(frame)) return;
+      let answer;
+      try {
+        answer = onMessage(frame);
+      } catch (error) {
+        // Thrown from a listener it would end the process, and the relays
+        // still to try with it.
+        settle(reject, error);
+        return;
+      }
       if (answer !== undefined) settle(resolve, answer);
     });
   });
