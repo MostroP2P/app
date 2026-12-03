@@ -22,6 +22,8 @@ Future<void> _pump(
   required AvailableUpdate? update,
   int unread = 0,
   bool backup = false,
+  bool reduceMotion = false,
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -38,11 +40,28 @@ Future<void> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(disableAnimations: reduceMotion),
+              child: child!,
+            ),
         home: const Scaffold(body: Center(child: NotificationBell())),
       ),
     ),
   );
+  if (settle) await tester.pumpAndSettle();
+}
+
+/// Whether the bell is mid-shake: the stream's value has arrived and the
+/// shake, when it plays, is under way.
+Future<bool> _shakes(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+  final shaking = tester.hasRunningAnimations;
   await tester.pumpAndSettle();
+  return shaking;
 }
 
 void main() {
@@ -51,6 +70,24 @@ void main() {
   ) async {
     await _pump(tester, update: _update);
 
+    expect(
+      find.byTooltip(_en.notificationsBellUpdateAvailable),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a newer release shakes the bell', (tester) async {
+    await _pump(tester, update: _update, settle: false);
+
+    expect(await _shakes(tester), isTrue);
+  });
+
+  testWidgets('with reduced motion the bell lights without shaking', (
+    tester,
+  ) async {
+    await _pump(tester, update: _update, reduceMotion: true, settle: false);
+
+    expect(await _shakes(tester), isFalse);
     expect(
       find.byTooltip(_en.notificationsBellUpdateAvailable),
       findsOneWidget,

@@ -76,6 +76,9 @@ class _NotificationBellState extends ConsumerState<NotificationBell>
   }
 
   void _triggerShake() {
+    // The shake only draws the eye; the dot and the label say the same
+    // without it (DS-MOT-3).
+    if (MediaQuery.disableAnimationsOf(context)) return;
     _shakeController.forward(from: 0);
   }
 

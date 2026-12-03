@@ -575,57 +575,70 @@ class _FixedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final book = OrderBookPalette.of(context);
 
+    final radius = BorderRadius.circular(_cardRadius);
+
+    // One node for a screen reader: a button named by both lines. The
+    // children are excluded, so the tap is declared here too.
     return Semantics(
       button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm + 2,
-          ),
-          decoration: BoxDecoration(
-            color: book.surface,
-            borderRadius: BorderRadius.circular(_cardRadius),
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: tileColor,
-                  borderRadius: BorderRadius.circular(_tileRadius),
+      enabled: true,
+      label: '$title. $subtitle',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: book.surface,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm + 2,
+            ),
+            // The border only: a fill here would cover the ripple.
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: tileColor,
+                    borderRadius: BorderRadius.circular(_tileRadius),
+                  ),
+                  child: Icon(icon, color: iconColor, size: 18),
                 ),
-                child: Icon(icon, color: iconColor, size: 18),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                        color: book.textPrimary,
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: book.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        fontSize: 11,
-                        color: book.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                          fontSize: 11,
+                          color: book.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, size: 20, color: book.textSecondary),
-            ],
+                Icon(Icons.chevron_right, size: 20, color: book.textSecondary),
+              ],
+            ),
           ),
         ),
       ),

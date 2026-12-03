@@ -176,6 +176,25 @@ void main() {
     });
   });
 
+  testWidgets('the banner is one labelled button to a screen reader', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpScreen(tester, update: _update());
+
+    expect(
+      tester.getSemantics(find.byKey(_banner)),
+      matchesSemantics(
+        label: '${_en.updateBannerTitle('2.2.0')}. ${_en.updateBannerSubtitle}',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
   testWidgets('the banners and the dialog fit in German at 2x text, 320 dp', (
     tester,
   ) async {
