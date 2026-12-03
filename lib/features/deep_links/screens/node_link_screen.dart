@@ -68,6 +68,10 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
   /// A new link came while [_switching]; it opens once the switch is done.
   bool _linkChangedDuringSwitch = false;
 
+  /// The question before leaving a trade behind is on screen. A new link
+  /// closes it: its answer was about the earlier link's node.
+  bool _confirming = false;
+
   @override
   void initState() {
     super.initState();
@@ -84,16 +88,30 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
       _linkChangedDuringSwitch = true;
       return;
     }
+    if (_confirming) _closeConfirmation();
     _restart();
   }
 
-  /// Forgets what the earlier link led to and opens the current one.
+  /// Closes the question an earlier link asked. After this frame, not during
+  /// the rebuild that brought the new link; the new link's own question, if
+  /// any, comes later, once its lookups are answered.
+  void _closeConfirmation() {
+    _confirming = false;
+    final page = ModalRoute.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || page == null) return;
+      Navigator.of(context).popUntil((route) => route == page);
+    });
+  }
+
+  /// Forgets what the earlier link led to and opens the current one. A
+  /// restore still owed ([_unfinishedSwitch]) stays owed: the node it is for
+  /// may be the active one whatever link comes next.
   void _restart() {
     setState(() {
       _failure = null;
       _untrusted = null;
       _changingTo = null;
-      _unfinishedSwitch = null;
     });
     _open();
   }
@@ -145,12 +163,14 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     }
     final nodeName = nodeNameOf(pubkey, nodes);
     if (inProgress) {
+      _confirming = true;
       final confirmed = await showNodeSwitchConfirmSheet(
         context,
         currentNode: nodeNameOf(ref.read(mostroPubkeyProvider), nodes),
         newNode: nodeName,
       );
       if (!mounted || _stale(attempt)) return;
+      _confirming = false;
       if (!confirmed) {
         _toBook();
         return;
@@ -161,12 +181,19 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     _switching = true;
     try {
       if (!await switchActiveNode(ref, pubkey)) {
+        final wentThrough = await _activeAfterFailure(pubkey);
         if (!mounted) return;
-        _unfinishedSwitch = pubkey;
-        if (!_openChangedLink()) _fail(NodeLinkFailure.nodeChangeFailed);
-        return;
+        if (wentThrough != true) {
+          // Not changed, or not known: a retry that finds it active restores.
+          if (wentThrough == null) _unfinishedSwitch = pubkey;
+          if (!_openChangedLink()) _fail(NodeLinkFailure.nodeChangeFailed);
+          return;
+        }
+        // Persisted before it failed: the node did change, and the restore
+        // is owed now, before any link that came meanwhile.
       }
       if (!mounted) return;
+      _unfinishedSwitch = null;
       await afterNodeSwitch(context, ref, nodeName);
     } finally {
       _switching = false;
@@ -175,14 +202,32 @@ class _NodeLinkScreenState extends ConsumerState<NodeLinkScreen> {
     _toBook();
   }
 
+  /// Whether [pubkey] is the active node after its switch reported failure,
+  /// which can come after the choice was persisted; null when the core
+  /// cannot say.
+  Future<bool?> _activeAfterFailure(String pubkey) async {
+    try {
+      return (await ref.read(nodeLinkResolverProvider)(pubkey)).isActive;
+    } catch (e) {
+      debugPrint('[node-link] active node unknown after a failed switch: $e');
+      return null;
+    }
+  }
+
   /// The restore a switch reported failed still owes, once the node turned
-  /// out active after all.
+  /// out active after all. Like a switch, it runs to its end whatever link
+  /// comes meanwhile.
   Future<void> _finishSwitch(int attempt, String pubkey) async {
     final nodes = await _registry();
     if (!mounted || _stale(attempt)) return;
     _unfinishedSwitch = null;
-    await afterNodeSwitch(context, ref, nodeNameOf(pubkey, nodes));
-    if (!mounted || _stale(attempt)) return;
+    _switching = true;
+    try {
+      await afterNodeSwitch(context, ref, nodeNameOf(pubkey, nodes));
+    } finally {
+      _switching = false;
+    }
+    if (!mounted || _openChangedLink() || _stale(attempt)) return;
     _toBook();
   }
 
