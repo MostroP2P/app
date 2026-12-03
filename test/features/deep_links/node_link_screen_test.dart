@@ -72,9 +72,17 @@ const _activeTrusted = NodeLinkTarget(
 
 /// Serves [_registry] and records the node changes it is asked for.
 class _FakeNodes extends MostroNodesNotifier {
-  _FakeNodes({this.failSelect = false, this.selectGate});
+  _FakeNodes({
+    this.failSelect = false,
+    this.persistBeforeFail = false,
+    this.selectGate,
+  });
 
   final bool failSelect;
+
+  /// Fails like `selectNode` does when the registry reload breaks: after the
+  /// choice was persisted and the app holds the new node.
+  final bool persistBeforeFail;
 
   /// Holds every selection until it completes.
   final Future<void>? selectGate;
@@ -89,6 +97,9 @@ class _FakeNodes extends MostroNodesNotifier {
   @override
   Future<void> selectNode(String pubkey) async {
     await selectGate;
+    if (persistBeforeFail) {
+      ref.read(mostroPubkeyProvider.notifier).state = pubkey;
+    }
     if (failSelect) throw Exception('boom');
     selected.add(pubkey);
   }
@@ -109,6 +120,7 @@ Future<_FakeNodes> _pump(
   String node = 'the-link-value',
   bool? tradeInProgress = false,
   bool failSelect = false,
+  bool persistBeforeFail = false,
   Future<void>? selectGate,
   Future<void>? restoreGate,
   Locale locale = const Locale('en'),
@@ -120,7 +132,11 @@ Future<_FakeNodes> _pump(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final fakeNodes = _FakeNodes(failSelect: failSelect, selectGate: selectGate);
+  final fakeNodes = _FakeNodes(
+    failSelect: failSelect,
+    persistBeforeFail: persistBeforeFail,
+    selectGate: selectGate,
+  );
   final pending = <Object>[...?answers, if (answer != null) answer];
   final container = createContainer(
     overrides: [
@@ -145,19 +161,24 @@ Future<_FakeNodes> _pump(
       _router = GoRouter(
         initialLocation: AppRoute.nodeLinkPath(node),
         routes: [
+          // Nested under Book, as in the app, so a system back has a page to
+          // return to.
           GoRoute(
             path: AppRoute.home,
             builder: (_, __) => const Scaffold(body: Text('home')),
+            routes: [
+              GoRoute(
+                path: AppRoute.nodeLink.substring(1),
+                builder:
+                    (_, state) => NodeLinkScreen(
+                      node: state.uri.queryParameters['mostro']!,
+                    ),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoute.settings,
             builder: (_, __) => const Scaffold(body: Text('settings')),
-          ),
-          GoRoute(
-            path: AppRoute.nodeLink,
-            builder:
-                (_, state) =>
-                    NodeLinkScreen(node: state.uri.queryParameters['mostro']!),
           ),
         ],
       );
@@ -465,36 +486,32 @@ void main() {
       expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
     });
 
-    testWidgets('a retried restore finishes first', (tester) async {
-      // Arrange — a retry is restoring after a switch that went through.
-      final restoring = Completer<void>();
+    testWidgets('a failed switch the core cannot check restores before it', (
+      tester,
+    ) async {
+      // Arrange — the switch fails after persisting, and the check that
+      // follows cannot be answered: the node the app holds decides.
+      final gate = Completer<void>();
       await _pump(
         tester,
         answers: [
           _target(_trusted, trusted: true),
           Exception('unreadable'),
-          _activeTrusted,
           _target(_impostor, trusted: false),
         ],
         failSelect: true,
-        restoreGate: restoring.future,
+        persistBeforeFail: true,
+        selectGate: gate.future,
       );
-      await tester.tap(find.text(_en.retry));
-      await _settle(tester);
-      expect(_restores, 1);
 
       // Act
       _router.go(AppRoute.nodeLinkPath('another-value'));
       await _settle(tester);
-      final shownDuringRestore = find
-          .text(_en.nodeLinkUntrustedTitle)
-          .evaluate()
-          .isNotEmpty;
-      restoring.complete();
+      gate.complete();
       await _settle(tester);
 
       // Assert
-      expect(shownDuringRestore, isFalse);
+      expect(_restores, 1);
       expect(find.text(_en.nodeLinkUntrustedTitle), findsOneWidget);
     });
 
@@ -524,29 +541,75 @@ void main() {
     });
   });
 
-  testWidgets('a retry that finds a failed switch went through restores', (
+  testWidgets('a failed check falls back to the node the app holds', (
     tester,
   ) async {
-    // Arrange — the switch failed, and whether it went through could not be
-    // told then.
+    // Act — the switch failed before persisting, and the check failed too.
     await _pump(
       tester,
-      answers: [
-        _target(_trusted, trusted: true),
-        Exception('unreadable'),
-        _activeTrusted,
-      ],
+      answers: [_target(_trusted, trusted: true), Exception('unreadable')],
       failSelect: true,
     );
-    expect(find.text(_en.retry), findsOneWidget);
-
-    // Act
-    await tester.tap(find.text(_en.retry));
-    await _settle(tester);
 
     // Assert
-    expect(_restores, 1);
-    expect(find.text('home'), findsOneWidget);
+    expect(_restores, 0);
+    expect(find.text(_en.retry), findsOneWidget);
+  });
+
+  group('leaving while a switch runs', () {
+    testWidgets('the back arrow waits for the restore, then opens Book', (
+      tester,
+    ) async {
+      // Arrange
+      final gate = Completer<void>();
+      final nodes = await _pump(
+        tester,
+        answer: _target(_trusted, trusted: true),
+        selectGate: gate.future,
+      );
+
+      // Act
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await _settle(tester);
+      final leftEarly = find.text('home').evaluate().isNotEmpty;
+      gate.complete();
+      await _settle(tester);
+
+      // Assert
+      expect(leftEarly, isFalse);
+      expect(nodes.selected, [_trusted]);
+      expect(_restores, 1);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('the system back waits too, and drops a link that came', (
+      tester,
+    ) async {
+      // Arrange
+      final gate = Completer<void>();
+      await _pump(
+        tester,
+        answers: [
+          _target(_trusted, trusted: true),
+          _target(_impostor, trusted: false),
+        ],
+        selectGate: gate.future,
+      );
+      _router.go(AppRoute.nodeLinkPath('another-value'));
+      await _settle(tester);
+
+      // Act
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      final leftEarly = find.text('home').evaluate().isNotEmpty;
+      gate.complete();
+      await _settle(tester);
+
+      // Assert
+      expect(leftEarly, isFalse);
+      expect(_restores, 1);
+      expect(find.text('home'), findsOneWidget);
+    });
   });
 
   group('in German at 2x text on a 320 dp screen (DS-A11Y-4)', () {
