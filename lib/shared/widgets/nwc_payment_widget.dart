@@ -76,7 +76,11 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           '${widget.amountSats} sats',
+          // DS-TYP-2, DS-TYP-3: an amount is a figure.
           style: TextStyle(
+            fontFamily: AppFonts.figures,
+            fontWeight: FontWeight.w500,
+            fontFeatures: const [FontFeature.tabularFigures()],
             color: OrderBookPalette.of(context).textSecondary,
             fontSize: 13,
           ),
