@@ -6,6 +6,7 @@ import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/nwc.dart' as nwc_api;
+import 'package:mostro/src/rust/api/types.dart' show PaymentResult;
 
 /// NWC auto-pay widget — single "Pay with Wallet" button.
 ///
@@ -19,6 +20,9 @@ class NwcPaymentWidget extends StatefulWidget {
     required this.onPaymentSuccess,
     required this.onFallbackToManual,
     required this.invoiceAutomationId,
+    this.payInvoice,
+    this.onPayingChanged,
+    this.enabled = true,
   });
 
   final String bolt11;
@@ -31,6 +35,18 @@ class NwcPaymentWidget extends StatefulWidget {
   /// names the id its invoice goes by.
   final String? invoiceAutomationId;
 
+  /// Asks the wallet to pay. Defaults to NWC; the screens pass
+  /// `nwcPayInvoiceActionProvider`, which tests override.
+  final Future<PaymentResult> Function(String bolt11)? payInvoice;
+
+  /// Told `true` when a payment goes out and `false` once it is over, so the
+  /// screen can hold back what must not race it (the cancel).
+  final ValueChanged<bool>? onPayingChanged;
+
+  /// False while the screen is doing something the payment must not race
+  /// (a cancel in flight): the button does nothing.
+  final bool enabled;
+
   @override
   State<NwcPaymentWidget> createState() => _NwcPaymentWidgetState();
 }
@@ -38,10 +54,17 @@ class NwcPaymentWidget extends StatefulWidget {
 class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
   bool _paying = false;
 
+  void _setPaying(bool paying) {
+    setState(() => _paying = paying);
+    widget.onPayingChanged?.call(paying);
+  }
+
   Future<void> _pay() async {
-    setState(() => _paying = true);
+    _setPaying(true);
     try {
-      final result = await nwc_api.payInvoice(bolt11: widget.bolt11);
+      final pay =
+          widget.payInvoice ?? (bolt11) => nwc_api.payInvoice(bolt11: bolt11);
+      final result = await pay(widget.bolt11);
       if (!mounted) return;
       if (result.success) {
         widget.onPaymentSuccess();
@@ -54,7 +77,7 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
       if (!mounted) return;
       widget.onFallbackToManual();
     } finally {
-      if (mounted) setState(() => _paying = false);
+      if (mounted) _setPaying(false);
     }
   }
 
@@ -69,7 +92,7 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
           child: InvoicePrimaryButton(
             icon: Icons.account_balance_wallet,
             label: _paying ? l10n.payingStatus : l10n.payWithWalletButton,
-            onPressed: _paying ? null : _pay,
+            onPressed: _paying || !widget.enabled ? null : _pay,
             busy: _paying,
           ).withAutomationId(AutomationIds.payNwc),
         ),

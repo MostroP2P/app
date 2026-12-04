@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mostro/src/rust/api/nwc.dart' as nwc_api;
+import 'package:mostro/src/rust/api/types.dart' show PaymentResult;
+
 // Sentinel for copyWith nullable fields.
 const _unset = Object();
 
@@ -82,3 +85,10 @@ final nwcProvider =
 final isWalletConnectedProvider = Provider<bool>(
   (ref) => ref.watch(nwcProvider) != null,
 );
+
+/// Asks the connected wallet to pay a bolt11. The one seam for a wallet
+/// payment, so the screens that pay can be driven without Rust.
+final nwcPayInvoiceActionProvider =
+    Provider<Future<PaymentResult> Function(String)>(
+      (ref) => (bolt11) => nwc_api.payInvoice(bolt11: bolt11),
+    );
