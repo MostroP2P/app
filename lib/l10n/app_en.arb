@@ -5439,5 +5439,41 @@
         "type": "String"
       }
     }
+  },
+  "walkthroughImportLink": "I already use Mostro: import my words",
+  "@walkthroughImportLink": {
+    "description": "Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh."
+  },
+  "migrateTitle": "Import your account",
+  "@migrateTitle": {
+    "description": "App bar title of the import screen (/migrate, #958)."
+  },
+  "migrateHeading": "Already using Mostro?",
+  "@migrateHeading": {
+    "description": "Heading of the import screen, for someone who already has an account."
+  },
+  "migrateBody": "Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.",
+  "@migrateBody": {
+    "description": "Explains that importing the 12 words brings the account, reputation and trades."
+  },
+  "migrateOldAddressNote": "Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.",
+  "@migrateOldAddressNote": {
+    "description": "For users moving from the old web address; keep \"mostro.network/app\" verbatim."
+  },
+  "migrateImportButton": "Import my words",
+  "@migrateImportButton": {
+    "description": "Primary button: opens the 12-word import dialog."
+  },
+  "migrateStartFresh": "I'm new to Mostro",
+  "@migrateStartFresh": {
+    "description": "Link back to the first-run walkthrough for a new user."
+  },
+  "migrateImporting": "Importing your account…",
+  "@migrateImporting": {
+    "description": "Shown while the import runs."
+  },
+  "migrateFirstRunNotSaved": "Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.",
+  "@migrateFirstRunNotSaved": {
+    "description": "Snackbar: the import worked but the first-run flag was not saved."
   }
 }

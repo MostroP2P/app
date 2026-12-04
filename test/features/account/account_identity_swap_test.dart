@@ -52,6 +52,7 @@ Future<ProviderContainer> _pumpAccount(
   Object? privacyError,
   MyReputation? Function()? reputation,
   Future<bool> Function()? pendingWipe,
+  bool openImport = false,
 }) async {
   tester.view.physicalSize = const Size(360, 760);
   tester.view.devicePixelRatio = 1.0;
@@ -91,6 +92,7 @@ Future<ProviderContainer> _pumpAccount(
         path: AppRoute.keyManagement,
         builder:
             (_, __) => AccountScreen(
+              openImport: openImport,
               debugWords: _seed.split(' '),
               debugPublicKey: () async => null,
               debugRegenerate: onRegenerate ?? () async {},
@@ -907,6 +909,53 @@ void main() {
       expect(prefs.getBool(kBackupReminderActiveKey), isTrue);
       expect(prefs.getBool(kBackupReminderDismissedKey), isFalse);
       expect(prefs.getBool(kBackupCompletedKey), isFalse);
+    });
+  });
+
+  group('opened to import (#958)', () {
+    testWidgets('opens the import dialog on arrival', (tester) async {
+      await _pumpAccount(
+        tester,
+        reminderArmed: false,
+        backedUp: true,
+        openImport: true,
+      );
+
+      expect(
+        find.text(
+          lookupAppLocalizations(const Locale('en')).importMnemonicDialogTitle,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('warns first about what the current identity still holds', (
+      tester,
+    ) async {
+      var checked = 0;
+      await _pumpAccount(
+        tester,
+        reminderArmed: false,
+        backedUp: true,
+        openImport: true,
+        fundsAtRisk: () async {
+          checked++;
+          return const [];
+        },
+      );
+
+      expect(checked, 1);
+    });
+
+    testWidgets('stays closed without the flag', (tester) async {
+      await _pumpAccount(tester, reminderArmed: false, backedUp: true);
+
+      expect(
+        find.text(
+          lookupAppLocalizations(const Locale('en')).importMnemonicDialogTitle,
+        ),
+        findsNothing,
+      );
     });
   });
 }

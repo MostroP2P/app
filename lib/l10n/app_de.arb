@@ -1404,5 +1404,14 @@
   "otherNodeCardSwitchPrompt": "Möchtest du zum Node {nodeName} wechseln?",
   "stablecoinsGroupHeader": "Stablecoins",
   "bitcoinNetworksGroupHeader": "Bitcoin in anderen Netzwerken",
-  "marketPriceNotQuotedByNode": "Dieser Node bietet für {code} keinen Marktpreis an. Gib einen festen Betrag in Sats an."
+  "marketPriceNotQuotedByNode": "Dieser Node bietet für {code} keinen Marktpreis an. Gib einen festen Betrag in Sats an.",
+  "walkthroughImportLink": "Ich nutze Mostro schon: meine Wörter importieren",
+  "migrateTitle": "Konto importieren",
+  "migrateHeading": "Du nutzt Mostro schon?",
+  "migrateBody": "Hol dein Konto mit den 12 geheimen Wörtern hierher, die du gesichert hast. Deine Reputation kommt mit, und der Node schickt dir deine Trades zurück.",
+  "migrateOldAddressNote": "Du kommst von der alten Webadresse, mostro.network/app? Sichere dort zuerst deine Wörter und importiere sie dann hier.",
+  "migrateImportButton": "Meine Wörter importieren",
+  "migrateStartFresh": "Ich bin neu bei Mostro",
+  "migrateImporting": "Konto wird importiert…",
+  "migrateFirstRunNotSaved": "Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal."
 }

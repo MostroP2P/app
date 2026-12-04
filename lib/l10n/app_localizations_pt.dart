@@ -5255,4 +5255,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'Este nó não cota $code a preço de mercado. Defina um valor fixo em sats.';
   }
+
+  @override
+  String get walkthroughImportLink =>
+      'Já uso o Mostro: importar minhas palavras';
+
+  @override
+  String get migrateTitle => 'Importar sua conta';
+
+  @override
+  String get migrateHeading => 'Já usa o Mostro?';
+
+  @override
+  String get migrateBody =>
+      'Traga sua conta para cá com as 12 palavras secretas que você guardou. Sua reputação vem junto, e o nó devolve suas negociações.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Vem do endereço web antigo, mostro.network/app? Faça primeiro o backup das palavras lá e depois importe-as aqui.';
+
+  @override
+  String get migrateImportButton => 'Importar minhas palavras';
+
+  @override
+  String get migrateStartFresh => 'Sou novo no Mostro';
+
+  @override
+  String get migrateImporting => 'Importando sua conta…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Sua conta foi importada, mas o app não conseguiu salvar que a configuração terminou. Talvez você veja a introdução de novo.';
 }

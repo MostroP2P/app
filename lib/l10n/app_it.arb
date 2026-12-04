@@ -1404,5 +1404,14 @@
   "otherNodeCardSwitchPrompt": "Vuoi passare al nodo {nodeName}?",
   "stablecoinsGroupHeader": "Stablecoin",
   "bitcoinNetworksGroupHeader": "Bitcoin su altre reti",
-  "marketPriceNotQuotedByNode": "Questo nodo non quota {code} a prezzo di mercato. Imposta un importo fisso in sat."
+  "marketPriceNotQuotedByNode": "Questo nodo non quota {code} a prezzo di mercato. Imposta un importo fisso in sat.",
+  "walkthroughImportLink": "Uso già Mostro: importa le mie parole",
+  "migrateTitle": "Importa il tuo account",
+  "migrateHeading": "Usi già Mostro?",
+  "migrateBody": "Porta qui il tuo account con le 12 parole segrete di cui hai fatto il backup. La tua reputazione viene con loro, e il nodo ti restituisce i tuoi scambi.",
+  "migrateOldAddressNote": "Arrivi dal vecchio indirizzo web, mostro.network/app? Fai prima il backup delle parole lì, poi importale qui.",
+  "migrateImportButton": "Importa le mie parole",
+  "migrateStartFresh": "Sono nuovo su Mostro",
+  "migrateImporting": "Importazione dell'account…",
+  "migrateFirstRunNotSaved": "Il tuo account è importato, ma l'app non ha potuto salvare la fine della configurazione. Potresti rivedere l'introduzione."
 }

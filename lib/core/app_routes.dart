@@ -6,6 +6,7 @@ import 'package:mostro/features/account/screens/account_screen.dart';
 import 'package:mostro/features/cashu/screens/cashu_wallet_screen.dart';
 import 'package:mostro/features/cashu/screens/lock_escrow_screen.dart';
 import 'package:mostro/features/home/screens/home_screen.dart';
+import 'package:mostro/features/migration/screens/migrate_screen.dart';
 import 'package:mostro/features/notifications/screens/notifications_screen.dart';
 import 'package:mostro/features/order/screens/add_lightning_invoice_screen.dart';
 import 'package:mostro/features/order/screens/add_order_screen.dart';
@@ -51,6 +52,12 @@ abstract final class AppRoute {
             queryParameters: {nodeLinkParameter: nodeLink},
           ).toString();
   static const chooseNode = '/choose-node';
+
+  /// Importing an existing account's 12 words (#958): where the old web
+  /// address sends a user moving to `app.mostro.network`, and the
+  /// walkthrough's "I already use Mostro". Part of the first run; once it is
+  /// complete, the import is Account's ([keyManagementImport]).
+  static const migrate = '/migrate';
   static const home = '/';
   static const orderBook = '/order_book';
   static const addOrder = '/add_order';
@@ -65,6 +72,10 @@ abstract final class AppRoute {
   static const chatList = '/chat_list';
   static const chatRoom = '/chat_room/:orderId';
   static const keyManagement = '/key_management';
+
+  /// Account with its import dialog open (#958).
+  static const keyManagementImport = '$keyManagement?$importParameter=1';
+  static const importParameter = 'import';
   static const settings = '/settings';
   static const about = '/about';
   static const aboutTechnical = '/about/technical';
@@ -133,15 +144,21 @@ abstract final class AppRoute {
 /// first navigation decision is made.
 ProviderContainer? routerContainer;
 
-const _firstRunRoutes = {AppRoute.walkthrough, AppRoute.chooseNode};
+const _firstRunRoutes = {
+  AppRoute.walkthrough,
+  AppRoute.chooseNode,
+  AppRoute.migrate,
+};
 
 /// Where the first run sends [location] (with its [query]), or `null` to
-/// stay. Until the first run is complete every route but its own two
-/// (`/walkthrough`, then `/choose-node`) leads to `/walkthrough` — a node
-/// link with its `mostro=` value kept, so a trusted node ends the first run
-/// instead of the node choice (#949). Afterwards `/choose-node` leads home:
-/// node switches then go through Settings, which warns about a trade left
-/// behind.
+/// stay. Until the first run is complete every route but its own three
+/// (`/walkthrough`, then `/choose-node`, or `/migrate` to import an account)
+/// leads to `/walkthrough` — a node link with its `mostro=` value kept, so a
+/// trusted node ends the first run instead of the node choice (#949).
+/// Afterwards `/choose-node` leads home: node switches then go through
+/// Settings, which warns about a trade left behind. And `/migrate` leads to
+/// Account's import, which warns about what the identity being replaced
+/// still holds (#958).
 @visibleForTesting
 String? firstRunRedirect({
   required bool done,
@@ -154,7 +171,11 @@ String? firstRunRedirect({
       nodeLink: location == AppRoute.nodeLink ? query[nodeLinkParameter] : null,
     );
   }
-  return location == AppRoute.chooseNode ? AppRoute.home : null;
+  return switch (location) {
+    AppRoute.chooseNode => AppRoute.home,
+    AppRoute.migrate => AppRoute.keyManagementImport,
+    _ => null,
+  };
 }
 
 /// A screen stacked on Book. Nested under `/`, its path is [location]
@@ -202,6 +223,7 @@ final GoRouter appRouter = GoRouter(
       path: AppRoute.chooseNode,
       builder: (_, __) => const NodeChoiceScreen(),
     ),
+    GoRoute(path: AppRoute.migrate, builder: (_, __) => const MigrateScreen()),
     // Book is the start destination and every other screen sits on it: a
     // `go` to any of them, or a link from outside the app, builds Book
     // underneath, so back always ends on Book before it leaves the app.
@@ -283,7 +305,11 @@ final GoRouter appRouter = GoRouter(
         ),
         _onHome(
           AppRoute.keyManagement,
-          builder: (_, __) => const AccountScreen(),
+          builder:
+              (_, state) => AccountScreen(
+                openImport:
+                    state.uri.queryParameters[AppRoute.importParameter] == '1',
+              ),
         ),
         _onHome(AppRoute.settings, builder: (_, __) => const SettingsScreen()),
         _onHome(
