@@ -62,14 +62,9 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
     final colors = Theme.of(context).extension<AppColors>();
     final green = colors?.mostroGreen ?? const Color(0xFF8CC63F);
 
-    return Column(
+    final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // The hold invoice is never rendered on this path (the wallet pays it
-        // directly), so the readout is what lets a driver correlate the
-        // payment it is about to observe.
-        if (widget.invoiceAutomationId case final id?)
-          const SizedBox.shrink().withAutomationId(id, label: widget.bolt11),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
@@ -104,5 +99,19 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
         ),
       ],
     );
+
+    // The hold invoice is never rendered on this path (the wallet pays it
+    // directly), so the readout is what lets a driver correlate the payment
+    // it is about to observe. It sits on the visible content because Flutter
+    // drops a semantics node with an empty rect; `merge: false` keeps the
+    // pay button its own node.
+    return switch (widget.invoiceAutomationId) {
+      final id? => content.withAutomationId(
+        id,
+        merge: false,
+        label: widget.bolt11,
+      ),
+      null => content,
+    };
   }
 }

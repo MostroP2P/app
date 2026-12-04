@@ -122,12 +122,13 @@ class _NwcInvoiceWidgetState extends State<NwcInvoiceWidget> {
 
     final bolt11 = _bolt11;
     if (bolt11 != null) {
-      // Nothing is drawn: the screen is already leaving. The node exists so a
-      // driver can read the invoice it just submitted.
-      return const SizedBox.shrink().withAutomationId(
-        AutomationIds.invoiceNwcText,
-        label: bolt11,
-      );
+      // The invoice is on its way to the daemon and the screen leaves once
+      // it answers, so a spinner covers the wait. The readout sits on it
+      // because Flutter drops a semantics node with an empty rect: it is how
+      // a driver reads the invoice it just submitted.
+      return CircularProgressIndicator(
+        color: green,
+      ).withAutomationId(AutomationIds.invoiceNwcText, label: bolt11);
     }
 
     return const SizedBox.shrink();

@@ -45,6 +45,7 @@ void main() {
 
   testWidgets('exposes the submitted invoice while the send is still in flight',
       (tester) async {
+    final semantics = tester.ensureSemantics();
     // The screen leaves only once the daemon answers, so the readout has to
     // survive the wait — that is the window automation reads it in.
     final sending = Completer<void>();
@@ -58,17 +59,19 @@ void main() {
     );
     await tester.pump();
 
-    expect(
-      tester.getSemantics(find.byType(NwcInvoiceWidget)),
-      isSemantics(
-        identifier: AutomationIds.invoiceNwcText,
-        label: invoice,
-      ),
-    );
+    final readout = find.bySemanticsIdentifier(AutomationIds.invoiceNwcText);
+    expect(readout, findsOneWidget);
+    // What the platform receives: a merged readout's data, not its parts.
+    final node = tester.semantics.find(readout).getSemanticsData();
+    expect(node.label, invoice);
+    // Flutter drops a node with an empty rect before it reaches any
+    // platform's accessibility tree, so finding it here is not enough.
+    expect(node.rect.isEmpty, isFalse);
     expect(fellBack, isFalse);
 
     sending.complete();
     await tester.pump();
+    semantics.dispose();
   });
 
   testWidgets('falls back to the manual form when the wallet generates none',
