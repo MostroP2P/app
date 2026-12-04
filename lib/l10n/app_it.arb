@@ -1425,5 +1425,11 @@
   "moveStepBackupNeeded": "Fai prima il backup: sono loro a spostare il tuo account.",
   "moveStepBackupAction": "Fai il backup ora",
   "moveOpenNewAddress": "Apri app.mostro.network",
-  "moveOpenFailed": "Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network."
+  "moveOpenFailed": "Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network.",
+  "moveForgetLink": "Dimentica il mio account in questo browser",
+  "moveForgetDialogTitle": "Dimenticare il tuo account qui?",
+  "moveForgetDialogBody": "Fallo solo quando il tuo account funziona su app.mostro.network: lì hai importato le parole e i tuoi scambi sono tornati. Questo browser elimina allora parole, scambi e chat a questo indirizzo, e avvia al loro posto un account vuoto.",
+  "moveForgetConfirm": "Dimenticalo",
+  "moveForgetDone": "Il tuo account è stato dimenticato in questo browser.",
+  "moveForgetFailed": "Impossibile dimenticare il tuo account qui. Non è cambiato nulla."
 }

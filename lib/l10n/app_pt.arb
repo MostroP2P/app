@@ -1425,5 +1425,11 @@
   "moveStepBackupNeeded": "Faça o backup primeiro: são elas que mudam sua conta.",
   "moveStepBackupAction": "Fazer backup agora",
   "moveOpenNewAddress": "Abrir app.mostro.network",
-  "moveOpenFailed": "Não foi possível abrir o novo endereço. Acesse app.mostro.network você mesmo."
+  "moveOpenFailed": "Não foi possível abrir o novo endereço. Acesse app.mostro.network você mesmo.",
+  "moveForgetLink": "Esquecer minha conta neste navegador",
+  "moveForgetDialogTitle": "Esquecer sua conta aqui?",
+  "moveForgetDialogBody": "Faça isso só quando sua conta funcionar em app.mostro.network: você importou suas palavras lá e suas negociações voltaram. Este navegador apaga então suas palavras, negociações e chats neste endereço, e começa uma conta vazia no lugar.",
+  "moveForgetConfirm": "Esquecer",
+  "moveForgetDone": "Sua conta foi esquecida neste navegador.",
+  "moveForgetFailed": "Não foi possível esquecer sua conta aqui. Nada foi alterado."
 }

@@ -8657,6 +8657,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the new address. Go to app.mostro.network yourself.'**
   String get moveOpenFailed;
+
+  /// Link under the move screen's button: removes the account from this browser (#958).
+  ///
+  /// In en, this message translates to:
+  /// **'Forget my account in this browser'**
+  String get moveForgetLink;
+
+  /// Confirmation dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget your account here?'**
+  String get moveForgetDialogTitle;
+
+  /// Confirmation dialog body; keep app.mostro.network verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.'**
+  String get moveForgetDialogBody;
+
+  /// Destructive confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget it'**
+  String get moveForgetConfirm;
+
+  /// Snackbar after the account was forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is forgotten in this browser.'**
+  String get moveForgetDone;
+
+  /// Snackbar when forgetting was refused; nothing changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not forget your account here. Nothing was changed.'**
+  String get moveForgetFailed;
 }
 
 class _AppLocalizationsDelegate

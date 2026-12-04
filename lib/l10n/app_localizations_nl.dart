@@ -5321,4 +5321,24 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network.';
+
+  @override
+  String get moveForgetLink => 'Mijn account in deze browser vergeten';
+
+  @override
+  String get moveForgetDialogTitle => 'Je account hier vergeten?';
+
+  @override
+  String get moveForgetDialogBody =>
+      'Doe dit pas als je account werkt op app.mostro.network: je hebt daar je woorden geïmporteerd en je trades zijn terug. Deze browser wist dan je woorden, trades en chats op dit adres en begint er een leeg account voor in de plaats.';
+
+  @override
+  String get moveForgetConfirm => 'Vergeten';
+
+  @override
+  String get moveForgetDone => 'Je account is in deze browser vergeten.';
+
+  @override
+  String get moveForgetFailed =>
+      'Je account kon hier niet worden vergeten. Er is niets veranderd.';
 }

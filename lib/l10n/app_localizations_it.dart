@@ -5327,4 +5327,25 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network.';
+
+  @override
+  String get moveForgetLink => 'Dimentica il mio account in questo browser';
+
+  @override
+  String get moveForgetDialogTitle => 'Dimenticare il tuo account qui?';
+
+  @override
+  String get moveForgetDialogBody =>
+      'Fallo solo quando il tuo account funziona su app.mostro.network: lì hai importato le parole e i tuoi scambi sono tornati. Questo browser elimina allora parole, scambi e chat a questo indirizzo, e avvia al loro posto un account vuoto.';
+
+  @override
+  String get moveForgetConfirm => 'Dimenticalo';
+
+  @override
+  String get moveForgetDone =>
+      'Il tuo account è stato dimenticato in questo browser.';
+
+  @override
+  String get moveForgetFailed =>
+      'Impossibile dimenticare il tuo account qui. Non è cambiato nulla.';
 }

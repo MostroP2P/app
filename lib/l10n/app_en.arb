@@ -5529,5 +5529,29 @@
   "moveOpenFailed": "Could not open the new address. Go to app.mostro.network yourself.",
   "@moveOpenFailed": {
     "description": "Snackbar when the browser did not open the tab."
+  },
+  "moveForgetLink": "Forget my account in this browser",
+  "@moveForgetLink": {
+    "description": "Link under the move screen's button: removes the account from this browser (#958)."
+  },
+  "moveForgetDialogTitle": "Forget your account here?",
+  "@moveForgetDialogTitle": {
+    "description": "Confirmation dialog title."
+  },
+  "moveForgetDialogBody": "Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.",
+  "@moveForgetDialogBody": {
+    "description": "Confirmation dialog body; keep app.mostro.network verbatim."
+  },
+  "moveForgetConfirm": "Forget it",
+  "@moveForgetConfirm": {
+    "description": "Destructive confirm button."
+  },
+  "moveForgetDone": "Your account is forgotten in this browser.",
+  "@moveForgetDone": {
+    "description": "Snackbar after the account was forgotten."
+  },
+  "moveForgetFailed": "Could not forget your account here. Nothing was changed.",
+  "@moveForgetFailed": {
+    "description": "Snackbar when forgetting was refused; nothing changed."
   }
 }

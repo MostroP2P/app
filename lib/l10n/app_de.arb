@@ -1425,5 +1425,11 @@
   "moveStepBackupNeeded": "Sichere sie zuerst: mit ihnen ziehst du dein Konto um.",
   "moveStepBackupAction": "Jetzt sichern",
   "moveOpenNewAddress": "app.mostro.network öffnen",
-  "moveOpenFailed": "Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network."
+  "moveOpenFailed": "Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network.",
+  "moveForgetLink": "Mein Konto in diesem Browser vergessen",
+  "moveForgetDialogTitle": "Konto hier vergessen?",
+  "moveForgetDialogBody": "Tu das erst, wenn dein Konto auf app.mostro.network funktioniert: du hast dort deine Wörter importiert und deine Trades sind zurück. Dieser Browser löscht dann deine Wörter, Trades und Chats an dieser Adresse und legt stattdessen ein leeres Konto an.",
+  "moveForgetConfirm": "Vergessen",
+  "moveForgetDone": "Dein Konto ist in diesem Browser vergessen.",
+  "moveForgetFailed": "Dein Konto konnte hier nicht vergessen werden. Nichts wurde geändert."
 }

@@ -1425,5 +1425,11 @@
   "moveStepBackupNeeded": "Sauvegardez-les d'abord : ce sont eux qui déplacent votre compte.",
   "moveStepBackupAction": "Sauvegarder maintenant",
   "moveOpenNewAddress": "Ouvrir app.mostro.network",
-  "moveOpenFailed": "Impossible d'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network."
+  "moveOpenFailed": "Impossible d'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network.",
+  "moveForgetLink": "Oublier mon compte dans ce navigateur",
+  "moveForgetDialogTitle": "Oublier votre compte ici ?",
+  "moveForgetDialogBody": "Ne le faites qu'une fois votre compte fonctionnel sur app.mostro.network : vous y avez importé vos mots et vos échanges sont revenus. Ce navigateur supprime alors vos mots, échanges et discussions à cette adresse, et démarre un compte vide à la place.",
+  "moveForgetConfirm": "L'oublier",
+  "moveForgetDone": "Votre compte est oublié dans ce navigateur.",
+  "moveForgetFailed": "Impossible d'oublier votre compte ici. Rien n'a changé."
 }
