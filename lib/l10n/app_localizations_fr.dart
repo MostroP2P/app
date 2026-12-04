@@ -5259,4 +5259,87 @@ class AppLocalizationsFr extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'Ce nœud ne cote pas $code au prix du marché. Indiquez un montant fixe en sats.';
   }
+
+  @override
+  String get moveBannerTitle => 'Mostro a une nouvelle adresse';
+
+  @override
+  String get moveBannerBody =>
+      'L\'app web est désormais sur app.mostro.network, une adresse à elle qui protège mieux vos mots. Déplacez-y votre compte.';
+
+  @override
+  String get moveBannerNotNow => 'Plus tard';
+
+  @override
+  String get moveBannerAction => 'Déplacer mon compte';
+
+  @override
+  String get moveScreenTitle => 'Passer à la nouvelle adresse';
+
+  @override
+  String get moveScreenIntro =>
+      'L\'app web déménage sur app.mostro.network. Ce navigateur garde votre compte ici, et la nouvelle adresse démarre vide : vos 12 mots y emmènent votre compte.';
+
+  @override
+  String get moveStepTradesTitle => 'Échanges en cours';
+
+  @override
+  String get moveStepTradesNone => 'Aucun échange en cours.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString échanges ne sont pas terminés.',
+      one: '1 échange n\'est pas terminé.',
+    );
+    return '$_temp0 Terminez-les ici si possible. Sinon, ils reviennent sur la nouvelle adresse quand vous importez vos mots.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Impossible de vérifier vos échanges. Les échanges en cours reviennent sur la nouvelle adresse quand vous importez vos mots.';
+
+  @override
+  String get moveStepFundsTitle => 'Paiements et ecash';
+
+  @override
+  String get moveStepFundsNone => 'Rien ne reste derrière.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Vous avez un paiement de caution à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Impossible de vérifier les paiements de caution ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Je comprends qu\'ils seront perdus';
+
+  @override
+  String get moveStepBackupTitle => 'Vos 12 mots';
+
+  @override
+  String get moveStepBackupDone =>
+      'Sauvegardés. Gardez-les à portée : vous les saisirez sur la nouvelle adresse.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Sauvegardez-les d\'abord : ce sont eux qui déplacent votre compte.';
+
+  @override
+  String get moveStepBackupAction => 'Sauvegarder maintenant';
+
+  @override
+  String get moveOpenNewAddress => 'Ouvrir app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network.';
 }

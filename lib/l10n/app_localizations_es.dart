@@ -5228,4 +5228,87 @@ class AppLocalizationsEs extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'Este nodo no cotiza $code a precio de mercado. Indica un monto fijo en sats.';
   }
+
+  @override
+  String get moveBannerTitle => 'Mostro tiene una nueva dirección';
+
+  @override
+  String get moveBannerBody =>
+      'La app web ahora vive en app.mostro.network, una dirección propia que protege mejor tus palabras. Muda tu cuenta allí.';
+
+  @override
+  String get moveBannerNotNow => 'Ahora no';
+
+  @override
+  String get moveBannerAction => 'Mudar mi cuenta';
+
+  @override
+  String get moveScreenTitle => 'Mudarse a la nueva dirección';
+
+  @override
+  String get moveScreenIntro =>
+      'La app web se muda a app.mostro.network. Este navegador guarda tu cuenta aquí, y la nueva dirección empieza vacía: tus 12 palabras llevan tu cuenta allí.';
+
+  @override
+  String get moveStepTradesTitle => 'Trades en curso';
+
+  @override
+  String get moveStepTradesNone => 'No hay trades en curso.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades no han terminado.',
+      one: '1 trade no ha terminado.',
+    );
+    return '$_temp0 Termínalos aquí si puedes. Si no, vuelven en la nueva dirección al importar tus palabras.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'No se pudieron revisar tus trades. Los trades en curso vuelven en la nueva dirección al importar tus palabras.';
+
+  @override
+  String get moveStepFundsTitle => 'Pagos y ecash';
+
+  @override
+  String get moveStepFundsNone => 'No queda nada atrás.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Tienes un pago de bond por cobrar o ecash en la billetera de este navegador. No se mudan con tus palabras: cóbralos o gástalos aquí primero, o se pierden.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'No se pudo revisar si hay pagos de bond o ecash en este navegador. Cobra los que tengas aquí primero, o se pierden.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Entiendo que se perderán';
+
+  @override
+  String get moveStepBackupTitle => 'Tus 12 palabras';
+
+  @override
+  String get moveStepBackupDone =>
+      'Respaldadas. Tenlas a mano: las escribirás en la nueva dirección.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Respáldalas primero: son las que mudan tu cuenta.';
+
+  @override
+  String get moveStepBackupAction => 'Respaldar ahora';
+
+  @override
+  String get moveOpenNewAddress => 'Abrir app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'No se pudo abrir la nueva dirección. Entra tú a app.mostro.network.';
 }

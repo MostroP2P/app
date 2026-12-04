@@ -5439,5 +5439,95 @@
         "type": "String"
       }
     }
+  },
+  "moveBannerTitle": "Mostro has a new address",
+  "@moveBannerTitle": {
+    "description": "Order book card on the old web address (#958)."
+  },
+  "moveBannerBody": "The web app now lives at app.mostro.network, an address of its own that keeps your words safer. Move your account there.",
+  "@moveBannerBody": {
+    "description": "Why to move; keep \"app.mostro.network\" verbatim."
+  },
+  "moveBannerNotNow": "Not now",
+  "@moveBannerNotNow": {
+    "description": "Hides the move card for a day."
+  },
+  "moveBannerAction": "Move my account",
+  "@moveBannerAction": {
+    "description": "Opens the guided move screen."
+  },
+  "moveScreenTitle": "Move to the new address",
+  "@moveScreenTitle": {
+    "description": "App bar title of the guided move screen; also the Settings row."
+  },
+  "moveScreenIntro": "The web app is moving to app.mostro.network. This browser keeps your account here, and the new address starts empty: your 12 words bring your account there.",
+  "@moveScreenIntro": {
+    "description": "Explains that the new address starts empty and the account moves with the 12 words."
+  },
+  "moveStepTradesTitle": "Trades in progress",
+  "@moveStepTradesTitle": {
+    "description": "Checklist step: unfinished trades."
+  },
+  "moveStepTradesNone": "No trade in progress.",
+  "@moveStepTradesNone": {
+    "description": "No unfinished trade."
+  },
+  "moveStepTradesSome": "{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words.",
+  "@moveStepTradesSome": {
+    "description": "Unfinished trades: a warning, they come back after the import.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moveStepTradesUnknown": "Could not check your trades. Trades in progress come back on the new address when you import your words.",
+  "@moveStepTradesUnknown": {
+    "description": "The trade check failed."
+  },
+  "moveStepFundsTitle": "Payouts and ecash",
+  "@moveStepFundsTitle": {
+    "description": "Checklist step: bond payouts and Cashu ecash, which do not move."
+  },
+  "moveStepFundsNone": "Nothing stays behind.",
+  "@moveStepFundsNone": {
+    "description": "Nothing that stays behind."
+  },
+  "moveStepFundsSome": "You have a bond payout to claim or ecash in this browser's wallet. They do not move with your words: collect or spend them here first, or they are lost.",
+  "@moveStepFundsSome": {
+    "description": "Payouts or ecash that are lost by moving."
+  },
+  "moveStepFundsUnknown": "Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.",
+  "@moveStepFundsUnknown": {
+    "description": "The check failed: they may exist."
+  },
+  "moveStepFundsAcknowledge": "I understand they will be lost",
+  "@moveStepFundsAcknowledge": {
+    "description": "Checkbox that unblocks the move despite the loss."
+  },
+  "moveStepBackupTitle": "Your 12 words",
+  "@moveStepBackupTitle": {
+    "description": "Checklist step: the 12 words."
+  },
+  "moveStepBackupDone": "Backed up. Keep them at hand: you will type them on the new address.",
+  "@moveStepBackupDone": {
+    "description": "Words are backed up."
+  },
+  "moveStepBackupNeeded": "Back them up first: they are what moves your account.",
+  "@moveStepBackupNeeded": {
+    "description": "Words not backed up yet."
+  },
+  "moveStepBackupAction": "Back up now",
+  "@moveStepBackupAction": {
+    "description": "Opens the backup flow."
+  },
+  "moveOpenNewAddress": "Open app.mostro.network",
+  "@moveOpenNewAddress": {
+    "description": "Primary button: opens the new address in a new tab; keep the host verbatim."
+  },
+  "moveOpenFailed": "Could not open the new address. Go to app.mostro.network yourself.",
+  "@moveOpenFailed": {
+    "description": "Snackbar when the browser did not open the tab."
   }
 }
