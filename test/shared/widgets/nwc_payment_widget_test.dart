@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
+import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
 
@@ -58,6 +59,15 @@ void main() {
 
     expect(find.bySemanticsIdentifier(AutomationIds.payNwc), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('pays from the shared primary call to action', (tester) async {
+    // DS-CMP-3: one primary call to action per state, drawn by the shared
+    // component, so its radius and palette match the manual pay screen.
+    await pump(tester, invoiceId: AutomationIds.payInvoiceText);
+
+    expect(find.byType(InvoicePrimaryButton), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('omits the readout when the screen names none', (tester) async {

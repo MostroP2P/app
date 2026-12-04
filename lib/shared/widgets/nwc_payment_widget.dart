@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
+import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/nwc.dart' as nwc_api;
 
@@ -59,43 +60,26 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>();
-    final green = colors?.mostroGreen ?? const Color(0xFF8CC63F);
-
+    final l10n = AppLocalizations.of(context);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(
+          child: InvoicePrimaryButton(
+            icon: Icons.account_balance_wallet,
+            label: _paying ? l10n.payingStatus : l10n.payWithWalletButton,
             onPressed: _paying ? null : _pay,
-            icon:
-                _paying
-                    ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : const Icon(Icons.account_balance_wallet, size: 20),
-            label: Text(
-              _paying
-                  ? AppLocalizations.of(context).payingStatus
-                  : AppLocalizations.of(context).payWithWalletButton,
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: green,
-              foregroundColor: Colors.black,
-              minimumSize: const Size(0, 56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.button),
-              ),
-            ),
+            busy: _paying,
           ).withAutomationId(AutomationIds.payNwc),
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           '${widget.amountSats} sats',
-          style: TextStyle(color: colors?.textSecondary, fontSize: 13),
+          style: TextStyle(
+            color: OrderBookPalette.of(context).textSecondary,
+            fontSize: 13,
+          ),
         ),
       ],
     );

@@ -21,9 +21,14 @@ void main() {
     required Future<String> Function(int) generate,
     required ValueChanged<String> onConfirmed,
     required VoidCallback onFallback,
+    bool reduceMotion = false,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+          child: child!,
+        ),
         theme: buildDarkTheme(),
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -68,6 +73,33 @@ void main() {
     // platform's accessibility tree, so finding it here is not enough.
     expect(node.rect.isEmpty, isFalse);
     expect(fellBack, isFalse);
+
+    sending.complete();
+    await tester.pump();
+    semantics.dispose();
+  });
+
+  testWidgets('waits on a still mark, not a spinner, when motion is reduced',
+      (tester) async {
+    // DS-MOT-3: a looping animation stops when the platform asks for no
+    // animations. The readout must survive the swap, with its size.
+    final semantics = tester.ensureSemantics();
+    final sending = Completer<void>();
+
+    await pump(
+      tester,
+      generate: (_) async => invoice,
+      onConfirmed: (_) => sending.future,
+      onFallback: () {},
+      reduceMotion: true,
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    final readout = find.bySemanticsIdentifier(AutomationIds.invoiceNwcText);
+    final node = tester.semantics.find(readout).getSemanticsData();
+    expect(node.label, invoice);
+    expect(node.rect.isEmpty, isFalse);
 
     sending.complete();
     await tester.pump();
