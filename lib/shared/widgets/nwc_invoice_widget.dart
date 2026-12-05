@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
+import 'package:mostro/core/invoice_palette.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/nwc.dart' as nwc_api;
 
@@ -84,20 +85,27 @@ class _NwcInvoiceWidgetState extends State<NwcInvoiceWidget> {
         expirySecs: expirySecs == null ? null : BigInt.from(expirySecs),
       );
 
+  /// The wait's mark: a spinner, or a still hourglass when the platform
+  /// asks for no animations (DS-MOT-3). Either one has a size, which the
+  /// readout placed on it needs.
+  Widget _waitMark(BuildContext context, Color color) =>
+      MediaQuery.disableAnimationsOf(context)
+          ? Icon(Icons.hourglass_top, color: color, size: 32)
+          : CircularProgressIndicator(color: color);
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>();
-    final green = colors?.mostroGreen ?? const Color(0xFF8CC63F);
+    final book = OrderBookPalette.of(context);
 
     if (_loading) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(color: green),
+          _waitMark(context, book.lime),
           const SizedBox(height: AppSpacing.md),
           Text(
             AppLocalizations.of(context).generatingInvoiceNwc,
-            style: TextStyle(color: colors?.textSecondary),
+            style: TextStyle(color: book.textSecondary),
           ),
         ],
       );
@@ -110,11 +118,15 @@ class _NwcInvoiceWidgetState extends State<NwcInvoiceWidget> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.warning_amber, color: colors?.destructiveRed, size: 32),
+          Icon(
+            Icons.warning_amber,
+            color: InvoicePalette.of(context).errorInk,
+            size: 32,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppLocalizations.of(context).unableToGenerateInvoice,
-            style: TextStyle(color: colors?.textSecondary, fontSize: 12),
+            style: TextStyle(color: book.textSecondary, fontSize: 12),
           ),
         ],
       );
@@ -122,12 +134,14 @@ class _NwcInvoiceWidgetState extends State<NwcInvoiceWidget> {
 
     final bolt11 = _bolt11;
     if (bolt11 != null) {
-      // Nothing is drawn: the screen is already leaving. The node exists so a
-      // driver can read the invoice it just submitted.
-      return const SizedBox.shrink().withAutomationId(
-        AutomationIds.invoiceNwcText,
-        label: bolt11,
-      );
+      // The invoice is on its way to the daemon and the screen leaves once
+      // it answers, so the wait's mark covers it. The readout sits on it
+      // because Flutter drops a semantics node with an empty rect: it is how
+      // a driver reads the invoice it just submitted.
+      return _waitMark(
+        context,
+        book.lime,
+      ).withAutomationId(AutomationIds.invoiceNwcText, label: bolt11);
     }
 
     return const SizedBox.shrink();

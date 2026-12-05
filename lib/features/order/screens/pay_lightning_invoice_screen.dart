@@ -29,7 +29,6 @@ import 'package:mostro/shared/mascot/mascot_cues.dart';
 import 'package:mostro/shared/utils/reputation_age.dart';
 import 'package:mostro/shared/widgets/counterpart_reputation_row.dart';
 import 'package:mostro/shared/widgets/mostro_modal.dart';
-import 'package:mostro/src/rust/api/orders.dart' as orders_api;
 import 'package:mostro/src/rust/api/types.dart'
     show OrderStatus, TradeInfo, TradeUpdate;
 import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
@@ -62,6 +61,10 @@ class _PayLightningInvoiceScreenState
 
   /// `true` when NWC is connected but payment failed → show QR fallback.
   bool _manualMode = false;
+
+  /// `true` while the connected wallet is paying: the cancel waits, since
+  /// the wallet may still pay the invoice (#954).
+  bool _walletPaying = false;
 
   /// One-shot guard so we don't navigate twice as further statuses stream in.
   bool _navigated = false;
@@ -132,7 +135,7 @@ class _PayLightningInvoiceScreenState
     if (!mounted || confirmed != true) return;
     setState(() => _canceling = true);
     try {
-      await orders_api.cancelOrder(orderId: widget.orderId);
+      await ref.read(cancelOrderActionProvider)(widget.orderId);
       if (!mounted) return;
       _navigated = true;
       refreshTrades(ref);
@@ -346,45 +349,62 @@ class _PayLightningInvoiceScreenState
             backgroundColor: book.bg,
             appBar: appBar,
             body: _withId(
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  children: [
-                    // The seller must see who took their order even when NWC
-                    // auto-pays the hold invoice — the app can settle without a
-                    // manual step, so this is where the decision matters (#305).
-                    if (peerTrade?.peerRating != null) ...[
-                      CounterpartReputationRow(
-                        rating: peerTrade!.peerRating!,
-                        reviews: peerTrade.peerReviews ?? 0,
-                        since: peerTrade.peerFirstTrade,
-                        counterpartIsBuyer: true,
+              // The cancel sits at the bottom: keep it clear of the system
+              // navigation bar (DS-SPC-5, #267).
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      // The seller must see who took their order even when NWC
+                      // auto-pays the hold invoice — the app can settle without a
+                      // manual step, so this is where the decision matters (#305).
+                      if (peerTrade?.peerRating != null) ...[
+                        CounterpartReputationRow(
+                          rating: peerTrade!.peerRating!,
+                          reviews: peerTrade.peerReviews ?? 0,
+                          since: peerTrade.peerFirstTrade,
+                          counterpartIsBuyer: true,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      Expanded(
+                        child: Center(
+                          // Once the wallet reports the payment, the pay button
+                          // must go: the widget re-enables it on its way out, and
+                          // an already-settled bolt11 sent again fails and drops
+                          // the seller into the manual QR for an invoice they
+                          // already paid (#244). mostrod's confirmation is what
+                          // leaves this screen, and it can take tens of seconds.
+                          child:
+                              _waiting
+                                  ? _waitingForConfirmation(l10n)
+                                  : NwcPaymentWidget(
+                                    bolt11: invoice,
+                                    amountSats: amountSats,
+                                    invoiceAutomationId:
+                                        AutomationIds.payInvoiceText,
+                                    payInvoice: ref.read(
+                                      nwcPayInvoiceActionProvider,
+                                    ),
+                                    onPayingChanged:
+                                        (paying) => setState(
+                                          () => _walletPaying = paying,
+                                        ),
+                                    enabled: !_canceling,
+                                    onPaymentSuccess: _onPaymentDetected,
+                                    onFallbackToManual:
+                                        () => setState(() => _manualMode = true),
+                                  ),
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      // The maker who sells reopens the trade on this screen,
+                      // so it is their only way to cancel (#954). Never while
+                      // the wallet may still pay: that would race the payment.
+                      if (!_waiting) _cancelLink(l10n, live: !_walletPaying),
                     ],
-                    Expanded(
-                      child: Center(
-                        // Once the wallet reports the payment, the pay button
-                        // must go: the widget re-enables it on its way out, and
-                        // an already-settled bolt11 sent again fails and drops
-                        // the seller into the manual QR for an invoice they
-                        // already paid (#244). mostrod's confirmation is what
-                        // leaves this screen, and it can take tens of seconds.
-                        child:
-                            _waiting
-                                ? _waitingForConfirmation(l10n)
-                                : NwcPaymentWidget(
-                                  bolt11: invoice,
-                                  amountSats: amountSats,
-                                  invoiceAutomationId:
-                                      AutomationIds.payInvoiceText,
-                                  onPaymentSuccess: _onPaymentDetected,
-                                  onFallbackToManual:
-                                      () => setState(() => _manualMode = true),
-                                ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -567,12 +587,17 @@ class _PayLightningInvoiceScreenState
         onShare: () => _share(invoice),
       ),
       const SizedBox(height: 4),
+      _cancelLink(l10n),
+    ];
+  }
+
+  /// Cancels the trade; inert while a cancel is in flight or while [live]
+  /// is false.
+  Widget _cancelLink(AppLocalizations l10n, {bool live = true}) =>
       InvoiceCancelLink(
         label: l10n.invoiceCancelTrade,
         // Cancelling once the hold invoice exists has a consequence.
         danger: true,
-        onPressed: _canceling ? null : _cancelOrder,
-      ).withAutomationId(AutomationIds.payCancel),
-    ];
-  }
+        onPressed: _canceling || !live ? null : _cancelOrder,
+      ).withAutomationId(AutomationIds.payCancel);
 }
