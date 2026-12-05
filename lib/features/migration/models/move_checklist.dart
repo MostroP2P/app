@@ -5,7 +5,9 @@ library;
 import 'package:mostro/src/rust/api/types.dart';
 
 /// Reasons that come back on the new address: they live with the trade, and
-/// the restore brings the trade back from the node.
+/// the restore brings the trade back from the node — except in full privacy
+/// mode, where the node cannot tie them to the identity, and they stay
+/// behind too.
 const _comesBack = {
   FundsAtRiskReason.tradeInProgress,
   FundsAtRiskReason.sellerEscrowLocked,
@@ -28,6 +30,8 @@ class MoveChecklist {
     required this.strandedItems,
     required this.backedUp,
     required this.strandedAcknowledged,
+    required this.fullPrivacy,
+    required this.tradesAcknowledged,
   });
 
   /// [risks] is null when the core could not be asked.
@@ -35,6 +39,8 @@ class MoveChecklist {
     required List<FundsAtRisk>? risks,
     required bool backedUp,
     required bool strandedAcknowledged,
+    bool fullPrivacy = false,
+    bool tradesAcknowledged = false,
   }) {
     final list = risks ?? const <FundsAtRisk>[];
     return MoveChecklist._(
@@ -48,13 +54,15 @@ class MoveChecklist {
       strandedItems: list.where((r) => _staysBehind.contains(r.reason)).length,
       backedUp: backedUp,
       strandedAcknowledged: strandedAcknowledged,
+      fullPrivacy: fullPrivacy,
+      tradesAcknowledged: tradesAcknowledged,
     );
   }
 
   /// The check failed: neither the trades nor what stays behind are known.
   final bool unreadable;
 
-  /// Unfinished trades. A warning only: they come back after the import.
+  /// Unfinished trades. A warning only, unless [tradesStayBehind].
   final int tradesInProgress;
 
   /// Payout claims and ecash that do not move with the words.
@@ -63,6 +71,16 @@ class MoveChecklist {
   final bool backedUp;
   final bool strandedAcknowledged;
 
+  /// Full privacy mode is on: a restore cannot bring its trades back, since
+  /// they are not signed with the identity the words restore.
+  final bool fullPrivacy;
+  final bool tradesAcknowledged;
+
+  /// Unfinished trades, or trades nobody could count, that the import will
+  /// not bring back: they block until acknowledged.
+  bool get tradesStayBehind =>
+      fullPrivacy && (unreadable || tradesInProgress > 0);
+
   /// Something may be lost by moving: blocks until acknowledged. When the
   /// check failed, nobody knows, so it blocks too.
   bool get mayStrandFunds => unreadable || strandedItems > 0;
@@ -70,5 +88,7 @@ class MoveChecklist {
   /// The new address may be opened: the words are backed up, and whatever
   /// stays behind has been acknowledged.
   bool get canOpenNewAddress =>
-      backedUp && (!mayStrandFunds || strandedAcknowledged);
+      backedUp &&
+      (!mayStrandFunds || strandedAcknowledged) &&
+      (!tradesStayBehind || tradesAcknowledged);
 }

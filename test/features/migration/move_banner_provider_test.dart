@@ -66,5 +66,40 @@ void main() {
       );
       expect(nextDay.state, isTrue);
     });
+
+    testWidgets('"Not now" runs out in a tab that stays open', (tester) async {
+      final notifier = MoveBannerNotifier(onOldOrigin: true, clock: () => now);
+      addTearDown(notifier.dispose);
+      await tester.pump();
+      expect(notifier.state, isTrue);
+
+      await notifier.snooze();
+      await tester.pump(moveBannerSnooze - const Duration(minutes: 1));
+      expect(notifier.state, isFalse);
+
+      await tester.pump(const Duration(minutes: 1));
+      expect(notifier.state, isTrue);
+    });
+
+    testWidgets('a snooze read back at launch also runs out while open', (
+      tester,
+    ) async {
+      // Snoozed in an earlier session: a delayed future would never fire
+      // under the widget tester's clock, so the stored value is set directly.
+      SharedPreferences.setMockInitialValues({
+        kMoveBannerSnoozedUntilKey:
+            now.add(moveBannerSnooze).millisecondsSinceEpoch,
+      });
+      final later = MoveBannerNotifier(
+        onOldOrigin: true,
+        clock: () => now.add(const Duration(hours: 23)),
+      );
+      addTearDown(later.dispose);
+      await tester.pump();
+      expect(later.state, isFalse);
+
+      await tester.pump(const Duration(hours: 1));
+      expect(later.state, isTrue);
+    });
   });
 }

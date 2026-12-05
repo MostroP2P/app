@@ -6,6 +6,7 @@ import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/backup_palette.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/migration/models/move_checklist.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
@@ -38,6 +39,7 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
   /// What the identity holds: null when it could not be read.
   late final Future<List<FundsAtRisk>?> _risks = _readRisks();
   bool _acknowledged = false;
+  bool _tradesAcknowledged = false;
 
   Future<List<FundsAtRisk>?> _readRisks() async {
     try {
@@ -107,6 +109,7 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
     final book = OrderBookPalette.of(context);
     final l10n = AppLocalizations.of(context);
     final backedUp = ref.watch(backupCompletedProvider);
+    final fullPrivacy = ref.watch(privacyModeProvider);
 
     return Scaffold(
       backgroundColor: book.bg,
@@ -126,6 +129,8 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
             risks: snapshot.data,
             backedUp: backedUp,
             strandedAcknowledged: _acknowledged,
+            fullPrivacy: fullPrivacy,
+            tradesAcknowledged: _tradesAcknowledged,
           );
           // The checks scroll; the way out stays pinned (DS-SPC-5).
           return Column(
@@ -146,7 +151,12 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _TradesStep(list: list),
+                    _TradesStep(
+                      list: list,
+                      onAcknowledge:
+                          (value) =>
+                              setState(() => _tradesAcknowledged = value),
+                    ),
                     const SizedBox(height: 12),
                     _FundsStep(
                       list: list,
@@ -277,14 +287,32 @@ class _StepCard extends StatelessWidget {
 }
 
 class _TradesStep extends StatelessWidget {
-  const _TradesStep({required this.list});
+  const _TradesStep({required this.list, required this.onAcknowledge});
 
   final MoveChecklist list;
+  final ValueChanged<bool> onAcknowledge;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final count = list.tradesInProgress;
+    // Full privacy mode: what the import cannot bring back blocks, like the
+    // payouts and ecash below.
+    if (list.tradesStayBehind) {
+      return _StepCard(
+        state:
+            list.tradesAcknowledged ? _StepState.warning : _StepState.blocking,
+        title: l10n.moveStepTradesTitle,
+        body:
+            list.unreadable
+                ? l10n.moveStepTradesUnknownPrivate
+                : l10n.moveStepTradesSomePrivate(count),
+        footer: _LossAcknowledgement(
+          value: list.tradesAcknowledged,
+          onChanged: onAcknowledge,
+        ),
+      );
+    }
     return _StepCard(
       state:
           list.unreadable || count > 0 ? _StepState.warning : _StepState.done,
@@ -308,7 +336,6 @@ class _FundsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final book = OrderBookPalette.of(context);
     if (!list.mayStrandFunds) {
       return _StepCard(
         state: _StepState.done,
@@ -322,17 +349,35 @@ class _FundsStep extends StatelessWidget {
       title: l10n.moveStepFundsTitle,
       body:
           list.unreadable ? l10n.moveStepFundsUnknown : l10n.moveStepFundsSome,
-      footer: CheckboxListTile(
+      footer: _LossAcknowledgement(
         value: list.strandedAcknowledged,
-        onChanged: (value) => onAcknowledge(value ?? false),
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-        activeColor: book.lime,
-        checkColor: book.onLime,
-        title: Text(
-          l10n.moveStepFundsAcknowledge,
-          style: TextStyle(fontSize: 13, color: book.textBody),
-        ),
+        onChanged: onAcknowledge,
+      ),
+    );
+  }
+}
+
+/// "I understand they will be lost", under a step that blocks until said.
+class _LossAcknowledgement extends StatelessWidget {
+  const _LossAcknowledgement({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final book = OrderBookPalette.of(context);
+    return CheckboxListTile(
+      value: value,
+      onChanged: (value) => onChanged(value ?? false),
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      activeColor: book.lime,
+      checkColor: book.onLime,
+      title: Text(
+        l10n.moveStepFundsAcknowledge,
+        style: TextStyle(fontSize: 13, color: book.textBody),
       ),
     );
   }

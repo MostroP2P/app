@@ -1415,6 +1415,8 @@
   "moveStepTradesNone": "Geen lopende trade.",
   "moveStepTradesSome": "{count, plural, =1{1 trade is niet afgerond.} other{{count} trades zijn niet afgerond.}} Rond ze hier af als dat kan. Anders komen ze terug op het nieuwe adres wanneer je je woorden importeert.",
   "moveStepTradesUnknown": "Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert.",
+  "moveStepTradesSomePrivate": "{count, plural, =1{1 trade is niet afgerond.} other{{count} trades zijn niet afgerond.}} Trades in de modus Volledig privé komen niet terug met je woorden: rond ze eerst hier af, anders gaan ze verloren.",
+  "moveStepTradesUnknownPrivate": "Je trades konden niet worden gecontroleerd. Trades in de modus Volledig privé komen niet terug met je woorden: rond die van jou eerst hier af, anders gaan ze verloren.",
   "moveStepFundsTitle": "Uitbetalingen en ecash",
   "moveStepFundsNone": "Er blijft niets achter.",
   "moveStepFundsSome": "Je hebt een bond-uitbetaling te innen of ecash in de wallet van deze browser. Die verhuizen niet mee met je woorden: int of besteed ze hier eerst, anders zijn ze weg.",

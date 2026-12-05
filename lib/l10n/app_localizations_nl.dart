@@ -256,8 +256,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String filtersActiveCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -625,8 +625,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String nodeStatusOnline(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1087,8 +1087,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String aboutBondClaimWindowValue(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1824,8 +1824,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String paymentMethodsChosenCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1970,8 +1970,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String selectStarTooltip(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2060,8 +2060,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String ordersCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2124,8 +2124,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String viewEarlierEvents(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2151,8 +2151,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String notificationDeletedSnack(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2217,8 +2217,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String notificationsBellUnread(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2232,8 +2232,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String drawerBadgeNewCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2297,8 +2297,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String aboutDaysValue(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2411,8 +2411,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String tradeChatNewMessages(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2794,8 +2794,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String pushStatusCleanupPending(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2815,8 +2815,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String pushStatusRegistered(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2944,8 +2944,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String aboutFieldCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3886,8 +3886,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String chatCardMessage(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3901,8 +3901,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String chatCardSolverMessage(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3928,8 +3928,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String recoveredTradesMessage(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3951,8 +3951,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String paymentMethodsSelectedCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -4038,8 +4038,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String restoreStageFound(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -4094,8 +4094,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String restoreActionNotice(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -4718,8 +4718,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String reputationRatingsCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -5080,8 +5080,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String payoutOutcomeFailedAttempts(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -5148,8 +5148,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String invoicePayoutFailedAttempts(String destination, int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -5267,8 +5267,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String moveStepTradesSome(int count) {
-    final intl.NumberFormat countNumberFormat = intl
-        .NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -5283,6 +5283,25 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get moveStepTradesUnknown =>
       'Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades zijn niet afgerond.',
+      one: '1 trade is niet afgerond.',
+    );
+    return '$_temp0 Trades in de modus Volledig privé komen niet terug met je woorden: rond ze eerst hier af, anders gaan ze verloren.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Je trades konden niet worden gecontroleerd. Trades in de modus Volledig privé komen niet terug met je woorden: rond die van jou eerst hier af, anders gaan ze verloren.';
 
   @override
   String get moveStepFundsTitle => 'Uitbetalingen en ecash';

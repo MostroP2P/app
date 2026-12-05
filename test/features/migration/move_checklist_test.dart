@@ -67,6 +67,52 @@ void main() {
       }
     });
 
+    test('in full privacy mode trades do not come back: they block until '
+        'acknowledged', () {
+      final risks = [_risk('o1', FundsAtRiskReason.tradeInProgress)];
+      final blocked = MoveChecklist(
+        risks: risks,
+        backedUp: true,
+        strandedAcknowledged: false,
+        fullPrivacy: true,
+      );
+      final acknowledged = MoveChecklist(
+        risks: risks,
+        backedUp: true,
+        strandedAcknowledged: false,
+        fullPrivacy: true,
+        tradesAcknowledged: true,
+      );
+
+      expect(blocked.tradesStayBehind, isTrue);
+      expect(blocked.canOpenNewAddress, isFalse);
+      expect(acknowledged.canOpenNewAddress, isTrue);
+    });
+
+    test('in full privacy mode with nothing in progress nothing blocks', () {
+      final list = MoveChecklist(
+        risks: const [],
+        backedUp: true,
+        strandedAcknowledged: false,
+        fullPrivacy: true,
+      );
+
+      expect(list.tradesStayBehind, isFalse);
+      expect(list.canOpenNewAddress, isTrue);
+    });
+
+    test('in full privacy mode a failed check blocks the trades too', () {
+      final list = MoveChecklist(
+        risks: null,
+        backedUp: true,
+        strandedAcknowledged: true,
+        fullPrivacy: true,
+      );
+
+      expect(list.tradesStayBehind, isTrue);
+      expect(list.canOpenNewAddress, isFalse);
+    });
+
     test('a check that failed blocks like a claim would', () {
       final list = MoveChecklist(
         risks: null,

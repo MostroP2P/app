@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,11 +36,25 @@ class MoveBannerNotifier extends StateNotifier<bool> {
   final DateTime Function() _clock;
   final Future<SharedPreferences> Function() _prefs;
 
+  /// Brings the banner back when "Not now" runs out, in a tab or installed
+  /// app that stays open longer than that.
+  Timer? _snoozeEnd;
+
+  void _showAfter(Duration wait) {
+    _snoozeEnd?.cancel();
+    _snoozeEnd = Timer(wait, () {
+      if (mounted) state = true;
+    });
+  }
+
   Future<void> _load() async {
     try {
       final prefs = await _prefs();
       final until = prefs.getInt(kMoveBannerSnoozedUntilKey) ?? 0;
-      if (mounted) state = _clock().millisecondsSinceEpoch >= until;
+      final left = until - _clock().millisecondsSinceEpoch;
+      if (!mounted) return;
+      state = left <= 0;
+      if (left > 0) _showAfter(Duration(milliseconds: left));
     } catch (e) {
       // Shown rather than lost: the move matters more than a dismissal.
       debugPrint('[migrate] banner snooze unreadable: $e');
@@ -50,6 +66,7 @@ class MoveBannerNotifier extends StateNotifier<bool> {
   Future<void> snooze() async {
     if (!_onOldOrigin) return;
     state = false;
+    _showAfter(moveBannerSnooze);
     try {
       final prefs = await _prefs();
       await prefs.setInt(
@@ -59,5 +76,11 @@ class MoveBannerNotifier extends StateNotifier<bool> {
     } catch (e) {
       debugPrint('[migrate] banner snooze not saved: $e');
     }
+  }
+
+  @override
+  void dispose() {
+    _snoozeEnd?.cancel();
+    super.dispose();
   }
 }
