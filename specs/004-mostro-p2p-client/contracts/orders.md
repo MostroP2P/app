@@ -527,6 +527,18 @@ message is published; nothing waits for the daemon.
 - Refused (`CantDo`): nothing changes locally, which is right, because the
   trade is still live. But the user is not told: `cancel_order` does not wait
   for the reply, and the `CantDo` arm finds no pending request to route it to.
+  One exception (#966): a take parked on its bond (`WaitingTakerBond`) whose
+  bolt11 lapsed unpaid. mostrod drops such a take without telling the taker
+  and republishes the order as `pending`, so it refuses the taker's cancel
+  with `CantDo(IsNotYourOrder)`. That refusal settles the row, but only when
+  it answers a `Cancel` this device sent and the row is still at
+  `WaitingTakerBond`: the row goes to `Expired` / `BondExpired` when the
+  bolt11 is past its expiry, `Canceled` / `UserCanceled` otherwise, and is
+  then wiped like any never-active trade. Any other `CantDo(IsNotYourOrder)`
+  (no cancel of ours, or a row out of the bond window) changes nothing, since
+  a `CantDo` echoes whatever id it refuses. The cancel always goes out first:
+  closing on the device clock alone would drop a bond paid just before its
+  deadline whose lock message has not arrived yet.
 - A trade further along stays as it was, with the request noted on the row
   (above); the trade screen says the cancel waits for the counterparty and
   drops the `Cancel` action until the daemon settles the trade.
