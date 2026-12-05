@@ -30,6 +30,8 @@ class OrderBookPalette {
     required this.yellowInk,
     required this.premiumMid,
     required this.premiumHigh,
+    required this.warningIcon,
+    required this.blockingIcon,
     required this.textPrimary,
     required this.textStrong,
     required this.textBody,
@@ -121,6 +123,12 @@ class OrderBookPalette {
   /// Premium more than 3 points against the taker.
   final Color premiumHigh;
 
+  /// The icon of a check that only warns (the guided move, #958).
+  final Color warningIcon;
+
+  /// The icon of a check that blocks until acted on (the guided move, #958).
+  final Color blockingIcon;
+
   final Color textPrimary;
   final Color textStrong;
   final Color textBody;
@@ -198,6 +206,8 @@ class OrderBookPalette {
     yellowInk: Color(0xFFF7DE72),
     premiumMid: Color(0xFFC9A24D),
     premiumHigh: Color(0xFFD9A84E),
+    warningIcon: Color(0xFFF7DE72),
+    blockingIcon: Color(0xFFFF8B8B),
     textPrimary: Color(0xFFEEF1F6),
     textStrong: Color(0xFFE4E9F2),
     textBody: Color(0xFFD6DCE8),
@@ -273,6 +283,8 @@ class OrderBookPalette {
     yellowInk: Color(0xFF7A5D00),
     premiumMid: Color(0xFF7A5A12),
     premiumHigh: Color(0xFF9A4A0E),
+    warningIcon: Color(0xFF8A6A00),
+    blockingIcon: Color(0xFFC2403A),
     textPrimary: Color(0xFF12161F),
     textStrong: Color(0xFF1E2430),
     textBody: Color(0xFF2A303C),

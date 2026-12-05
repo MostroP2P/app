@@ -5270,6 +5270,108 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get moveBannerTitle => 'Mostro ha un nuovo indirizzo';
+
+  @override
+  String get moveBannerBody =>
+      'L\'app web ora è su app.mostro.network, un indirizzo tutto suo che protegge meglio le tue parole. Sposta lì il tuo account.';
+
+  @override
+  String get moveBannerNotNow => 'Non ora';
+
+  @override
+  String get moveBannerAction => 'Sposta il mio account';
+
+  @override
+  String get moveScreenTitle => 'Passa al nuovo indirizzo';
+
+  @override
+  String get moveScreenIntro =>
+      'L\'app web si trasferisce su app.mostro.network. Questo browser tiene il tuo account qui, e il nuovo indirizzo parte vuoto: le tue 12 parole portano lì il tuo account.';
+
+  @override
+  String get moveStepTradesTitle => 'Operazioni in corso';
+
+  @override
+  String get moveStepTradesNone => 'Nessuna operazione in corso.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString operazioni non sono concluse.',
+      one: '1 operazione non è conclusa.',
+    );
+    return '$_temp0 Concludile qui se puoi. Altrimenti tornano sul nuovo indirizzo quando importi le parole e scegli il nodo su cui le hai fatte.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Impossibile controllare le tue operazioni. Le operazioni in corso tornano sul nuovo indirizzo quando importi le parole e scegli il nodo su cui le hai fatte.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString operazioni non sono concluse.',
+      one: '1 operazione non è conclusa.',
+    );
+    return '$_temp0 Le operazioni fatte in modalità privacy totale non tornano con le tue parole: concludile prima qui, o andranno perse.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Impossibile controllare le tue operazioni. Le operazioni fatte in modalità privacy totale non tornano con le tue parole: concludi prima qui quelle che hai, o andranno perse.';
+
+  @override
+  String get moveStepFundsTitle => 'Pagamenti ed ecash';
+
+  @override
+  String get moveStepFundsNone => 'Non resta indietro nulla.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Hai un pagamento del deposito da riscuotere o ecash nel wallet di questo browser. Non si spostano con le tue parole: riscuotili o spendili qui prima, o andranno persi.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Impossibile controllare pagamenti del deposito o ecash in questo browser. Riscuoti qui prima quelli che hai, o andranno persi.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Capisco che andranno persi';
+
+  @override
+  String get moveStepBackupTitle => 'Le tue 12 parole';
+
+  @override
+  String get moveStepBackupDone =>
+      'Backup fatto. Tienile a portata di mano: le scriverai sul nuovo indirizzo.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Fai prima il backup: sono loro a spostare il tuo account.';
+
+  @override
+  String get moveStepBackupAction => 'Fai il backup ora';
+
+  @override
+  String get moveOpenNewAddress => 'Apri app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network/#/migrate.';
+
+  @override
   String get walkthroughImportLink => 'Uso già Mostro: importa le mie parole';
 
   @override

@@ -5280,6 +5280,109 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get moveBannerTitle => 'Mostro hat eine neue Adresse';
+
+  @override
+  String get moveBannerBody =>
+      'Die Web-App ist jetzt unter app.mostro.network, einer eigenen Adresse, die deine Wörter besser schützt. Zieh dein Konto dorthin um.';
+
+  @override
+  String get moveBannerNotNow => 'Nicht jetzt';
+
+  @override
+  String get moveBannerAction => 'Konto umziehen';
+
+  @override
+  String get moveScreenTitle => 'Zur neuen Adresse umziehen';
+
+  @override
+  String get moveScreenIntro =>
+      'Die Web-App zieht nach app.mostro.network um. Dieser Browser behält dein Konto hier, und die neue Adresse startet leer: deine 12 Wörter bringen dein Konto dorthin.';
+
+  @override
+  String get moveStepTradesTitle => 'Laufende Trades';
+
+  @override
+  String get moveStepTradesNone => 'Kein laufender Trade.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Trades sind nicht abgeschlossen.',
+      one: '1 Trade ist nicht abgeschlossen.',
+    );
+    return '$_temp0 Schließ sie hier ab, wenn du kannst. Sonst kommen sie an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Trades sind nicht abgeschlossen.',
+      one: '1 Trade ist nicht abgeschlossen.',
+    );
+    return '$_temp0 Trades im vollständigen Privatsphäre-Modus kommen mit deinen Wörtern nicht zurück: Schließ sie zuerst hier ab, sonst gehen sie verloren.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Deine Trades konnten nicht geprüft werden. Trades im vollständigen Privatsphäre-Modus kommen mit deinen Wörtern nicht zurück: Schließ deine zuerst hier ab, sonst gehen sie verloren.';
+
+  @override
+  String get moveStepFundsTitle => 'Auszahlungen und Ecash';
+
+  @override
+  String get moveStepFundsNone => 'Nichts bleibt zurück.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Du hast eine Einlage-Auszahlung offen oder Ecash in der Wallet dieses Browsers. Sie ziehen nicht mit deinen Wörtern um: hol sie dir oder gib sie hier zuerst aus, sonst sind sie verloren.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Einlage-Auszahlungen oder Ecash in diesem Browser konnten nicht geprüft werden. Hol dir vorhandene hier zuerst, sonst sind sie verloren.';
+
+  @override
+  String get moveStepFundsAcknowledge =>
+      'Ich verstehe, dass sie verloren gehen';
+
+  @override
+  String get moveStepBackupTitle => 'Deine 12 Wörter';
+
+  @override
+  String get moveStepBackupDone =>
+      'Gesichert. Halte sie bereit: du gibst sie an der neuen Adresse ein.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Sichere sie zuerst: mit ihnen ziehst du dein Konto um.';
+
+  @override
+  String get moveStepBackupAction => 'Jetzt sichern';
+
+  @override
+  String get moveOpenNewAddress => 'app.mostro.network öffnen';
+
+  @override
+  String get moveOpenFailed =>
+      'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate.';
+
+  @override
   String get walkthroughImportLink =>
       'Ich nutze Mostro schon: meine Wörter importieren';
 

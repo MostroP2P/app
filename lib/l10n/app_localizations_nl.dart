@@ -5264,6 +5264,108 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get moveBannerTitle => 'Mostro heeft een nieuw adres';
+
+  @override
+  String get moveBannerBody =>
+      'De web-app staat nu op app.mostro.network, een eigen adres dat je woorden beter beschermt. Verhuis je account daarheen.';
+
+  @override
+  String get moveBannerNotNow => 'Niet nu';
+
+  @override
+  String get moveBannerAction => 'Mijn account verhuizen';
+
+  @override
+  String get moveScreenTitle => 'Naar het nieuwe adres';
+
+  @override
+  String get moveScreenIntro =>
+      'De web-app verhuist naar app.mostro.network. Deze browser houdt je account hier, en het nieuwe adres begint leeg: je 12 woorden brengen je account daarheen.';
+
+  @override
+  String get moveStepTradesTitle => 'Lopende trades';
+
+  @override
+  String get moveStepTradesNone => 'Geen lopende trade.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades zijn niet afgerond.',
+      one: '1 trade is niet afgerond.',
+    );
+    return '$_temp0 Rond ze hier af als dat kan. Anders komen ze terug op het nieuwe adres wanneer je je woorden importeert en de node kiest waarop je ze deed.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert en de node kiest waarop je ze deed.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades zijn niet afgerond.',
+      one: '1 trade is niet afgerond.',
+    );
+    return '$_temp0 Trades in de modus Volledig privé komen niet terug met je woorden: rond ze eerst hier af, anders gaan ze verloren.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Je trades konden niet worden gecontroleerd. Trades in de modus Volledig privé komen niet terug met je woorden: rond die van jou eerst hier af, anders gaan ze verloren.';
+
+  @override
+  String get moveStepFundsTitle => 'Uitbetalingen en ecash';
+
+  @override
+  String get moveStepFundsNone => 'Er blijft niets achter.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Je hebt een borguitbetaling te innen of ecash in de wallet van deze browser. Die verhuizen niet mee met je woorden: int of besteed ze hier eerst, anders zijn ze weg.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Borguitbetalingen of ecash in deze browser konden niet worden gecontroleerd. Int wat je hebt hier eerst, anders is het weg.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Ik begrijp dat ze verloren gaan';
+
+  @override
+  String get moveStepBackupTitle => 'Je 12 woorden';
+
+  @override
+  String get moveStepBackupDone =>
+      'Back-up gemaakt. Houd ze bij de hand: je typt ze op het nieuwe adres.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Maak eerst een back-up: zij verhuizen je account.';
+
+  @override
+  String get moveStepBackupAction => 'Nu back-up maken';
+
+  @override
+  String get moveOpenNewAddress => 'app.mostro.network openen';
+
+  @override
+  String get moveOpenFailed =>
+      'Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network/#/migrate.';
+
+  @override
   String get walkthroughImportLink =>
       'Ik gebruik Mostro al: mijn woorden importeren';
 

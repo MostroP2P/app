@@ -8568,6 +8568,144 @@ abstract class AppLocalizations {
   /// **'This node doesn\'t quote {code} at market price. Set a fixed amount in sats.'**
   String marketPriceNotQuotedByNode(String code);
 
+  /// Order book card on the old web address (#958).
+  ///
+  /// In en, this message translates to:
+  /// **'Mostro has a new address'**
+  String get moveBannerTitle;
+
+  /// Why to move; keep "app.mostro.network" verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'The web app now lives at app.mostro.network, an address of its own that keeps your words safer. Move your account there.'**
+  String get moveBannerBody;
+
+  /// Hides the move card for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get moveBannerNotNow;
+
+  /// Opens the guided move screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my account'**
+  String get moveBannerAction;
+
+  /// App bar title of the guided move screen; also the Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the new address'**
+  String get moveScreenTitle;
+
+  /// Explains that the new address starts empty and the account moves with the 12 words.
+  ///
+  /// In en, this message translates to:
+  /// **'The web app is moving to app.mostro.network. This browser keeps your account here, and the new address starts empty: your 12 words bring your account there.'**
+  String get moveScreenIntro;
+
+  /// Checklist step: unfinished trades.
+  ///
+  /// In en, this message translates to:
+  /// **'Trades in progress'**
+  String get moveStepTradesTitle;
+
+  /// No unfinished trade.
+  ///
+  /// In en, this message translates to:
+  /// **'No trade in progress.'**
+  String get moveStepTradesNone;
+
+  /// Unfinished trades: a warning, they come back after the import.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.'**
+  String moveStepTradesSome(int count);
+
+  /// The trade check failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.'**
+  String get moveStepTradesUnknown;
+
+  /// Unfinished trades in full privacy mode: they do not come back after the import, so they block until acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Trades made in full privacy mode do not come back with your words: finish them here first, or they are lost.'**
+  String moveStepTradesSomePrivate(int count);
+
+  /// The trade check failed in full privacy mode, where trades do not come back after the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your trades. Trades made in full privacy mode do not come back with your words: finish any you have here first, or they are lost.'**
+  String get moveStepTradesUnknownPrivate;
+
+  /// Checklist step: bond payouts and Cashu ecash, which do not move.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts and ecash'**
+  String get moveStepFundsTitle;
+
+  /// Nothing that stays behind.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing stays behind.'**
+  String get moveStepFundsNone;
+
+  /// Payouts or ecash that are lost by moving.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a deposit payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.'**
+  String get moveStepFundsSome;
+
+  /// The check failed: they may exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.'**
+  String get moveStepFundsUnknown;
+
+  /// Checkbox that unblocks the move despite the loss.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand they will be lost'**
+  String get moveStepFundsAcknowledge;
+
+  /// Checklist step: the 12 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 12 words'**
+  String get moveStepBackupTitle;
+
+  /// Words are backed up.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up. Keep them at hand: you will type them on the new address.'**
+  String get moveStepBackupDone;
+
+  /// Words not backed up yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Back them up first: they are what moves your account.'**
+  String get moveStepBackupNeeded;
+
+  /// Opens the backup flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get moveStepBackupAction;
+
+  /// Primary button: opens the new address in a new tab; keep the host verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app.mostro.network'**
+  String get moveOpenNewAddress;
+
+  /// Snackbar when the browser did not open the tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the new address. Go to app.mostro.network/#/migrate yourself.'**
+  String get moveOpenFailed;
+
   /// Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh.
   ///
   /// In en, this message translates to:

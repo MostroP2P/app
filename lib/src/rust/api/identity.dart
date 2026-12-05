@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `clear_logs_and_report`, `create_in`, `current_bip39_seed`, `delete_identity_inner`, `delete_in`, `derive_trade_key_with`, `ensure_trade_key_index_at_least_with`, `ensure_trade_key_index_at_least`, `forget_identity_state`, `get_active_keys`, `get_active_trade_keys_up_to`, `get_active_trade_keys`, `get_transport_identity_keys`, `has_pending_wipe`, `identity_generation`, `identity_lock`, `identity_slot`, `import_in`, `import_nsec_in`, `load_in`, `load_unlocked`, `publish_index`, `reconcile_and_publish_to`, `reconcile_trade_key_index`, `record_wipe_intent`, `release_own_wipe_marker`, `require_durable_storage`, `retry_pending_wipe_if_vacant`, `retry_pending_wipe`, `trade_key_index_tx`, `while_identity_current`
+// These functions are ignored because they are not marked as `pub`: `clear_logs_and_report`, `create_in`, `current_bip39_seed`, `delete_identity_inner`, `delete_in`, `derive_trade_key_with`, `ensure_trade_key_index_at_least_with`, `ensure_trade_key_index_at_least`, `forget_identity_state`, `get_active_keys`, `get_active_trade_keys_up_to`, `get_active_trade_keys`, `get_transport_identity_keys`, `has_pending_wipe`, `identity_generation`, `identity_lock`, `identity_slot`, `import_in`, `import_nsec_in`, `load_in`, `load_unlocked`, `publish_index`, `reconcile_and_publish_to`, `reconcile_trade_key_index`, `record_wipe_intent`, `release_own_wipe_marker`, `require_durable_storage`, `retry_pending_wipe_if_vacant`, `retry_pending_wipe`, `trade_key_index_tx`, `trade_risks`, `while_identity_current`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `RecoveryProgress`
 
 /// Subscribe to consumed trade-key indices. Flutter calls this once at startup
@@ -100,8 +100,9 @@ Future<bool> hasPendingIdentityWipe() =>
 ///
 /// The Account screen calls this before generating a new user or importing a
 /// seed, and warns. It reads the local rows only: no relay round trip sits
-/// between the user and the dialog. With no database there is nothing to
-/// lose track of, so that reads as empty.
+/// between the user and the dialog. With no database the answer is unknown,
+/// not empty, and it fails: Account then goes ahead as for any failed check,
+/// and the guided move blocks until the loss is acknowledged (#958).
 Future<List<FundsAtRisk>> fundsAtRisk() =>
     RustLib.instance.api.crateApiIdentityFundsAtRisk();
 

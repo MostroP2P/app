@@ -153,6 +153,21 @@ void main() {
         _expectAA('$mode mode name', pal.limeText, pal.surface);
         _expectAA('$mode mode description', pal.textSecondary, pal.surface);
       });
+
+      // Status icons are non-text: WCAG 1.4.11 asks 3:1 on the card.
+      test('status icons on a card', () {
+        for (final (label, fg) in [
+          ('warning', pal.warningIcon),
+          ('blocking', pal.blockingIcon),
+        ]) {
+          final ratio = contrastRatio(fg, pal.surface);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(3),
+            reason: '$mode $label icon (got ${ratio.toStringAsFixed(2)}:1)',
+          );
+        }
+      });
     });
   }
 }
