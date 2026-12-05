@@ -34,6 +34,8 @@ Future<void> _pump(
   WidgetTester tester, {
   required Future<void> Function(String) cancelOrder,
   required Future<PaymentResult> Function(String) payInvoice,
+  Locale? locale,
+  double textScale = 1,
 }) async {
   final router = GoRouter(
     initialLocation: '/pay',
@@ -76,6 +78,14 @@ Future<void> _pump(
       ],
       child: MaterialApp.router(
         theme: buildDarkTheme(),
+        locale: locale,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
@@ -159,5 +169,47 @@ void main() {
     expect(asked, 0);
     sending.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the wallet pay bar fits 320 dp at 2x text in German', (
+    tester,
+  ) async {
+    // DS-A11Y-4: a changed action bar holds at the narrowest width, the
+    // largest text and the longest strings.
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pump(
+      tester,
+      cancelOrder: (_) async {},
+      payInvoice: (_) async => const PaymentResult(success: true),
+      locale: const Locale('de'),
+      textScale: 2,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(_byId(AutomationIds.payNwc), findsOneWidget);
+    expect(_byId(AutomationIds.payCancel), findsOneWidget);
+  });
+
+  testWidgets('the wallet cancel clears the bottom system bar', (tester) async {
+    // DS-SPC-5: the action bar sits inside the safe area, so the gesture
+    // or 3-button bar never covers the cancel.
+    const inset = 34.0;
+    tester.view.physicalSize = const Size(390, 760);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: inset);
+    tester.view.viewPadding = const FakeViewPadding(bottom: inset);
+    addTearDown(tester.view.reset);
+
+    await _pump(
+      tester,
+      cancelOrder: (_) async {},
+      payInvoice: (_) async => const PaymentResult(success: true),
+    );
+
+    final link = tester.getRect(_byId(AutomationIds.payCancel));
+    expect(link.bottom, lessThanOrEqualTo(760 - inset));
   });
 }

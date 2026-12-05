@@ -349,57 +349,62 @@ class _PayLightningInvoiceScreenState
             backgroundColor: book.bg,
             appBar: appBar,
             body: _withId(
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  children: [
-                    // The seller must see who took their order even when NWC
-                    // auto-pays the hold invoice — the app can settle without a
-                    // manual step, so this is where the decision matters (#305).
-                    if (peerTrade?.peerRating != null) ...[
-                      CounterpartReputationRow(
-                        rating: peerTrade!.peerRating!,
-                        reviews: peerTrade.peerReviews ?? 0,
-                        since: peerTrade.peerFirstTrade,
-                        counterpartIsBuyer: true,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    Expanded(
-                      child: Center(
-                        // Once the wallet reports the payment, the pay button
-                        // must go: the widget re-enables it on its way out, and
-                        // an already-settled bolt11 sent again fails and drops
-                        // the seller into the manual QR for an invoice they
-                        // already paid (#244). mostrod's confirmation is what
-                        // leaves this screen, and it can take tens of seconds.
-                        child:
-                            _waiting
-                                ? _waitingForConfirmation(l10n)
-                                : NwcPaymentWidget(
-                                  bolt11: invoice,
-                                  amountSats: amountSats,
-                                  invoiceAutomationId:
-                                      AutomationIds.payInvoiceText,
-                                  payInvoice: ref.read(
-                                    nwcPayInvoiceActionProvider,
+              // The cancel sits at the bottom: keep it clear of the system
+              // navigation bar (DS-SPC-5, #267).
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      // The seller must see who took their order even when NWC
+                      // auto-pays the hold invoice — the app can settle without a
+                      // manual step, so this is where the decision matters (#305).
+                      if (peerTrade?.peerRating != null) ...[
+                        CounterpartReputationRow(
+                          rating: peerTrade!.peerRating!,
+                          reviews: peerTrade.peerReviews ?? 0,
+                          since: peerTrade.peerFirstTrade,
+                          counterpartIsBuyer: true,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      Expanded(
+                        child: Center(
+                          // Once the wallet reports the payment, the pay button
+                          // must go: the widget re-enables it on its way out, and
+                          // an already-settled bolt11 sent again fails and drops
+                          // the seller into the manual QR for an invoice they
+                          // already paid (#244). mostrod's confirmation is what
+                          // leaves this screen, and it can take tens of seconds.
+                          child:
+                              _waiting
+                                  ? _waitingForConfirmation(l10n)
+                                  : NwcPaymentWidget(
+                                    bolt11: invoice,
+                                    amountSats: amountSats,
+                                    invoiceAutomationId:
+                                        AutomationIds.payInvoiceText,
+                                    payInvoice: ref.read(
+                                      nwcPayInvoiceActionProvider,
+                                    ),
+                                    onPayingChanged:
+                                        (paying) => setState(
+                                          () => _walletPaying = paying,
+                                        ),
+                                    enabled: !_canceling,
+                                    onPaymentSuccess: _onPaymentDetected,
+                                    onFallbackToManual:
+                                        () => setState(() => _manualMode = true),
                                   ),
-                                  onPayingChanged:
-                                      (paying) => setState(
-                                        () => _walletPaying = paying,
-                                      ),
-                                  enabled: !_canceling,
-                                  onPaymentSuccess: _onPaymentDetected,
-                                  onFallbackToManual:
-                                      () => setState(() => _manualMode = true),
-                                ),
+                        ),
                       ),
-                    ),
-                    // The maker who sells reopens the trade on this screen,
-                    // so it is their only way to cancel (#954). Never while
-                    // the wallet may still pay: that would race the payment.
-                    if (!_waiting) _cancelLink(l10n, live: !_walletPaying),
-                  ],
+                      // The maker who sells reopens the trade on this screen,
+                      // so it is their only way to cancel (#954). Never while
+                      // the wallet may still pay: that would race the payment.
+                      if (!_waiting) _cancelLink(l10n, live: !_walletPaying),
+                    ],
+                  ),
                 ),
               ),
             ),
