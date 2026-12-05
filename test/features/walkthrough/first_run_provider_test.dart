@@ -41,5 +41,24 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool(kFirstRunCompleteKey), isTrue);
     });
+
+    test('markFirstRunCompleteForSession() ends the first run for this '
+        'session when the flag cannot be saved, and says so', () async {
+      final notifier = _UnsavableFirstRun();
+
+      await expectLater(
+        notifier.markFirstRunCompleteForSession(),
+        throwsA(isA<Exception>()),
+      );
+      expect(notifier.state, const AsyncData<bool>(true));
+    });
   });
+}
+
+/// A first-run flag whose write fails, as a full disk would.
+class _UnsavableFirstRun extends FirstRunNotifier {
+  _UnsavableFirstRun() : super(initialValue: false);
+
+  @override
+  Future<void> markFirstRunComplete() async => throw Exception('disk full');
 }

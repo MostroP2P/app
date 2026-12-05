@@ -5254,4 +5254,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'Dieser Node bietet für $code keinen Marktpreis an. Gib einen festen Betrag in Sats an.';
   }
+
+  @override
+  String get walkthroughImportLink =>
+      'Ich nutze Mostro schon: meine Wörter importieren';
+
+  @override
+  String get migrateTitle => 'Konto importieren';
+
+  @override
+  String get migrateHeading => 'Du nutzt Mostro schon?';
+
+  @override
+  String get migrateBody =>
+      'Hol dein Konto mit den 12 geheimen Wörtern hierher, die du gesichert hast. Deine Reputation kommt mit, und der Node schickt dir deine Trades zurück.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Du kommst von der alten Webadresse, mostro.network/app? Sichere dort zuerst deine Wörter und importiere sie dann hier.';
+
+  @override
+  String get migrateImportButton => 'Meine Wörter importieren';
+
+  @override
+  String get migrateStartFresh => 'Ich bin neu bei Mostro';
+
+  @override
+  String get migrateImporting => 'Konto wird importiert…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal.';
 }

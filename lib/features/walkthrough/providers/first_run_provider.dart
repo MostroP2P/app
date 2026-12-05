@@ -51,4 +51,18 @@ class FirstRunNotifier extends StateNotifier<AsyncValue<bool>> {
     await prefs.setBool(kFirstRunCompleteKey, true);
     state = const AsyncValue.data(true);
   }
+
+  /// [markFirstRunComplete], but the first run ends for this session even
+  /// when the flag cannot be saved, and the failure is rethrown for the
+  /// caller to tell. For a caller that already put an account in place
+  /// (#958): left unfinished, the router would send the user back to the
+  /// walkthrough, and from there to an import with no funds check.
+  Future<void> markFirstRunCompleteForSession() async {
+    try {
+      await markFirstRunComplete();
+    } catch (_) {
+      state = const AsyncValue.data(true);
+      rethrow;
+    }
+  }
 }

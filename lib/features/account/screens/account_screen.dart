@@ -25,6 +25,7 @@ import 'package:mostro/features/account/widgets/account_card.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/account/widgets/backup_widgets.dart';
 import 'package:mostro/features/account/widgets/funds_at_risk_dialog.dart';
+import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
 import 'package:mostro/features/account/widgets/my_reputation_card.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/mostro_modal.dart';
@@ -45,6 +46,7 @@ import 'package:mostro/src/rust/api/types.dart' show FundsAtRisk;
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({
     super.key,
+    this.openImport = false,
     @visibleForTesting this.debugWords,
     @visibleForTesting this.debugPublicKey,
     @visibleForTesting this.debugRegenerate,
@@ -56,6 +58,10 @@ class AccountScreen extends ConsumerStatefulWidget {
     @visibleForTesting this.debugRestartOrders,
     @visibleForTesting this.debugPendingWipe,
   });
+
+  /// Open the import on arrival, behind the same warning as the button
+  /// (#958): `/migrate` leads here once the first run is complete.
+  final bool openImport;
 
   /// Test-only word source for `Show words`, so widget tests do not reach the
   /// Rust bridge. Never set in production.
@@ -115,9 +121,22 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     // (user_info.md, Freshness). Full privacy mode has nothing to ask for.
     // After the first frame: the refresh changes provider state at once.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.openImport) unawaited(_startImport(context));
       if (!mounted || ref.read(privacyModeProvider)) return;
       unawaited(ref.read(myReputationProvider.notifier).refresh());
     });
+  }
+
+  /// Account already on screen when `/migrate` sends here: the route keeps
+  /// this State, so the import starts on the change, not only in initState.
+  @override
+  void didUpdateWidget(AccountScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.openImport && !oldWidget.openImport) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_startImport(context));
+      });
+    }
   }
 
   Future<void> _loadPublicKey() async {
@@ -146,26 +165,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     } catch (e) {
       debugPrint('[account] pending-wipe flag unavailable: $e');
     }
-  }
-
-  /// What to tell the user when the core refused an identity swap for a
-  /// reason that is neither a bad phrase nor a generation error (issue #555,
-  /// review of #573), or null for any other failure. The core's refusals
-  /// arrive as its stable markers.
-  static String? _swapRefusalMessage(Object error, AppLocalizations l10n) {
-    // First: its text carries the refusal it wraps.
-    if (error is PreviousIdentityNotReloaded) {
-      return l10n.identitySwapPreviousNotReloadedMessage;
-    }
-    final marker = error.toString();
-    if (marker.contains('PendingWipeFailed')) {
-      return l10n.pendingWipeBlockedMessage;
-    }
-    if (marker.contains('WipeNotRecorded')) return l10n.wipeNotRecordedMessage;
-    if (marker.contains('StorageUnavailable')) {
-      return l10n.identitySwapStorageUnavailableMessage;
-    }
-    return null;
   }
 
   @override
@@ -297,11 +296,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       context,
                       () => _confirmGenerateNewUser(context),
                     ),
-                onImport:
-                    () => _guardedIdentitySwap(
-                      context,
-                      () => _showImportDialog(context),
-                    ),
+                onImport: () => _startImport(context),
                 onRefresh: () => _confirmRefresh(context),
               ),
             ),
@@ -402,8 +397,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     var risks = const <FundsAtRisk>[];
     try {
       risks =
-          await (widget.debugFundsAtRisk?.call() ??
-              identity_api.fundsAtRisk());
+          await (widget.debugFundsAtRisk?.call() ?? identity_api.fundsAtRisk());
     } catch (e) {
       debugPrint('[account] fundsAtRisk error: $e');
     }
@@ -452,44 +446,48 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               tone: ModalTone.destructive,
               automationId: AutomationIds.keysGenerateConfirm,
               onPressed: () async {
-                  final swap = _IdentitySwap.of(context);
-                  Navigator.pop(dialogContext);
-                  try {
-                    // The new mnemonic is stored only once the core holds the
-                    // new identity; a refusal after the deletion loads the
-                    // previous one again (IdentityService).
-                    await (widget.debugRegenerate?.call() ??
-                        IdentityService.regenerate());
-                  } catch (e) {
-                    debugPrint('[account] generateNewUser error: $e');
-                    swap.messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _swapRefusalMessage(e, swap.l10n) ??
-                              (kDebugMode
-                                  ? 'Failed to generate identity: $e'
-                                  : swap.l10n.failedToGenerateIdentityMessage),
-                        ),
+                final swap = _IdentitySwap.of(context);
+                Navigator.pop(dialogContext);
+                try {
+                  // The new mnemonic is stored only once the core holds the
+                  // new identity; a refusal after the deletion loads the
+                  // previous one again (IdentityService).
+                  await (widget.debugRegenerate?.call() ??
+                      IdentityService.regenerate());
+                } catch (e) {
+                  debugPrint('[account] generateNewUser error: $e');
+                  swap.messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        identitySwapRefusalMessage(e, swap.l10n) ??
+                            (kDebugMode
+                                ? 'Failed to generate identity: $e'
+                                : swap.l10n.failedToGenerateIdentityMessage),
                       ),
-                    );
-                    // The refusal may have left a wipe pending, or settled one.
-                    if (mounted) unawaited(_loadPendingWipe());
-                    return;
-                  }
-                  // Only reset and navigate once the new identity exists.
-                  await _forgetPreviousIdentity(swap);
-                  await _finishIdentitySwap(swap, alreadyBackedUp: false);
+                    ),
+                  );
+                  // The refusal may have left a wipe pending, or settled one.
+                  if (mounted) unawaited(_loadPendingWipe());
+                  return;
+                }
+                // Only reset and navigate once the new identity exists.
+                await _forgetPreviousIdentity(swap);
+                await _finishIdentitySwap(swap, alreadyBackedUp: false);
               },
             ),
           ),
     );
   }
 
+  /// The import, after the warning about what the current identity holds.
+  Future<void> _startImport(BuildContext context) =>
+      _guardedIdentitySwap(context, () => _showImportDialog(context));
+
   void _showImportDialog(BuildContext context) {
     showMostroDialog<void>(
       context: context,
       builder:
-          (dialogContext) => _ImportMnemonicDialog(
+          (dialogContext) => ImportMnemonicDialog(
             onImport: (words) => _importIdentity(context, words),
           ),
     );
@@ -506,8 +504,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       swap.messenger.showSnackBar(
         SnackBar(
           content: Text(
-            _swapRefusalMessage(e, l10n) ??
-                (kDebugMode ? 'Import failed: $e' : l10n.invalidMnemonicMessage),
+            identitySwapRefusalMessage(e, l10n) ??
+                (kDebugMode
+                    ? 'Import failed: $e'
+                    : l10n.invalidMnemonicMessage),
           ),
         ),
       );
@@ -595,38 +595,36 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             primary: ModalAction(
               label: l10n.refreshButtonLabel,
               onPressed: () async {
-                  Navigator.pop(dialogContext);
-                  try {
-                    await (widget.debugRestartOrders?.call() ??
-                        orders_api.restartOrdersSubscription());
-                    // `Actualizar` promises the account's trades too, and the
-                    // failed restore (20c) sends the user here to retry: the
-                    // same restore sheet, unless privacy mode has no account
-                    // on the node to restore.
-                    if (await shouldRestoreAccount(
-                          privacyMode: _privacyMode,
-                        ) &&
-                        mounted) {
-                      await _openRestoreSheet();
-                      return;
-                    }
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.orderBookRefreshedMessage)),
-                    );
-                  } catch (e) {
-                    debugPrint('[account] refresh error: $e');
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          kDebugMode
-                              ? 'Refresh failed: $e'
-                              : l10n.refreshFailedMessage,
-                        ),
-                      ),
-                    );
+                Navigator.pop(dialogContext);
+                try {
+                  await (widget.debugRestartOrders?.call() ??
+                      orders_api.restartOrdersSubscription());
+                  // `Actualizar` promises the account's trades too, and the
+                  // failed restore (20c) sends the user here to retry: the
+                  // same restore sheet, unless privacy mode has no account
+                  // on the node to restore.
+                  if (await shouldRestoreAccount(privacyMode: _privacyMode) &&
+                      mounted) {
+                    await _openRestoreSheet();
+                    return;
                   }
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.orderBookRefreshedMessage)),
+                  );
+                } catch (e) {
+                  debugPrint('[account] refresh error: $e');
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        kDebugMode
+                            ? 'Refresh failed: $e'
+                            : l10n.refreshFailedMessage,
+                      ),
+                    ),
+                  );
+                }
               },
             ),
           ),
@@ -1165,98 +1163,6 @@ class _AccountActions extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-// ── Shared card pieces ────────────────────────────────────────────────────────
-
-// ── Import mnemonic dialog ─────────────────────────────────────────────────────
-
-/// Self-contained dialog that owns its [TextEditingController] lifecycle,
-/// preventing the controller from being disposed while the [TextField] is
-/// still mounted.
-class _ImportMnemonicDialog extends StatefulWidget {
-  const _ImportMnemonicDialog({required this.onImport});
-
-  final void Function(List<String> words) onImport;
-
-  @override
-  State<_ImportMnemonicDialog> createState() => _ImportMnemonicDialogState();
-}
-
-class _ImportMnemonicDialogState extends State<_ImportMnemonicDialog> {
-  final _controller = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final words =
-        _controller.text
-            .trim()
-            .split(RegExp(r'\s+'))
-            .where((w) => w.isNotEmpty)
-            .toList();
-    final validLength = words.length == 12 || words.length == 24;
-    final validWords = words.every((w) => RegExp(r'^[a-zA-Z]+$').hasMatch(w));
-    if (!validLength || !validWords) {
-      setState(
-        () => _error = AppLocalizations.of(context).enterValidMnemonicError,
-      );
-      return;
-    }
-    Navigator.pop(context);
-    widget.onImport(words);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final book = OrderBookPalette.of(context);
-    final pal = BackupPalette.of(context);
-    // A pasted, multi-line value: a boxed field (DS-CMP-11).
-    OutlineInputBorder box(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    return MostroDialog(
-      title: l10n.importMnemonicDialogTitle,
-      content: TextField(
-        controller: _controller,
-        maxLines: 3,
-        autocorrect: false,
-        enableSuggestions: false,
-        enableIMEPersonalizedLearning: false,
-        cursorColor: book.lime,
-        style: TextStyle(fontSize: 14, color: book.textStrong),
-        decoration: InputDecoration(
-          hintText: l10n.importMnemonicHintText,
-          hintStyle: TextStyle(fontSize: 14, color: book.textTertiary),
-          errorText: _error,
-          errorStyle: TextStyle(fontSize: 12, color: pal.wrong),
-          filled: true,
-          fillColor: book.inset,
-          contentPadding: const EdgeInsets.all(12),
-          enabledBorder: box(book.border),
-          focusedBorder: box(book.lime, 1.5),
-          errorBorder: box(pal.wrong),
-          focusedErrorBorder: box(pal.wrong, 1.5),
-        ),
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
-      ),
-      secondary: ModalAction(
-        label: l10n.cancel,
-        onPressed: () => Navigator.pop(context),
-      ),
-      primary: ModalAction(label: l10n.importButtonLabel, onPressed: _submit),
     );
   }
 }

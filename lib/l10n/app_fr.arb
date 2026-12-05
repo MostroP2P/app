@@ -1404,5 +1404,14 @@
   "otherNodeCardSwitchPrompt": "Voulez-vous passer au nœud {nodeName} ?",
   "stablecoinsGroupHeader": "Stablecoins",
   "bitcoinNetworksGroupHeader": "Bitcoin sur d'autres réseaux",
-  "marketPriceNotQuotedByNode": "Ce nœud ne cote pas {code} au prix du marché. Indiquez un montant fixe en sats."
+  "marketPriceNotQuotedByNode": "Ce nœud ne cote pas {code} au prix du marché. Indiquez un montant fixe en sats.",
+  "walkthroughImportLink": "J'utilise déjà Mostro : importer mes mots",
+  "migrateTitle": "Importer votre compte",
+  "migrateHeading": "Vous utilisez déjà Mostro ?",
+  "migrateBody": "Ramenez votre compte ici avec les 12 mots secrets que vous avez sauvegardés. Votre réputation les accompagne, et le nœud vous renvoie vos échanges.",
+  "migrateOldAddressNote": "Vous venez de l'ancienne adresse web, mostro.network/app ? Sauvegardez d'abord vos mots là-bas, puis importez-les ici.",
+  "migrateImportButton": "Importer mes mots",
+  "migrateStartFresh": "Je découvre Mostro",
+  "migrateImporting": "Importation de votre compte…",
+  "migrateFirstRunNotSaved": "Votre compte est importé, mais l'app n'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l'introduction."
 }
