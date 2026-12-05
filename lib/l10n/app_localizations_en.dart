@@ -2176,7 +2176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nwcPayFailedOther =>
-      'Your wallet could not pay this invoice. Pay it from another wallet or cancel the trade.';
+      'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.';
 
   @override
   String get generatingInvoiceNwc => 'Generating invoice via NWC…';

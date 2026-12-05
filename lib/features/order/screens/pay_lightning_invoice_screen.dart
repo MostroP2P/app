@@ -472,13 +472,16 @@ class _PayLightningInvoiceScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Falling back from the wallet must say why (#955): the
-                    // QR alone looks like nothing went wrong.
+                    // QR alone looks like nothing went wrong. Not merged: a
+                    // merged readout would hide the sentence (and its live
+                    // region) from screen readers behind the machine word.
                     if (_walletFailure case final failure?) ...[
                       InvoiceValidationRow(
                         text: failure.sentence(l10n),
                         isValid: false,
                       ).withAutomationId(
                         AutomationIds.payNwcError,
+                        merge: false,
                         label: failure.word,
                       ),
                       const SizedBox(height: 12),

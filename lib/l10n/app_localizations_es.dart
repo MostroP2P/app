@@ -2193,7 +2193,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nwcPayFailedOther =>
-      'Tu billetera no pudo pagar esta factura. Págala desde otra billetera o cancela la operación.';
+      'Tu billetera no confirmó este pago. Revísalo en ella antes de pagar esta factura desde otra billetera, o cancela la operación.';
 
   @override
   String get generatingInvoiceNwc => 'Generando factura vía NWC…';

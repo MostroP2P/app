@@ -2190,7 +2190,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nwcPayFailedOther =>
-      'Il tuo wallet non ha potuto pagare questa fattura. Pagala da un altro wallet o annulla l\'operazione.';
+      'Il tuo wallet non ha confermato questo pagamento. Controllalo lì prima di pagare questa fattura da un altro wallet, oppure annulla l\'operazione.';
 
   @override
   String get generatingInvoiceNwc => 'Generazione fattura tramite NWC…';

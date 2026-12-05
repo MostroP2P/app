@@ -3756,10 +3756,10 @@ abstract class AppLocalizations {
   /// **'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.'**
   String get nwcPayFailedTimeout;
 
-  /// Notice above the manual QR after the connected wallet failed for any other reason (#955)
+  /// Notice above the manual QR after the connected wallet failed for any other reason, including an answer that does not say whether it paid; it must not claim the payment did not happen (#955)
   ///
   /// In en, this message translates to:
-  /// **'Your wallet could not pay this invoice. Pay it from another wallet or cancel the trade.'**
+  /// **'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.'**
   String get nwcPayFailedOther;
 
   /// Status while auto-generating a Lightning invoice via NWC

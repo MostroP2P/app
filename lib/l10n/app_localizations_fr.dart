@@ -2196,7 +2196,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nwcPayFailedOther =>
-      'Votre portefeuille n\'a pas pu payer cette facture. Payez-la depuis un autre portefeuille ou annulez la transaction.';
+      'Votre portefeuille n\'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
 
   @override
   String get generatingInvoiceNwc => 'Génération de la facture via NWC…';

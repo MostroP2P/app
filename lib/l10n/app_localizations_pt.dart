@@ -2200,7 +2200,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nwcPayFailedOther =>
-      'Sua carteira não conseguiu pagar esta fatura. Pague-a com outra carteira ou cancele a operação.';
+      'Sua carteira não confirmou este pagamento. Verifique-o nela antes de pagar esta fatura com outra carteira, ou cancele a operação.';
 
   @override
   String get generatingInvoiceNwc => 'Gerando fatura via NWC…';

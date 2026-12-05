@@ -609,7 +609,7 @@
   "nwcPayFailedRestricted": "Votre portefeuille a refusé ce paiement : la connexion n'est pas autorisée à l'effectuer. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
   "nwcPayFailedPaymentFailed": "Votre portefeuille a tenté de payer, mais le paiement a échoué. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
   "nwcPayFailedTimeout": "Votre portefeuille n'a pas répondu à temps. Vérifiez le paiement dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.",
-  "nwcPayFailedOther": "Votre portefeuille n'a pas pu payer cette facture. Payez-la depuis un autre portefeuille ou annulez la transaction.",
+  "nwcPayFailedOther": "Votre portefeuille n'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.",
   "generatingInvoiceNwc": "Génération de la facture via NWC…",
   "unableToGenerateInvoice": "Impossible de générer la facture automatiquement",
   "avatarIconLabel": "Icône d'avatar",

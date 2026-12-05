@@ -251,5 +251,21 @@ void main() {
 
       expect(word(tester), 'timeout');
     });
+
+    testWidgets('reads the sentence to a screen reader, as a live region', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await failWith(
+        tester,
+        'NWC timeout: no response received from wallet within 30s',
+      );
+      final sentence = NwcPayFailure.timeout.sentence(AppLocalizationsEn());
+
+      final node = tester.getSemantics(find.bySemanticsLabel(sentence));
+      expect(node.flagsCollection.isLiveRegion, isTrue);
+      expect(word(tester), 'timeout');
+      semantics.dispose();
+    });
   });
 }

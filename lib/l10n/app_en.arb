@@ -2804,9 +2804,9 @@
   "@nwcPayFailedTimeout": {
     "description": "Notice above the manual QR after the connected wallet did not answer in time (#955). It may still pay, so the seller is told to check it first."
   },
-  "nwcPayFailedOther": "Your wallet could not pay this invoice. Pay it from another wallet or cancel the trade.",
+  "nwcPayFailedOther": "Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.",
   "@nwcPayFailedOther": {
-    "description": "Notice above the manual QR after the connected wallet failed for any other reason (#955)"
+    "description": "Notice above the manual QR after the connected wallet failed for any other reason, including an answer that does not say whether it paid; it must not claim the payment did not happen (#955)"
   },
   "generatingInvoiceNwc": "Generating invoice via NWC…",
   "@generatingInvoiceNwc": {
