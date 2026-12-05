@@ -5,14 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/app_update/providers/available_update_provider.dart';
 import 'package:mostro/features/notifications/providers/notifications_provider.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 
 /// App-bar notification bell.
 ///
 /// Two visual states:
-///   1. **Red dot** — backup reminder is active (no number shown).
-///   2. **Gold pill badge** — backup done; shows unread notification count.
+///   1. **Red dot** — the backup reminder is active, a newer release of the
+///      app is out, or a security announcement is unread (no number shown).
+///   2. **Gold pill badge** — none of those; shows unread notification count.
 ///
 /// A left-right shake animation plays whenever any indicator is active.
 ///
@@ -74,6 +76,9 @@ class _NotificationBellState extends ConsumerState<NotificationBell>
   }
 
   void _triggerShake() {
+    // The shake only draws the eye; the dot and the label say the same
+    // without it (DS-MOT-3).
+    if (MediaQuery.disableAnimationsOf(context)) return;
     _shakeController.forward(from: 0);
   }
 
@@ -84,13 +89,19 @@ class _NotificationBellState extends ConsumerState<NotificationBell>
     // A security announcement outranks the count (specs/006 §3.4): the dot
     // turns red, as for the backup reminder.
     final criticalUnread = ref.watch(unreadCriticalAnnouncementProvider);
-    final redDot = backupActive || criticalUnread;
+    // A newer release keeps the dot until it is installed (specs/007 §5):
+    // the banner it points at cannot be dismissed either.
+    final updateAvailable = ref.watch(updateNoticeActiveProvider);
+    final redDot = backupActive || criticalUnread || updateAvailable;
 
     final isActive = redDot || unreadCount > 0;
 
     // Trigger shake whenever the indicator becomes active.
     ref.listen<bool>(backupReminderProvider, (prev, next) {
       if (next) _triggerShake();
+    });
+    ref.listen<bool>(updateNoticeActiveProvider, (prev, next) {
+      if (next && prev != true) _triggerShake();
     });
     ref.listen<int>(unreadNotificationCountProvider, (prev, next) {
       if (next > (prev ?? 0)) _triggerShake();
@@ -106,6 +117,8 @@ class _NotificationBellState extends ConsumerState<NotificationBell>
             ? l10n.notificationsBellCritical
             : backupActive
             ? l10n.notificationsBellBackupActive
+            : updateAvailable
+            ? l10n.notificationsBellUpdateAvailable
             : l10n.notificationsBellUnread(unreadCount);
 
     return Semantics(

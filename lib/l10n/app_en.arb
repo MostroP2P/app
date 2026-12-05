@@ -1746,6 +1746,61 @@
   "@notificationsBellCritical": {
     "description": "Semantic label of the bell while a critical announcement is unread"
   },
+  "notificationsBellUpdateAvailable": "Notifications, a new version of the app is available",
+  "@notificationsBellUpdateAvailable": {
+    "description": "Semantic label of the bell while a newer release of the app is out"
+  },
+  "updateBannerTitle": "New app version available: {version}",
+  "@updateBannerTitle": {
+    "description": "Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerSubtitle": "Tap to update.",
+  "@updateBannerSubtitle": {
+    "description": "Second line of the update banner"
+  },
+  "updateDialogTitle": "Update the app to version {version}",
+  "@updateDialogTitle": {
+    "description": "Title of the dialog the update banner opens; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogBody": "You have version {installed} installed.",
+  "@updateDialogBody": {
+    "description": "Body of the update dialog: the version installed now",
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOpenZapstore": "Open in Zapstore",
+  "@updateOpenZapstore": {
+    "description": "Update dialog action that opens the app's page in Zapstore, an app store (proper noun)"
+  },
+  "updateDownloadApk": "Download the APK",
+  "@updateDownloadApk": {
+    "description": "Update dialog action that downloads the Android APK of the new version"
+  },
+  "updateOpenReleasePage": "See the release on GitHub",
+  "@updateOpenReleasePage": {
+    "description": "Update dialog link to the release page on GitHub"
+  },
+  "updateNotNow": "Not now",
+  "@updateNotNow": {
+    "description": "Way out of the update dialog: closes it without opening a link; the banner stays"
+  },
+  "updateLinkFailed": "Could not open the link.",
+  "@updateLinkFailed": {
+    "description": "Snack bar when an update link could not be opened"
+  },
   "searchCurrenciesHint": "Search currencies…",
   "@searchCurrenciesHint": {
     "description": "Hint text of the currency search field"

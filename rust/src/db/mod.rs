@@ -92,6 +92,16 @@ pub mod settings_keys {
     /// install opens the announcement subscription, not anything about a user.
     pub const ANNOUNCEMENTS_ENABLED: &str = "announcements_enabled";
 
+    // ── Update notice (specs/007-update-notice) ──────────────────────────────
+
+    /// The highest version this app was seen released at, `MAJOR.MINOR.PATCH`
+    /// (`api::app_update`), kept so the notice shows at launch before a relay
+    /// answers. Dropped once the installed version reaches it. Device-scoped,
+    /// deliberately absent from [`IDENTITY_SCOPED_PREFIXES`] and
+    /// [`IDENTITY_SCOPED_KEYS`]: it says what build this install runs, not
+    /// anything about a user, and a new identity is still on the old build.
+    pub const APP_UPDATE_LATEST_VERSION: &str = "app_update_latest_version";
+
     /// User-added Mostro nodes, JSON array of `crate::api::nodes::CustomNode`.
     /// The trusted registry is compiled in (`crate::config::TRUSTED_MOSTRO_NODES`);
     /// only user additions are persisted.

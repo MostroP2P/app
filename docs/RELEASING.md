@@ -118,6 +118,15 @@ can release* above). Without it the job fails at "Check Zapstore secret", after 
 release is out. A NIP-46 `bunker://` URL does not work from CI as it is: zsp keeps the
 bunker's client key under `~/.config/zsp`, which every runner starts without.
 
+**The update notice reads this release.** Among the events zsp signs is a kind `30063`
+release event, and an installed app learns from it that a newer version is out
+(`specs/007-update-notice/spec.md`). zsp writes it to `wss://relay.zapstore.dev` only, so the
+job then runs `node tool/release/copy_release_event.mjs "$TAG"`, which sends the same signed
+event to the relays the app ships with (`DEFAULT_RELAYS`). It needs no secret and never
+fails the release: a relay that refuses the kind is a warning, and the app asks Zapstore's
+relay too. If the `zapstore` job does not run for a release, no install is told about it —
+re-run the job, or publish an announcement (`docs/ANNOUNCEMENTS.md`).
+
 **Certificate proof.** Zapstore links the APK's signing certificate to the publisher with a
 kind 30509 event that expires (the current one on 2027-10-21). The job does not renew it:
 `--quiet` skips certificate linking, and a runner has no keystore. Renew it by hand before it
