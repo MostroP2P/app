@@ -2179,6 +2179,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payWithWalletButton => 'Mit Wallet bezahlen';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Deine Wallet konnte nicht bezahlen: Guthaben reicht nicht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Deine Wallet konnte nicht bezahlen: Das Ausgabelimit dieser Verbindung ist aufgebraucht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Deine Wallet hat diese Zahlung abgelehnt: Die Verbindung darf sie nicht ausführen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Deine Wallet hat versucht zu bezahlen, aber die Zahlung ist fehlgeschlagen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Deine Wallet hat nicht rechtzeitig geantwortet. Prüfe die Zahlung dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Deine Wallet konnte diese Rechnung nicht bezahlen. Bezahle sie mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
   String get generatingInvoiceNwc => 'Rechnung wird über NWC erstellt…';
 
   @override

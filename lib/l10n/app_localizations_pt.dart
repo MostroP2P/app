@@ -2179,6 +2179,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payWithWalletButton => 'Pagar com carteira';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Sua carteira não conseguiu pagar: saldo insuficiente. Pague esta fatura com outra carteira ou cancele a operação.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Sua carteira não conseguiu pagar: o limite de gastos desta conexão acabou. Pague esta fatura com outra carteira ou cancele a operação.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Sua carteira recusou este pagamento: a conexão não tem permissão para fazê-lo. Pague esta fatura com outra carteira ou cancele a operação.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Sua carteira tentou pagar, mas o pagamento falhou. Pague esta fatura com outra carteira ou cancele a operação.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Sua carteira não respondeu a tempo. Verifique o pagamento nela antes de pagar esta fatura com outra carteira, ou cancele a operação.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Sua carteira não conseguiu pagar esta fatura. Pague-a com outra carteira ou cancele a operação.';
+
+  @override
   String get generatingInvoiceNwc => 'Gerando fatura via NWC…';
 
   @override

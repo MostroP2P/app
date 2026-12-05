@@ -8,6 +8,7 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/widgets/nwc_pay_failure.dart';
 import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
 import 'package:mostro/src/rust/api/types.dart' show PaymentResult;
 
@@ -23,6 +24,7 @@ void main() {
     Future<PaymentResult> Function(String)? payInvoice,
     ValueChanged<bool>? onPayingChanged,
     bool enabled = true,
+    ValueChanged<NwcPayFailure>? onFallbackToManual,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: buildDarkTheme(),
@@ -37,7 +39,7 @@ void main() {
           bolt11: invoice,
           amountSats: 1000,
           onPaymentSuccess: () {},
-          onFallbackToManual: () {},
+          onFallbackToManual: onFallbackToManual ?? (_) {},
           invoiceAutomationId: invoiceId,
           payInvoice: payInvoice,
           onPayingChanged: onPayingChanged,
@@ -129,5 +131,38 @@ void main() {
     await tester.tap(find.byType(InvoicePrimaryButton));
     await tester.pump();
     expect(asked, 0);
+  });
+
+  testWidgets('tells the screen why the wallet did not pay', (tester) async {
+    // #955: the screen says why it fell back to the QR.
+    final reasons = <NwcPayFailure>[];
+    await pump(
+      tester,
+      payInvoice:
+          (_) async => const PaymentResult(
+            success: false,
+            error: 'not enough sats [INSUFFICIENT_BALANCE]',
+          ),
+      onFallbackToManual: reasons.add,
+    );
+
+    await tester.tap(find.byType(InvoicePrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(reasons, [NwcPayFailure.insufficientBalance]);
+  });
+
+  testWidgets('reads a payment that threw as other', (tester) async {
+    final reasons = <NwcPayFailure>[];
+    await pump(
+      tester,
+      payInvoice: (_) async => throw Exception('NoWalletConnected'),
+      onFallbackToManual: reasons.add,
+    );
+
+    await tester.tap(find.byType(InvoicePrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(reasons, [NwcPayFailure.other]);
   });
 }

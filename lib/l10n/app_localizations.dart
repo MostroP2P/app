@@ -3726,6 +3726,42 @@ abstract class AppLocalizations {
   /// **'Pay with Wallet'**
   String get payWithWalletButton;
 
+  /// Notice above the manual QR after the connected wallet answered INSUFFICIENT_BALANCE (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedInsufficientBalance;
+
+  /// Notice above the manual QR after the connected wallet answered QUOTA_EXCEEDED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedQuotaExceeded;
+
+  /// Notice above the manual QR after the connected wallet answered RESTRICTED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedRestricted;
+
+  /// Notice above the manual QR after the connected wallet answered PAYMENT_FAILED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedPaymentFailed;
+
+  /// Notice above the manual QR after the connected wallet did not answer in time (#955). It may still pay, so the seller is told to check it first.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.'**
+  String get nwcPayFailedTimeout;
+
+  /// Notice above the manual QR after the connected wallet failed for any other reason (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay this invoice. Pay it from another wallet or cancel the trade.'**
+  String get nwcPayFailedOther;
+
   /// Status while auto-generating a Lightning invoice via NWC
   ///
   /// In en, this message translates to:
