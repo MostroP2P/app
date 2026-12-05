@@ -5293,12 +5293,12 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$countString Trades sind nicht abgeschlossen.',
       one: '1 Trade ist nicht abgeschlossen.',
     );
-    return '$_temp0 Schließ sie hier ab, wenn du kannst. Sonst kommen sie an der neuen Adresse zurück, wenn du deine Wörter importierst.';
+    return '$_temp0 Schließ sie hier ab, wenn du kannst. Sonst kommen sie an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst.';
+      'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5327,11 +5327,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Du hast eine Bond-Auszahlung offen oder Ecash in der Wallet dieses Browsers. Sie ziehen nicht mit deinen Wörtern um: hol sie dir oder gib sie hier zuerst aus, sonst sind sie verloren.';
+      'Du hast eine Einlage-Auszahlung offen oder Ecash in der Wallet dieses Browsers. Sie ziehen nicht mit deinen Wörtern um: hol sie dir oder gib sie hier zuerst aus, sonst sind sie verloren.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Bond-Auszahlungen oder Ecash in diesem Browser konnten nicht geprüft werden. Hol dir vorhandene hier zuerst, sonst sind sie verloren.';
+      'Einlage-Auszahlungen oder Ecash in diesem Browser konnten nicht geprüft werden. Hol dir vorhandene hier zuerst, sonst sind sie verloren.';
 
   @override
   String get moveStepFundsAcknowledge =>
@@ -5356,5 +5356,5 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network.';
+      'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate.';
 }

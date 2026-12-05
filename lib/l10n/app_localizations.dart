@@ -8583,13 +8583,13 @@ abstract class AppLocalizations {
   /// Unfinished trades: a warning, they come back after the import.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words.'**
+  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.'**
   String moveStepTradesSome(int count);
 
   /// The trade check failed.
   ///
   /// In en, this message translates to:
-  /// **'Could not check your trades. Trades in progress come back on the new address when you import your words.'**
+  /// **'Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.'**
   String get moveStepTradesUnknown;
 
   /// Unfinished trades in full privacy mode: they do not come back after the import, so they block until acknowledged.
@@ -8619,13 +8619,13 @@ abstract class AppLocalizations {
   /// Payouts or ecash that are lost by moving.
   ///
   /// In en, this message translates to:
-  /// **'You have a bond payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.'**
+  /// **'You have a deposit payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.'**
   String get moveStepFundsSome;
 
   /// The check failed: they may exist.
   ///
   /// In en, this message translates to:
-  /// **'Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.'**
+  /// **'Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.'**
   String get moveStepFundsUnknown;
 
   /// Checkbox that unblocks the move despite the loss.
@@ -8667,7 +8667,7 @@ abstract class AppLocalizations {
   /// Snackbar when the browser did not open the tab.
   ///
   /// In en, this message translates to:
-  /// **'Could not open the new address. Go to app.mostro.network yourself.'**
+  /// **'Could not open the new address. Go to app.mostro.network/#/migrate yourself.'**
   String get moveOpenFailed;
 }
 

@@ -759,15 +759,11 @@ async fn has_pending_wipe<S: Storage>(db: &S) -> bool {
 ///
 /// The Account screen calls this before generating a new user or importing a
 /// seed, and warns. It reads the local rows only: no relay round trip sits
-/// between the user and the dialog. With no database there is nothing to
-/// lose track of, so that reads as empty.
+/// between the user and the dialog. With no database the answer is unknown,
+/// not empty, and it fails: Account then goes ahead as for any failed check,
+/// and the guided move blocks until the loss is acknowledged (#958).
 pub async fn funds_at_risk() -> Result<Vec<crate::api::types::FundsAtRisk>> {
-    let Some(db) = crate::db::app_db::db() else {
-        return Ok(Vec::new());
-    };
-    let trades = db.list_trades().await?;
-    let claims = db.list_bond_claims().await?;
-    let mut risks = crate::mostro::funds_at_risk::funds_at_risk(&trades, &claims, unix_now());
+    let mut risks = trade_risks(crate::db::app_db::db()).await?;
     // The Cashu wallet is per identity: replacing this one strands its ecash
     // unless these words are kept. An unreadable store is logged, not fatal —
     // it must not hide the trade risks above.
@@ -781,6 +777,19 @@ pub async fn funds_at_risk() -> Result<Vec<crate::api::types::FundsAtRisk>> {
         Err(e) => log::warn!("[identity] Cashu balance unreadable for the funds check: {e}"),
     }
     Ok(risks)
+}
+
+/// The trade and payout-claim risks [`funds_at_risk`] reads from `db`. A
+/// database that never opened may still hold rows it cannot read — a session
+/// without one runs in memory and can still hold trade keys — so `None`
+/// fails rather than reading as nothing at risk.
+async fn trade_risks<S: Storage>(db: Option<&S>) -> Result<Vec<crate::api::types::FundsAtRisk>> {
+    let Some(db) = db else {
+        bail!("storage unavailable: the funds at risk are unknown");
+    };
+    let trades = db.list_trades().await?;
+    let claims = db.list_bond_claims().await?;
+    Ok(crate::mostro::funds_at_risk::funds_at_risk(&trades, &claims, unix_now()))
 }
 
 /// Empty what the process holds in memory about the deleted identity, and
@@ -1337,6 +1346,18 @@ mod tests {
     }
 
     use super::*;
+
+    /// Storage that could not be opened is not "nothing at risk" (#958
+    /// review): the rows may exist and be unreadable, so the check fails and
+    /// the move blocks until the loss is acknowledged. An empty store that
+    /// was read is still empty.
+    #[tokio::test]
+    async fn unavailable_storage_is_an_unknown_risk_not_none() {
+        assert!(trade_risks::<crate::db::sqlite::SqliteStorage>(None).await.is_err());
+
+        let store = temp_store("risks_empty").await;
+        assert!(trade_risks(Some(&store)).await.unwrap().is_empty());
+    }
 
     /// A throwaway SQLite store, named per test so parallel runs never collide.
     async fn temp_store(tag: &str) -> crate::db::sqlite::SqliteStorage {

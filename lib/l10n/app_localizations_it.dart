@@ -5283,12 +5283,12 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$countString operazioni non sono concluse.',
       one: '1 operazione non è conclusa.',
     );
-    return '$_temp0 Concludile qui se puoi. Altrimenti tornano sul nuovo indirizzo quando importi le parole.';
+    return '$_temp0 Concludile qui se puoi. Altrimenti tornano sul nuovo indirizzo quando importi le parole e scegli il nodo su cui le hai fatte.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Impossibile controllare le tue operazioni. Le operazioni in corso tornano sul nuovo indirizzo quando importi le parole.';
+      'Impossibile controllare le tue operazioni. Le operazioni in corso tornano sul nuovo indirizzo quando importi le parole e scegli il nodo su cui le hai fatte.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5317,11 +5317,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Hai un pagamento di cauzione da riscuotere o ecash nel wallet di questo browser. Non si spostano con le tue parole: riscuotili o spendili qui prima, o andranno persi.';
+      'Hai un pagamento del deposito da riscuotere o ecash nel wallet di questo browser. Non si spostano con le tue parole: riscuotili o spendili qui prima, o andranno persi.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Impossibile controllare pagamenti di cauzione o ecash in questo browser. Riscuoti qui prima quelli che hai, o andranno persi.';
+      'Impossibile controllare pagamenti del deposito o ecash in questo browser. Riscuoti qui prima quelli che hai, o andranno persi.';
 
   @override
   String get moveStepFundsAcknowledge => 'Capisco che andranno persi';
@@ -5345,5 +5345,5 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network.';
+      'Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network/#/migrate.';
 }

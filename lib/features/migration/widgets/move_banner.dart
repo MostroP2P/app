@@ -10,8 +10,9 @@ import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 
 const _cardRadius = BorderRadius.all(Radius.circular(18));
 
-/// The most of the screen's height the card may take.
-const double _maxHeightShare = 1 / 3;
+/// The most of the screen's height the card's message may take. The actions
+/// sit outside the cap: they stay whole, at any text size (DS-SPC-5).
+const double _maxMessageShare = 1 / 3;
 
 /// The order book's word about the new address, on the old one only (#958).
 ///
@@ -19,67 +20,73 @@ const double _maxHeightShare = 1 / 3;
 /// filled button, so creating an order stays the screen's one primary action
 /// (DS-CMP-3), and "Not now" leaves without consequence (DS-CMP-20). It
 /// comes back a day later; Settings keeps the way to the move meanwhile.
+///
+/// Left out in landscape, like the offer to install: the book's fixed header
+/// has no room for it there. Leaving it out records nothing, so it is back
+/// once the screen can hold it.
 class MoveBanner extends ConsumerWidget {
   const MoveBanner({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(moveBannerProvider)) return const SizedBox.shrink();
+    if (MediaQuery.orientationOf(context) != Orientation.portrait) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = AppLocalizations.of(context);
     final book = OrderBookPalette.of(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * _maxHeightShare,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        redesignSidePadding,
+        0,
+        redesignSidePadding,
+        12,
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          redesignSidePadding,
-          0,
-          redesignSidePadding,
-          12,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: book.surface,
+          borderRadius: _cardRadius,
+          border: Border.all(color: book.border),
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: book.surface,
-            borderRadius: _cardRadius,
-            border: Border.all(color: book.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: _Message(
-                      title: l10n.moveBannerTitle,
-                      body: l10n.moveBannerBody,
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      MediaQuery.sizeOf(context).height * _maxMessageShare,
+                ),
+                child: SingleChildScrollView(
+                  child: _Message(
+                    title: l10n.moveBannerTitle,
+                    body: l10n.moveBannerBody,
                   ),
                 ),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  children: [
-                    _CardLink(
-                      label: l10n.moveBannerNotNow,
-                      color: book.textSecondary,
-                      weight: FontWeight.w500,
-                      onPressed:
-                          () => ref.read(moveBannerProvider.notifier).snooze(),
-                    ),
-                    _CardLink(
-                      label: l10n.moveBannerAction,
-                      color: book.limeText,
-                      weight: FontWeight.w600,
-                      onPressed: () => context.push(AppRoute.moveAccount),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  _CardLink(
+                    label: l10n.moveBannerNotNow,
+                    color: book.textSecondary,
+                    weight: FontWeight.w500,
+                    onPressed:
+                        () => ref.read(moveBannerProvider.notifier).snooze(),
+                  ),
+                  _CardLink(
+                    label: l10n.moveBannerAction,
+                    color: book.limeText,
+                    weight: FontWeight.w600,
+                    onPressed: () => context.push(AppRoute.moveAccount),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

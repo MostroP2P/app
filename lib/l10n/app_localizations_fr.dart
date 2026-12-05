@@ -5298,12 +5298,12 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$countString transactions ne sont pas terminées.',
       one: '1 transaction n\'est pas terminée.',
     );
-    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots.';
+    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots.';
+      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5332,11 +5332,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Vous avez un paiement de caution à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
+      'Vous avez un paiement de dépôt à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Impossible de vérifier les paiements de caution ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
+      'Impossible de vérifier les paiements de dépôt ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
 
   @override
   String get moveStepFundsAcknowledge => 'Je comprends qu\'ils seront perdus';
@@ -5360,5 +5360,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network.';
+      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate.';
 }

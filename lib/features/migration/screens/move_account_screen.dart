@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
-import 'package:mostro/core/backup_palette.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/migration/models/move_checklist.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
+import 'package:mostro/features/order/providers/bond_providers.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart'
     show OrderPrimaryButton;
 import 'package:mostro/l10n/app_localizations.dart';
@@ -34,8 +34,10 @@ class MoveAccountScreen extends ConsumerStatefulWidget {
 }
 
 class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
-  /// What the identity holds: null when it could not be read.
-  late final Future<List<FundsAtRisk>?> _risks = _readRisks();
+  /// What the identity holds: null when it could not be read. Read again
+  /// whenever a payout claim changes: one stored while the screen is open
+  /// must reach the gate before the new address does.
+  late Future<List<FundsAtRisk>?> _risks = _readRisks();
   bool _acknowledged = false;
   bool _tradesAcknowledged = false;
 
@@ -66,6 +68,13 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
     final l10n = AppLocalizations.of(context);
     final backedUp = ref.watch(backupCompletedProvider);
     final fullPrivacy = ref.watch(privacyModeProvider);
+    ref.listen(bondClaimUpdatesProvider, (_, next) {
+      if (!next.hasValue) return;
+      final risks = _readRisks();
+      setState(() {
+        _risks = risks;
+      });
+    });
 
     return Scaffold(
       backgroundColor: book.bg,
@@ -78,7 +87,9 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
       body: FutureBuilder<List<FundsAtRisk>?>(
         future: _risks,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          final reading = snapshot.connectionState != ConnectionState.done;
+          // A re-read keeps the last answer on screen, the way out closed.
+          if (reading && !snapshot.hasData) {
             return Center(child: CircularProgressIndicator(color: book.lime));
           }
           final list = MoveChecklist(
@@ -135,7 +146,10 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
                   ),
                   child: OrderPrimaryButton(
                     label: l10n.moveOpenNewAddress,
-                    onPressed: list.canOpenNewAddress ? _openNewAddress : null,
+                    onPressed:
+                        list.canOpenNewAddress && !reading
+                            ? _openNewAddress
+                            : null,
                   ),
                 ),
               ),
@@ -168,11 +182,10 @@ class _StepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final book = OrderBookPalette.of(context);
-    final pal = BackupPalette.of(context);
     final (icon, color) = switch (state) {
       _StepState.done => (Icons.check_circle_outline, book.limeIcon),
-      _StepState.warning => (Icons.info_outline, pal.amber),
-      _StepState.blocking => (Icons.warning_amber_rounded, pal.wrong),
+      _StepState.warning => (Icons.info_outline, book.warningIcon),
+      _StepState.blocking => (Icons.warning_amber_rounded, book.blockingIcon),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -203,12 +216,18 @@ class _StepCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: book.textSecondary,
+                  // What the check found arrives after a read, and changes
+                  // while the user watches (a backup done, a claim stored):
+                  // announced (DS-A11Y-2).
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      body,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: book.textSecondary,
+                      ),
                     ),
                   ),
                   if (footer case final footer?) footer,

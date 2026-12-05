@@ -5235,12 +5235,12 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$countString trades are not finished.',
       one: '1 trade is not finished.',
     );
-    return '$_temp0 Finish them here if you can. If not, they come back on the new address when you import your words.';
+    return '$_temp0 Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Could not check your trades. Trades in progress come back on the new address when you import your words.';
+      'Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5269,11 +5269,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'You have a bond payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.';
+      'You have a deposit payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.';
+      'Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.';
 
   @override
   String get moveStepFundsAcknowledge => 'I understand they will be lost';
@@ -5297,5 +5297,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Could not open the new address. Go to app.mostro.network yourself.';
+      'Could not open the new address. Go to app.mostro.network/#/migrate yourself.';
 }

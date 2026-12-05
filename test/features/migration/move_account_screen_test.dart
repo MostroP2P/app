@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:mostro/features/migration/providers/move_banner_provider.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
 import 'package:mostro/features/migration/screens/move_account_screen.dart';
 import 'package:mostro/features/migration/widgets/move_banner.dart';
+import 'package:mostro/features/order/providers/bond_providers.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart';
 
@@ -32,8 +35,15 @@ Future<void> _pump(
   String initial = AppRoute.moveAccount,
   bool bannerShown = true,
   bool fullPrivacy = false,
+  Locale? locale,
+  Size size = const Size(400, 800),
+  double textScale = 1,
+  Stream<BondClaimUpdate>? claimUpdates,
 }) async {
   _opened.clear();
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final router = GoRouter(
     initialLocation: initial,
     routes: [
@@ -58,9 +68,13 @@ Future<void> _pump(
           (ref) => PrivacyModeNotifier(initialValue: fullPrivacy),
         ),
         moveFundsAtRiskProvider.overrideWithValue(() async {
-          if (risks is List<FundsAtRisk>) return risks;
-          throw risks;
+          final now = risks is List<FundsAtRisk> Function() ? risks() : risks;
+          if (now is List<FundsAtRisk>) return now;
+          throw now;
         }),
+        bondClaimUpdatesProvider.overrideWith(
+          (ref) => claimUpdates ?? const Stream.empty(),
+        ),
         openNewAddressProvider.overrideWithValue((url) async {
           _opened.add(url);
           return opens;
@@ -71,6 +85,14 @@ Future<void> _pump(
       child: MaterialApp.router(
         routerConfig: router,
         theme: buildDarkTheme(),
+        locale: locale,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
@@ -182,6 +204,88 @@ void main() {
     expect(find.text(_en().moveOpenFailed), findsOneWidget);
   });
 
+  testWidgets('a payout claim stored while the screen is open is read '
+      'before the new address opens', (tester) async {
+    var held = <FundsAtRisk>[];
+    final claims = StreamController<BondClaimUpdate>();
+    addTearDown(claims.close);
+    await _pump(
+      tester,
+      backedUp: true,
+      risks: () => held,
+      claimUpdates: claims.stream,
+    );
+    expect(_enabled(tester), isTrue);
+
+    held = [_risk(FundsAtRiskReason.payoutClaimOpen)];
+    claims.add(
+      const BondClaimUpdate(
+        orderId: 'o1',
+        nodePubkey: 'n',
+        phase: BondClaimPhase.pending,
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en().moveStepFundsSome), findsOneWidget);
+    expect(_enabled(tester), isFalse);
+  });
+
+  testWidgets('each check announces what it found', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      backedUp: false,
+      risks: [_risk(FundsAtRiskReason.payoutClaimOpen)],
+    );
+    final l10n = _en();
+
+    for (final status in [
+      l10n.moveStepTradesNone,
+      l10n.moveStepFundsSome,
+      l10n.moveStepBackupNeeded,
+    ]) {
+      final node = tester.getSemantics(find.text(status));
+      expect(node.flagsCollection.isLiveRegion, isTrue, reason: status);
+    }
+    semantics.dispose();
+  });
+
+  group('at 320 dp, 2x text, in German (DS-A11Y-4)', () {
+    const narrow = Size(320, 640);
+
+    testWidgets('the warnings lay out', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        risks: [_risk(FundsAtRiskReason.sellerEscrowLocked)],
+        locale: const Locale('de'),
+        size: narrow,
+        textScale: 2,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('every check blocking lays out', (tester) async {
+      await _pump(
+        tester,
+        backedUp: false,
+        fullPrivacy: true,
+        risks: [
+          _risk(FundsAtRiskReason.sellerEscrowLocked),
+          _risk(FundsAtRiskReason.payoutClaimOpen),
+        ],
+        locale: const Locale('de'),
+        size: narrow,
+        textScale: 2,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('MoveBanner', () {
     testWidgets('leads to the move', (tester) async {
       await _pump(tester, backedUp: true, initial: AppRoute.home);
@@ -199,6 +303,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_en().moveBannerTitle), findsNothing);
+    });
+
+    testWidgets('is left out in landscape, where the book has no room', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        initial: AppRoute.home,
+        size: const Size(800, 360),
+      );
+
+      expect(find.text(_en().moveBannerTitle), findsNothing);
+    });
+
+    testWidgets('keeps both actions whole on a short screen at 2x text', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        initial: AppRoute.home,
+        locale: const Locale('de'),
+        size: const Size(320, 360),
+        textScale: 2,
+      );
+      final de = lookupAppLocalizations(const Locale('de'));
+
+      expect(tester.takeException(), isNull);
+      for (final action in [de.moveBannerNotNow, de.moveBannerAction]) {
+        final rect = tester.getRect(find.text(action));
+        expect(rect.bottom, lessThanOrEqualTo(360), reason: action);
+      }
     });
 
     testWidgets('renders nothing while not shown', (tester) async {

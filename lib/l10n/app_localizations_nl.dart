@@ -5277,12 +5277,12 @@ class AppLocalizationsNl extends AppLocalizations {
       other: '$countString trades zijn niet afgerond.',
       one: '1 trade is niet afgerond.',
     );
-    return '$_temp0 Rond ze hier af als dat kan. Anders komen ze terug op het nieuwe adres wanneer je je woorden importeert.';
+    return '$_temp0 Rond ze hier af als dat kan. Anders komen ze terug op het nieuwe adres wanneer je je woorden importeert en de node kiest waarop je ze deed.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert.';
+      'Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert en de node kiest waarop je ze deed.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5311,11 +5311,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Je hebt een bond-uitbetaling te innen of ecash in de wallet van deze browser. Die verhuizen niet mee met je woorden: int of besteed ze hier eerst, anders zijn ze weg.';
+      'Je hebt een borguitbetaling te innen of ecash in de wallet van deze browser. Die verhuizen niet mee met je woorden: int of besteed ze hier eerst, anders zijn ze weg.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Bond-uitbetalingen of ecash in deze browser konden niet worden gecontroleerd. Int wat je hebt hier eerst, anders is het weg.';
+      'Borguitbetalingen of ecash in deze browser konden niet worden gecontroleerd. Int wat je hebt hier eerst, anders is het weg.';
 
   @override
   String get moveStepFundsAcknowledge => 'Ik begrijp dat ze verloren gaan';
@@ -5339,5 +5339,5 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network.';
+      'Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network/#/migrate.';
 }

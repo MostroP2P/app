@@ -5267,12 +5267,12 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$countString operaciones no han terminado.',
       one: '1 operación no ha terminado.',
     );
-    return '$_temp0 Termínalas aquí si puedes. Si no, vuelven en la nueva dirección al importar tus palabras.';
+    return '$_temp0 Termínalas aquí si puedes. Si no, vuelven en la nueva dirección al importar tus palabras y elegir el nodo donde las hiciste.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'No se pudieron revisar tus operaciones. Las operaciones en curso vuelven en la nueva dirección al importar tus palabras.';
+      'No se pudieron revisar tus operaciones. Las operaciones en curso vuelven en la nueva dirección al importar tus palabras y elegir el nodo donde las hiciste.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5301,11 +5301,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Tienes un pago de bond por cobrar o ecash en la billetera de este navegador. No se mudan con tus palabras: cóbralos o gástalos aquí primero, o se pierden.';
+      'Tienes un pago de depósito por cobrar o ecash en la billetera de este navegador. No se mudan con tus palabras: cóbralos o gástalos aquí primero, o se pierden.';
 
   @override
   String get moveStepFundsUnknown =>
-      'No se pudo revisar si hay pagos de bond o ecash en este navegador. Cobra los que tengas aquí primero, o se pierden.';
+      'No se pudo revisar si hay pagos de depósito o ecash en este navegador. Cobra los que tengas aquí primero, o se pierden.';
 
   @override
   String get moveStepFundsAcknowledge => 'Entiendo que se perderán';
@@ -5329,5 +5329,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'No se pudo abrir la nueva dirección. Entra tú a app.mostro.network.';
+      'No se pudo abrir la nueva dirección. Entra tú a app.mostro.network/#/migrate.';
 }

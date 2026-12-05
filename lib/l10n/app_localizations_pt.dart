@@ -5295,12 +5295,12 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 operação não terminou.',
       zero: 'Nenhuma operação ficou sem terminar.',
     );
-    return '$_temp0 Termine-as aqui se puder. Se não, elas voltam no novo endereço quando você importar suas palavras.';
+    return '$_temp0 Termine-as aqui se puder. Se não, elas voltam no novo endereço quando você importar suas palavras e escolher o nó onde as fez.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Não foi possível verificar suas operações. As em andamento voltam no novo endereço quando você importar suas palavras.';
+      'Não foi possível verificar suas operações. As em andamento voltam no novo endereço quando você importar suas palavras e escolher o nó onde as fez.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5330,11 +5330,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Você tem um pagamento de caução a receber ou ecash na carteira deste navegador. Eles não mudam com suas palavras: receba ou gaste aqui primeiro, ou serão perdidos.';
+      'Você tem um pagamento de depósito a receber ou ecash na carteira deste navegador. Eles não mudam com suas palavras: receba ou gaste aqui primeiro, ou serão perdidos.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Não foi possível verificar pagamentos de caução ou ecash neste navegador. Receba os que tiver aqui primeiro, ou serão perdidos.';
+      'Não foi possível verificar pagamentos de depósito ou ecash neste navegador. Receba os que tiver aqui primeiro, ou serão perdidos.';
 
   @override
   String get moveStepFundsAcknowledge => 'Entendo que serão perdidos';
@@ -5358,5 +5358,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Não foi possível abrir o novo endereço. Acesse app.mostro.network você mesmo.';
+      'Não foi possível abrir o novo endereço. Acesse app.mostro.network/#/migrate você mesmo.';
 }
