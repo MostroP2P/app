@@ -25127,6 +25127,156 @@ mod tests {
         );
     }
 
+    /// #966: mostrod drops a take silently once its bond bolt11 expires
+    /// unpaid, so our Cancel is answered `CantDo(IsNotYourOrder)`. The take
+    /// is closed as a lapsed deposit, not left stuck as "waiting for deposit".
+    #[tokio::test]
+    async fn is_not_your_order_after_cancelling_a_lapsed_take_closes_it_as_expired() {
+        use mostro_core::error::CantDoReason;
+        use mostro_core::message::{Action, Payload};
+        let db = bond_test_db().await;
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        // Its bolt11 expired long ago (deadline 1_000).
+        db.save_trade(&bonded_taker_row(&order_id, BOND_BOLT11, Some(1_000)))
+            .await
+            .unwrap();
+        // What cancel_order records once the Cancel left the device.
+        note_user_cancel(&order_id);
+        let mut rx = trade_updates_tx().subscribe();
+
+        dispatch_mostro_message(
+            daemon_message(
+                order_uuid,
+                Action::CantDo,
+                Some(Payload::CantDo(Some(CantDoReason::IsNotYourOrder))),
+                2_000,
+            ),
+            "test-lapsed-take-refusal",
+            "ff00ff46",
+            1,
+        )
+        .await;
+
+        assert!(
+            db.get_trade_by_order_id(&order_id).await.unwrap().is_none(),
+            "the lapsed take is gone"
+        );
+        assert_eq!(
+            drain_reasoned(&mut rx, &order_id),
+            vec![(
+                crate::api::types::OrderStatus::Expired,
+                Some(crate::api::types::TradeUpdateReason::BondExpired)
+            )]
+        );
+    }
+
+    /// #966: the daemon answers our own cancel of a take parked on its bond
+    /// with `IsNotYourOrder`: it no longer holds the take (the bolt11 lapsed
+    /// where the device could not tell, e.g. no decodable expiry). The row
+    /// is settled as the daemon's `canceled` would have settled it.
+    #[tokio::test]
+    async fn is_not_your_order_after_our_own_bond_window_cancel_wipes_the_take() {
+        use mostro_core::error::CantDoReason;
+        use mostro_core::message::{Action, Payload};
+        let db = bond_test_db().await;
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        // No decodable expiry: the row never lapses locally.
+        db.save_trade(&bonded_taker_row(&order_id, BOND_BOLT11, None))
+            .await
+            .unwrap();
+        note_user_cancel(&order_id);
+        let mut rx = trade_updates_tx().subscribe();
+
+        dispatch_mostro_message(
+            daemon_message(
+                order_uuid,
+                Action::CantDo,
+                Some(Payload::CantDo(Some(CantDoReason::IsNotYourOrder))),
+                2_000,
+            ),
+            "test-bond-cancel-refused",
+            "ff00ff43",
+            1,
+        )
+        .await;
+
+        assert!(
+            db.get_trade_by_order_id(&order_id).await.unwrap().is_none(),
+            "the take the daemon no longer holds is gone"
+        );
+        assert_eq!(
+            drain_reasoned(&mut rx, &order_id),
+            vec![(
+                crate::api::types::OrderStatus::Canceled,
+                Some(crate::api::types::TradeUpdateReason::UserCanceled)
+            )]
+        );
+        assert!(!take_user_cancel(&order_id), "the note is consumed");
+    }
+
+    /// #966: without a cancel of ours, an `IsNotYourOrder` (a `CantDo` echoes
+    /// whatever id it refuses) changes nothing.
+    #[tokio::test]
+    async fn is_not_your_order_without_our_cancel_leaves_the_take() {
+        use mostro_core::error::CantDoReason;
+        use mostro_core::message::{Action, Payload};
+        let db = bond_test_db().await;
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        db.save_trade(&bonded_taker_row(&order_id, BOND_BOLT11, None))
+            .await
+            .unwrap();
+
+        dispatch_mostro_message(
+            daemon_message(
+                order_uuid,
+                Action::CantDo,
+                Some(Payload::CantDo(Some(CantDoReason::IsNotYourOrder))),
+                2_000,
+            ),
+            "test-bond-foreign-refusal",
+            "ff00ff44",
+            1,
+        )
+        .await;
+
+        assert!(db.get_trade_by_order_id(&order_id).await.unwrap().is_some());
+    }
+
+    /// #966: on a trade that went active, `IsNotYourOrder` keeps meaning a
+    /// refused request and never wipes the row, even after our own cancel.
+    #[tokio::test]
+    async fn is_not_your_order_on_an_active_trade_leaves_the_row() {
+        use mostro_core::error::CantDoReason;
+        use mostro_core::message::{Action, Payload};
+        let db = bond_test_db().await;
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        let mut row = bonded_taker_row(&order_id, BOND_BOLT11, None);
+        row.order.status = crate::api::types::OrderStatus::Active;
+        db.save_trade(&row).await.unwrap();
+        note_user_cancel(&order_id);
+
+        dispatch_mostro_message(
+            daemon_message(
+                order_uuid,
+                Action::CantDo,
+                Some(Payload::CantDo(Some(CantDoReason::IsNotYourOrder))),
+                2_000,
+            ),
+            "test-active-refusal",
+            "ff00ff45",
+            1,
+        )
+        .await;
+
+        assert!(db.get_trade_by_order_id(&order_id).await.unwrap().is_some());
+        // Not ours to consume here.
+        assert!(take_user_cancel(&order_id));
+    }
+
     /// Whether `order_id`'s row is gone within `limit`, looked at every
     /// 100 ms.
     async fn row_gone_within(
