@@ -2994,6 +2994,64 @@ pub async fn cancel_order(order_id: String) -> Result<()> {
     Ok(())
 }
 
+/// The daemon answered `CantDo(IsNotYourOrder)` to `order_id` (#966). When
+/// it answers a `Cancel` this device sent during the take's bond window,
+/// the daemon no longer holds the take: mostrod drops it, silently, once
+/// the bond bolt11 expires unpaid. The row is settled as the daemon's
+/// `canceled` would have settled it — `Expired` / `BondExpired` when the
+/// bolt11 is past its expiry, `Canceled` / `UserCanceled` otherwise.
+///
+/// The cancel itself always goes out: the row cannot tell an unpaid bond
+/// from one paid just before its deadline whose lock message has not
+/// arrived, and only the daemon's answer does. Anything else — no cancel
+/// of ours, or a row out of the bond window — is left alone: a `CantDo`
+/// echoes whatever id it refuses. Runs under the order's guard (the
+/// dispatcher holds it). Returns whether it settled the row.
+async fn settle_refused_bond_window_cancel(order_id: &str, event_ts: i64) -> bool {
+    let Some(db) = crate::db::app_db::db() else {
+        return false;
+    };
+    let row = match db.get_trade_by_order_id(order_id).await {
+        Ok(Some(row)) if row.order.status == crate::api::types::OrderStatus::WaitingTakerBond => {
+            row
+        }
+        _ => return false,
+    };
+    if !take_user_cancel(order_id) {
+        return false;
+    }
+    let (status, reason) = if bond_expired(&row, crate::rt::unix_now()) {
+        (
+            crate::api::types::OrderStatus::Expired,
+            crate::api::types::TradeUpdateReason::BondExpired,
+        )
+    } else {
+        (
+            crate::api::types::OrderStatus::Canceled,
+            crate::api::types::TradeUpdateReason::UserCanceled,
+        )
+    };
+    emit_trade_update_with(order_id, status, Some(reason));
+    match wipe_never_active_trade(order_id, !row.order.is_mine, event_ts, row.trade_key_index)
+        .await
+    {
+        Ok(()) => {
+            crate::api::logging::blog_info(
+                "orders",
+                format!(
+                    "CantDo IsNotYourOrder on our bond-window cancel — removed take for order={}",
+                    crate::api::logging::short_id(order_id),
+                ),
+            );
+            true
+        }
+        Err(e) => {
+            log::warn!("[orders] failed to remove refused bond-window take {order_id}: {e}");
+            false
+        }
+    }
+}
+
 /// The bond window the local row for `order_id` is in, if any: the taker's
 /// (`WaitingTakerBond`) or the maker's (`WaitingMakerBond`).
 async fn waiting_bond_status(order_id: &str) -> Option<crate::api::types::OrderStatus> {
@@ -5150,6 +5208,16 @@ async fn dispatch_mostro_message(
                 _ => "unknown".to_string(),
             };
             let message = cant_do_message(&reason);
+
+            // Our own cancel of a take parked on its bond, refused because
+            // the daemon already dropped the take (#966): close the row.
+            if reason == "IsNotYourOrder" {
+                if let Some(id) = &kind.id {
+                    if settle_refused_bond_window_cancel(&id.to_string(), event_ts).await {
+                        return;
+                    }
+                }
+            }
 
             // A refused escrow submission (phase C5) has its own record, for
             // the same reason: the seller's key may hold another request's.
