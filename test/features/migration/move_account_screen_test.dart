@@ -13,7 +13,6 @@ import 'package:mostro/features/migration/providers/move_banner_provider.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
 import 'package:mostro/features/migration/screens/move_account_screen.dart';
 import 'package:mostro/features/migration/widgets/move_banner.dart';
-import 'package:mostro/features/order/providers/bond_providers.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart';
 
@@ -39,6 +38,7 @@ Future<void> _pump(
   Size size = const Size(400, 800),
   double textScale = 1,
   Stream<BondClaimUpdate>? claimUpdates,
+  Future<Stream<Object?>> Function()? subscribeClaims,
 }) async {
   _opened.clear();
   tester.view.physicalSize = size;
@@ -49,7 +49,14 @@ Future<void> _pump(
     routes: [
       GoRoute(
         path: AppRoute.home,
-        builder: (_, __) => const Scaffold(body: MoveBanner()),
+        builder:
+            (_, __) => Scaffold(
+              body: LayoutBuilder(
+                builder:
+                    (_, constraints) =>
+                        MoveBanner(bookHeight: constraints.maxHeight),
+              ),
+            ),
       ),
       GoRoute(
         path: AppRoute.moveAccount,
@@ -72,8 +79,8 @@ Future<void> _pump(
           if (now is List<FundsAtRisk>) return now;
           throw now;
         }),
-        bondClaimUpdatesProvider.overrideWith(
-          (ref) => claimUpdates ?? const Stream.empty(),
+        moveClaimUpdatesProvider.overrideWithValue(
+          subscribeClaims ?? () async => claimUpdates ?? const Stream.empty(),
         ),
         openNewAddressProvider.overrideWithValue((url) async {
           _opened.add(url);
@@ -232,6 +239,57 @@ void main() {
     expect(_enabled(tester), isFalse);
   });
 
+  testWidgets('a payout claim stored during the first read still reaches '
+      'the gate', (tester) async {
+    // The node's claim stream is broadcast: an update sent before the screen
+    // listens is gone. This one lands while the first read runs, after it
+    // has looked, so only a listener already in place sees it.
+    final claims = StreamController<BondClaimUpdate>.broadcast();
+    addTearDown(claims.close);
+    var reads = 0;
+    List<FundsAtRisk> held() {
+      reads++;
+      if (reads > 1) return [_risk(FundsAtRiskReason.payoutClaimOpen)];
+      claims.add(
+        const BondClaimUpdate(
+          orderId: 'o1',
+          nodePubkey: 'n',
+          phase: BondClaimPhase.pending,
+        ),
+      );
+      return [];
+    }
+
+    await _pump(
+      tester,
+      backedUp: true,
+      risks: held,
+      claimUpdates: claims.stream,
+    );
+
+    expect(find.text(_en().moveStepFundsSome), findsOneWidget);
+    expect(_enabled(tester), isFalse);
+  });
+
+  testWidgets('listens for claims before it first reads', (tester) async {
+    final order = <String>[];
+    await _pump(
+      tester,
+      backedUp: true,
+      risks: () {
+        order.add('read');
+        return <FundsAtRisk>[];
+      },
+      subscribeClaims: () async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        order.add('listening');
+        return const Stream.empty();
+      },
+    );
+
+    expect(order, ['listening', 'read']);
+  });
+
   testWidgets('each check announces what it found', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(
@@ -318,9 +376,9 @@ void main() {
       expect(find.text(_en().moveBannerTitle), findsNothing);
     });
 
-    testWidgets('keeps both actions whole on a short screen at 2x text', (
-      tester,
-    ) async {
+    testWidgets('is left out where a third of the book cannot hold its '
+        'actions', (tester) async {
+      // The real Book at 320 dp and 2x text: home_move_banner_test.dart.
       await _pump(
         tester,
         backedUp: true,
@@ -332,10 +390,7 @@ void main() {
       final de = lookupAppLocalizations(const Locale('de'));
 
       expect(tester.takeException(), isNull);
-      for (final action in [de.moveBannerNotNow, de.moveBannerAction]) {
-        final rect = tester.getRect(find.text(action));
-        expect(rect.bottom, lessThanOrEqualTo(360), reason: action);
-      }
+      expect(find.text(de.moveBannerTitle), findsNothing);
     });
 
     testWidgets('renders nothing while not shown', (tester) async {

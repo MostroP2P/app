@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +12,6 @@ import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/migration/models/move_checklist.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
-import 'package:mostro/features/order/providers/bond_providers.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart'
     show OrderPrimaryButton;
 import 'package:mostro/l10n/app_localizations.dart';
@@ -36,10 +37,39 @@ class MoveAccountScreen extends ConsumerStatefulWidget {
 class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
   /// What the identity holds: null when it could not be read. Read again
   /// whenever a payout claim changes: one stored while the screen is open
-  /// must reach the gate before the new address does.
-  late Future<List<FundsAtRisk>?> _risks = _readRisks();
+  /// must reach the gate before the new address does. The first read waits
+  /// for the claim listener, so no change falls between the two.
+  late Future<List<FundsAtRisk>?> _risks = _listenThenRead();
+  StreamSubscription<Object?>? _claimChanges;
   bool _acknowledged = false;
   bool _tradesAcknowledged = false;
+
+  @override
+  void dispose() {
+    _claimChanges?.cancel();
+    super.dispose();
+  }
+
+  Future<List<FundsAtRisk>?> _listenThenRead() async {
+    try {
+      final changes = await ref.read(moveClaimUpdatesProvider)();
+      if (mounted) _claimChanges = changes.listen((_) => _readAgain());
+    } catch (e) {
+      // Without the listener the gate still reads once; a claim stored
+      // later reaches it when the screen opens again.
+      debugPrint('[migrate] payout claim changes not followed: $e');
+    }
+    return _readRisks();
+  }
+
+  void _readAgain() {
+    if (!mounted) return;
+    final risks = _readRisks();
+    // A block, not an arrow: an arrow would hand setState the Future.
+    setState(() {
+      _risks = risks;
+    });
+  }
 
   Future<List<FundsAtRisk>?> _readRisks() async {
     try {
@@ -68,13 +98,6 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
     final l10n = AppLocalizations.of(context);
     final backedUp = ref.watch(backupCompletedProvider);
     final fullPrivacy = ref.watch(privacyModeProvider);
-    ref.listen(bondClaimUpdatesProvider, (_, next) {
-      if (!next.hasValue) return;
-      final risks = _readRisks();
-      setState(() {
-        _risks = risks;
-      });
-    });
 
     return Scaffold(
       backgroundColor: book.bg,
