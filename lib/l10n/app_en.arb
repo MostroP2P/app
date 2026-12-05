@@ -5567,5 +5567,9 @@
   "moveForgetFailed": "Could not forget your account here. Nothing was changed.",
   "@moveForgetFailed": {
     "description": "Snackbar when forgetting was refused; nothing changed."
+  },
+  "moveForgetNotSaved": "Your account was taken off this session, but this browser could not save the change. Try again.",
+  "@moveForgetNotSaved": {
+    "description": "Snackbar when the account was replaced in this session but the browser did not save it; retrying writes it again."
   }
 }

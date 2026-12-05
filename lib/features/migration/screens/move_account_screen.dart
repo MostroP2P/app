@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/backup_palette.dart';
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
@@ -95,6 +97,11 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
     final l10n = AppLocalizations.of(context);
     try {
       await ref.read(forgetAccountProvider)(container).run();
+    } on IdentityNotSaved catch (e) {
+      // Half done: the screen stays, and a retry writes it again.
+      debugPrint('[migrate] account forgotten but not saved: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetNotSaved)));
+      return;
     } catch (e) {
       debugPrint('[migrate] account not forgotten: $e');
       messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetFailed)));

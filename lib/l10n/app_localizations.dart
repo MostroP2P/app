@@ -8705,6 +8705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not forget your account here. Nothing was changed.'**
   String get moveForgetFailed;
+
+  /// Snackbar when the account was replaced in this session but the browser did not save it; retrying writes it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was taken off this session, but this browser could not save the change. Try again.'**
+  String get moveForgetNotSaved;
 }
 
 class _AppLocalizationsDelegate

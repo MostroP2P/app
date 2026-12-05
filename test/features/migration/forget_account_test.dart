@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved;
 import 'package:mostro/features/migration/services/forget_account.dart';
 
 void main() {
@@ -33,6 +35,21 @@ void main() {
       await expectLater(forget.run(), throwsException);
 
       expect(log, isEmpty);
+    });
+
+    test('a replacement storage did not take still forgets the old '
+        "account's state, and says so", () async {
+      final log = <String>[];
+      final forget = ForgetAccount(
+        replaceIdentity:
+            () async => throw IdentityNotSaved(Exception('secure storage')),
+        forgetPrevious: () async => log.add('forget'),
+        silenceBackupReminder: () async => log.add('silence'),
+      );
+
+      await expectLater(forget.run(), throwsA(isA<IdentityNotSaved>()));
+
+      expect(log, ['forget']);
     });
 
     test(

@@ -1433,5 +1433,6 @@
   "moveForgetDialogBody": "Doe dit pas als je account werkt op app.mostro.network: je hebt daar je woorden geïmporteerd en je trades zijn terug. Deze browser wist dan je woorden, trades en chats op dit adres en begint er een leeg account voor in de plaats.",
   "moveForgetConfirm": "Vergeten",
   "moveForgetDone": "Je account is in deze browser vergeten.",
-  "moveForgetFailed": "Je account kon hier niet worden vergeten. Er is niets veranderd."
+  "moveForgetFailed": "Je account kon hier niet worden vergeten. Er is niets veranderd.",
+  "moveForgetNotSaved": "Je account is uit deze sessie gehaald, maar deze browser kon de wijziging niet opslaan. Probeer het opnieuw."
 }

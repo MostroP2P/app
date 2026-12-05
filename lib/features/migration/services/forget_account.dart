@@ -10,6 +10,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved;
+
 class ForgetAccount {
   const ForgetAccount({
     required this.replaceIdentity,
@@ -18,7 +21,8 @@ class ForgetAccount {
   });
 
   /// Replaces the stored identity with a new one; throws, with the old one
-  /// still in place, when the core refuses.
+  /// still in place, when the core refuses, and [IdentityNotSaved] when the
+  /// replacement went through but storage did not take it.
   final Future<void> Function() replaceIdentity;
 
   /// Empties the Dart-side state of the identity just replaced.
@@ -27,9 +31,16 @@ class ForgetAccount {
   /// The empty identity left behind is not one to back up: no reminder.
   final Future<void> Function() silenceBackupReminder;
 
-  /// Throws only when [replaceIdentity] refuses.
+  /// Throws when [replaceIdentity] does. On [IdentityNotSaved] the old
+  /// account is already gone from the session, so its Dart-side state goes
+  /// too before the error is passed on.
   Future<void> run() async {
-    await replaceIdentity();
+    try {
+      await replaceIdentity();
+    } on IdentityNotSaved {
+      await forgetPrevious();
+      rethrow;
+    }
     await forgetPrevious();
     try {
       await silenceBackupReminder();

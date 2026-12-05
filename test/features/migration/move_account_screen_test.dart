@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
@@ -242,6 +244,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.moveForgetFailed), findsOneWidget);
+      expect(find.byType(MoveAccountScreen), findsOneWidget);
+    });
+
+    testWidgets('a replacement storage did not take is told as such, not as '
+        'nothing changed', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        forgetError: IdentityNotSaved(Exception('secure storage')),
+      );
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.moveForgetNotSaved), findsOneWidget);
+      expect(find.text(l10n.moveForgetFailed), findsNothing);
       expect(find.byType(MoveAccountScreen), findsOneWidget);
     });
   });
