@@ -38,7 +38,8 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
   /// What the identity holds: null when it could not be read. Read again
   /// whenever a payout claim changes: one stored while the screen is open
   /// must reach the gate before the new address does. The first read waits
-  /// for the claim listener, so no change falls between the two.
+  /// for the claim listener, so no change falls between the two; without
+  /// the listener the checks are unknown, as when the read itself fails.
   late Future<List<FundsAtRisk>?> _risks = _listenThenRead();
   StreamSubscription<Object?>? _claimChanges;
   bool _acknowledged = false;
@@ -55,9 +56,10 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
       final changes = await ref.read(moveClaimUpdatesProvider)();
       if (mounted) _claimChanges = changes.listen((_) => _readAgain());
     } catch (e) {
-      // Without the listener the gate still reads once; a claim stored
-      // later reaches it when the screen opens again.
+      // An empty read is not enough without the listener: a claim stored
+      // later would never reach the gate. Unknown blocks until acknowledged.
       debugPrint('[migrate] payout claim changes not followed: $e');
+      return null;
     }
     return _readRisks();
   }

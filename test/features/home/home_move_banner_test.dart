@@ -48,6 +48,9 @@ Future<void> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
+      // A fresh scope per pump: a reused one keeps the notifier it created
+      // first, whatever `banner` the next pump asks for.
+      key: UniqueKey(),
       overrides: [
         orderBookProvider.overrideWith((ref) => Stream.value(<OrderItem>[])),
         orderBookNotificationCountProvider.overrideWithValue(0),
@@ -140,6 +143,10 @@ void main() {
     _exceptions(tester);
 
     await _pump(tester, size: const Size(320, 360));
+    final scope = ProviderScope.containerOf(
+      tester.element(find.byType(HomeScreen)),
+    );
+    expect(scope.read(moveBannerProvider), isTrue, reason: 'banner is on');
     expect(find.text(_de.moveBannerTitle), findsNothing);
     final withBanner = _exceptions(tester);
     await _pump(tester, size: const Size(320, 360), banner: false);

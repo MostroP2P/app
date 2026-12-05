@@ -202,6 +202,21 @@ void main() {
     expect(_enabled(tester), isFalse);
   });
 
+  testWidgets('claims it cannot follow block like a check that fails', (
+    tester,
+  ) async {
+    // An empty first read is not enough: without the claim listener a payout
+    // claim stored later never reaches the gate.
+    await _pump(
+      tester,
+      backedUp: true,
+      subscribeClaims: () async => throw Exception('bridge'),
+    );
+
+    expect(find.text(_en().moveStepFundsUnknown), findsOneWidget);
+    expect(_enabled(tester), isFalse);
+  });
+
   testWidgets('a tab the browser refused is told', (tester) async {
     await _pump(tester, backedUp: true, opens: false);
 
