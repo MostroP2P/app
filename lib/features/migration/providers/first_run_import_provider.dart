@@ -41,6 +41,9 @@ FirstRunImport _appFirstRunImport(BuildContext context) {
       await container.read(backupCompletedProvider.notifier).markCompleted();
     },
     completeFirstRun:
-        () => container.read(firstRunProvider.notifier).markFirstRunComplete(),
+        () =>
+            container
+                .read(firstRunProvider.notifier)
+                .markFirstRunCompleteForSession(),
   );
 }

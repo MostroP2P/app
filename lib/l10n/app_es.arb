@@ -1408,7 +1408,7 @@
   "walkthroughImportLink": "Ya uso Mostro: importar mis palabras",
   "migrateTitle": "Importar tu cuenta",
   "migrateHeading": "¿Ya usas Mostro?",
-  "migrateBody": "Trae tu cuenta aquí con las 12 palabras secretas que respaldaste. Tu reputación viene con ellas, y el nodo te devuelve tus trades.",
+  "migrateBody": "Trae tu cuenta aquí con las 12 palabras secretas que respaldaste. Tu reputación viene con ellas, y el nodo te devuelve tus operaciones.",
   "migrateOldAddressNote": "¿Vienes de la dirección web anterior, mostro.network/app? Respalda allí tus palabras primero y luego impórtalas aquí.",
   "migrateImportButton": "Importar mis palabras",
   "migrateStartFresh": "Soy nuevo en Mostro",

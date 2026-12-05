@@ -91,8 +91,10 @@ Future<ProviderContainer> _pumpAccount(
       GoRoute(
         path: AppRoute.keyManagement,
         builder:
-            (_, __) => AccountScreen(
-              openImport: openImport,
+            (_, state) => AccountScreen(
+              openImport:
+                  openImport ||
+                  state.uri.queryParameters[AppRoute.importParameter] == '1',
               debugWords: _seed.split(' '),
               debugPublicKey: () async => null,
               debugRegenerate: onRegenerate ?? () async {},
@@ -913,6 +915,21 @@ void main() {
   });
 
   group('opened to import (#958)', () {
+    testWidgets('opens the import dialog when sent there while on screen', (
+      tester,
+    ) async {
+      await _pumpAccount(tester, reminderArmed: false, backedUp: true);
+      final title =
+          lookupAppLocalizations(const Locale('en')).importMnemonicDialogTitle;
+      expect(find.text(title), findsNothing);
+
+      // Where `/migrate` redirects once the first run is complete.
+      _router.go(AppRoute.keyManagementImport);
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
+    });
+
     testWidgets('opens the import dialog on arrival', (tester) async {
       await _pumpAccount(
         tester,

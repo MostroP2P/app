@@ -127,6 +127,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     });
   }
 
+  /// Account already on screen when `/migrate` sends here: the route keeps
+  /// this State, so the import starts on the change, not only in initState.
+  @override
+  void didUpdateWidget(AccountScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.openImport && !oldWidget.openImport) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_startImport(context));
+      });
+    }
+  }
+
   Future<void> _loadPublicKey() async {
     try {
       final key =

@@ -5268,7 +5268,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get migrateBody =>
-      'Traga sua conta para cá com as 12 palavras secretas que você guardou. Sua reputação vem junto, e o nó devolve suas negociações.';
+      'Traga sua conta para cá com as 12 palavras secretas que você guardou. Sua reputação vem junto, e o nó devolve suas operações.';
 
   @override
   String get migrateOldAddressNote =>

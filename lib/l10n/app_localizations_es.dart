@@ -5240,7 +5240,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get migrateBody =>
-      'Trae tu cuenta aquí con las 12 palabras secretas que respaldaste. Tu reputación viene con ellas, y el nodo te devuelve tus trades.';
+      'Trae tu cuenta aquí con las 12 palabras secretas que respaldaste. Tu reputación viene con ellas, y el nodo te devuelve tus operaciones.';
 
   @override
   String get migrateOldAddressNote =>

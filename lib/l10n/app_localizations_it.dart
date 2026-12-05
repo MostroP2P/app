@@ -5256,7 +5256,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get migrateBody =>
-      'Porta qui il tuo account con le 12 parole segrete di cui hai fatto il backup. La tua reputazione viene con loro, e il nodo ti restituisce i tuoi scambi.';
+      'Porta qui il tuo account con le 12 parole segrete di cui hai fatto il backup. La tua reputazione viene con loro, e il nodo ti restituisce le tue operazioni.';
 
   @override
   String get migrateOldAddressNote =>

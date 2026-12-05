@@ -7,6 +7,7 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/features/migration/providers/first_run_import_provider.dart';
 import 'package:mostro/features/migration/screens/migrate_screen.dart';
 import 'package:mostro/features/migration/services/first_run_import.dart';
+import 'package:mostro/features/walkthrough/providers/first_run_provider.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 
 import '../../support/load_app_fonts.dart';
@@ -25,6 +26,9 @@ class _FakeImport {
   Object? error;
   Object? completeError;
 
+  /// Ends the first run instead of [completeError], as the app does.
+  Future<void> Function()? complete;
+
   FirstRunImport build(BuildContext _) => FirstRunImport(
     importWords: (words) async {
       imported.add(words);
@@ -34,14 +38,43 @@ class _FakeImport {
     restore: () async {},
     markBackedUp: () async {},
     completeFirstRun: () async {
+      if (complete case final complete?) return complete();
       if (completeError case final e?) throw e;
     },
   );
 }
 
-Future<void> _pump(WidgetTester tester, _FakeImport fake) async {
+/// A first-run flag whose write fails, as a full disk would.
+class _UnsavableFirstRun extends FirstRunNotifier {
+  _UnsavableFirstRun() : super(initialValue: false);
+
+  @override
+  Future<void> markFirstRunComplete() async => throw Exception('disk full');
+}
+
+/// [firstRun], when given, drives the app's own first-run redirect.
+Future<void> _pump(
+  WidgetTester tester,
+  _FakeImport fake, {
+  FirstRunNotifier? firstRun,
+  Locale locale = const Locale('en'),
+  Size? size,
+  double textScale = 1,
+}) async {
+  if (size != null) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
   final router = GoRouter(
     initialLocation: AppRoute.migrate,
+    redirect:
+        firstRun == null
+            ? null
+            : (_, state) => firstRunRedirect(
+              done: firstRun.state.value ?? false,
+              location: state.matchedLocation,
+            ),
     routes: [
       GoRoute(
         path: AppRoute.home,
@@ -64,11 +97,15 @@ Future<void> _pump(WidgetTester tester, _FakeImport fake) async {
       child: MaterialApp.router(
         routerConfig: router,
         theme: buildDarkTheme(),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder:
             (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              data: MediaQuery.of(context).copyWith(
+                disableAnimations: true,
+                textScaler: TextScaler.linear(textScale),
+              ),
               child: child!,
             ),
       ),
@@ -133,6 +170,34 @@ void main() {
 
     expect(find.text(_book), findsOneWidget);
     expect(find.text(_en().migrateFirstRunNotSaved), findsOneWidget);
+  });
+
+  testWidgets('a first run left unsaved still ends on Book, not the '
+      'walkthrough the router would send it back to', (tester) async {
+    final firstRun = _UnsavableFirstRun();
+    final fake =
+        _FakeImport()..complete = firstRun.markFirstRunCompleteForSession;
+    await _pump(tester, fake, firstRun: firstRun);
+
+    await _enterWords(tester);
+
+    expect(find.text(_book), findsOneWidget);
+    expect(find.text(_walkthrough), findsNothing);
+    expect(find.text(_en().migrateFirstRunNotSaved), findsOneWidget);
+  });
+
+  testWidgets('fits German at 320 dp and twice the text size', (tester) async {
+    await _pump(
+      tester,
+      _FakeImport(),
+      locale: const Locale('de'),
+      size: const Size(320, 640),
+      textScale: 2,
+    );
+
+    expect(tester.takeException(), isNull);
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(find.text(de.migrateImportButton), findsOneWidget);
   });
 
   testWidgets('someone new goes back to the walkthrough', (tester) async {

@@ -99,7 +99,7 @@ class _ImportMnemonicDialogState extends State<ImportMnemonicDialog> {
           fillColor: book.inset,
           contentPadding: const EdgeInsets.all(12),
           enabledBorder: box(book.border),
-          focusedBorder: box(book.lime, 1.5),
+          focusedBorder: box(book.limeStroke, 1.5),
           errorBorder: box(pal.wrong),
           focusedErrorBorder: box(pal.wrong, 1.5),
         ),

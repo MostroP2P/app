@@ -204,7 +204,11 @@ class _WalkthroughScreenState extends ConsumerState<WalkthroughScreen> {
                       maintainState: true,
                       child: _SkipLink(
                         label: l10n.walkthroughImportLink,
-                        onPressed: () => context.push(AppRoute.migrate),
+                        // Not once Skip is leaving: its node choice would
+                        // race the import.
+                        onPressed: () {
+                          if (!_leaving) context.push(AppRoute.migrate);
+                        },
                       ),
                     ),
                   ],
@@ -421,7 +425,8 @@ class _SkipLink extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-      child: Text(label),
+      // One line, shrinking to fit (DS-TYP-7).
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
     );
   }
 }
