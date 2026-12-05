@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
+import 'package:mostro/src/rust/api/types.dart' show PaymentResult;
 
 /// With a wallet connected the hold invoice is never drawn: the wallet pays
 /// it. The readout is the only place a driver can learn which invoice the
@@ -14,27 +17,35 @@ import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
 void main() {
   const invoice = 'lnbc1000n1holdinvoice';
 
-  Future<void> pump(WidgetTester tester, {String? invoiceId}) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: buildDarkTheme(),
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: NwcPaymentWidget(
-              bolt11: invoice,
-              amountSats: 1000,
-              onPaymentSuccess: () {},
-              onFallbackToManual: () {},
-              invoiceAutomationId: invoiceId,
-            ),
-          ),
+  Future<void> pump(
+    WidgetTester tester, {
+    String? invoiceId,
+    Future<PaymentResult> Function(String)? payInvoice,
+    ValueChanged<bool>? onPayingChanged,
+    bool enabled = true,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: buildDarkTheme(),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: NwcPaymentWidget(
+          bolt11: invoice,
+          amountSats: 1000,
+          onPaymentSuccess: () {},
+          onFallbackToManual: () {},
+          invoiceAutomationId: invoiceId,
+          payInvoice: payInvoice,
+          onPayingChanged: onPayingChanged,
+          enabled: enabled,
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('exposes the hold invoice on a node that has a size', (
     tester,
@@ -77,5 +88,46 @@ void main() {
     expect(find.bySemanticsLabel(invoice), findsNothing);
     expect(find.bySemanticsIdentifier(AutomationIds.payNwc), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('says when a payment goes out and when it is over', (
+    tester,
+  ) async {
+    // The screen must not offer a cancel while the wallet may still pay:
+    // this is how it learns the payment is in flight.
+    final paying = <bool>[];
+    final answer = Completer<PaymentResult>();
+    await pump(
+      tester,
+      invoiceId: AutomationIds.payInvoiceText,
+      payInvoice: (_) => answer.future,
+      onPayingChanged: paying.add,
+    );
+
+    await tester.tap(find.byType(InvoicePrimaryButton));
+    await tester.pump();
+    expect(paying, [true]);
+
+    answer.complete(const PaymentResult(success: false, error: 'no route'));
+    await tester.pump();
+    expect(paying, [true, false]);
+  });
+
+  testWidgets('pays nothing while disabled', (tester) async {
+    // A cancel in flight disables the pay button, so the two cannot race.
+    var asked = 0;
+    await pump(
+      tester,
+      invoiceId: AutomationIds.payInvoiceText,
+      payInvoice: (_) async {
+        asked++;
+        return const PaymentResult(success: true);
+      },
+      enabled: false,
+    );
+
+    await tester.tap(find.byType(InvoicePrimaryButton));
+    await tester.pump();
+    expect(asked, 0);
   });
 }
