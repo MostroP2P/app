@@ -5357,4 +5357,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network.';
+
+  @override
+  String get moveForgetLink => 'Mein Konto in diesem Browser vergessen';
+
+  @override
+  String get moveForgetDialogTitle => 'Konto hier vergessen?';
+
+  @override
+  String get moveForgetDialogBody =>
+      'Tu das erst, wenn dein Konto auf app.mostro.network funktioniert: du hast dort deine Wörter importiert und deine Trades sind zurück. Dieser Browser löscht dann deine Wörter, Trades und Chats an dieser Adresse und legt stattdessen ein leeres Konto an.';
+
+  @override
+  String get moveForgetConfirm => 'Vergessen';
+
+  @override
+  String get moveForgetDone => 'Dein Konto ist in diesem Browser vergessen.';
+
+  @override
+  String get moveForgetFailed =>
+      'Dein Konto konnte hier nicht vergessen werden. Nichts wurde geändert.';
+
+  @override
+  String get moveForgetNotSaved =>
+      'Dein Konto wurde aus dieser Sitzung entfernt, aber dieser Browser konnte die Änderung nicht speichern. Versuch es noch einmal.';
 }

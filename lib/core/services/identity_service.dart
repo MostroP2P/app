@@ -26,6 +26,18 @@ class PreviousIdentityNotReloaded implements Exception {
   String toString() => cause.toString();
 }
 
+/// A new identity is in place, but secure storage did not take it: the
+/// previous one is gone from the session, and a restart may load whatever
+/// storage still holds. Retrying the replacement writes it again.
+class IdentityNotSaved implements Exception {
+  IdentityNotSaved(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'IdentityNotSaved: $cause';
+}
+
 /// What secure storage holds about the identity, read in one go.
 class StoredIdentity {
   const StoredIdentity({
@@ -241,18 +253,24 @@ class IdentityService {
     final result = await _replaceLoadedIdentity(identity_api.createIdentity);
     final words = result.mnemonicWords;
 
-    // Write new mnemonic first — this is the critical write.
-    await _storage.write(key: _kMnemonic, value: words.join(' '));
+    // From here the core holds the new identity: a failed write no longer
+    // means "nothing changed", and says so.
+    try {
+      // Write new mnemonic first — this is the critical write.
+      await _storage.write(key: _kMnemonic, value: words.join(' '));
 
-    // Reset metadata in parallel now that the new mnemonic is safe.
-    await Future.wait([
-      _storage.write(key: _kTradeKeyIndex, value: '0'),
-      _storage.write(key: _kPrivacyMode, value: 'false'),
-      _storage.write(
-        key: _kCreatedAt,
-        value: DateTime.now().millisecondsSinceEpoch.toString(),
-      ),
-    ]);
+      // Reset metadata in parallel now that the new mnemonic is safe.
+      await Future.wait([
+        _storage.write(key: _kTradeKeyIndex, value: '0'),
+        _storage.write(key: _kPrivacyMode, value: 'false'),
+        _storage.write(
+          key: _kCreatedAt,
+          value: DateTime.now().millisecondsSinceEpoch.toString(),
+        ),
+      ]);
+    } catch (e) {
+      throw IdentityNotSaved(e);
+    }
 
     debugPrint('[identity] identity regenerated — pubkey=${result.publicKey}');
     return words;

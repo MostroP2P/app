@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/backup_palette.dart';
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
@@ -14,6 +16,7 @@ import 'package:mostro/features/migration/providers/move_providers.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart'
     show OrderPrimaryButton;
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 import 'package:mostro/src/rust/api/types.dart' show FundsAtRisk;
 
@@ -26,6 +29,7 @@ const _cardRadius = BorderRadius.all(Radius.circular(18));
 /// (they block until the user says they understand), and the 12 words
 /// (backed up first, with the usual backup flow). The new address opens in a
 /// new tab, on its import screen, with nothing in the link but the route.
+/// Once moved, the account can be forgotten in this browser.
 class MoveAccountScreen extends ConsumerStatefulWidget {
   const MoveAccountScreen({super.key});
 
@@ -58,6 +62,53 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
       debugPrint('[migrate] new address not opened: $e');
     }
     if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  /// Forget the account here, once the user confirms it works on the new
+  /// address — which this origin cannot see for itself.
+  void _confirmForget() {
+    final l10n = AppLocalizations.of(context);
+    showMostroDialog<void>(
+      context: context,
+      builder:
+          (dialogContext) => MostroDialog(
+            title: l10n.moveForgetDialogTitle,
+            body: l10n.moveForgetDialogBody,
+            secondary: ModalAction(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+            primary: ModalAction(
+              label: l10n.moveForgetConfirm,
+              tone: ModalTone.destructive,
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _forget();
+              },
+            ),
+          ),
+    );
+  }
+
+  Future<void> _forget() async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(forgetAccountProvider)(container).run();
+    } on IdentityNotSaved catch (e) {
+      // Half done: the screen stays, and a retry writes it again.
+      debugPrint('[migrate] account forgotten but not saved: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetNotSaved)));
+      return;
+    } catch (e) {
+      debugPrint('[migrate] account not forgotten: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetFailed)));
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetDone)));
+    router.go(AppRoute.home);
   }
 
   @override
@@ -133,9 +184,29 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
                     redesignSidePadding,
                     16,
                   ),
-                  child: OrderPrimaryButton(
-                    label: l10n.moveOpenNewAddress,
-                    onPressed: list.canOpenNewAddress ? _openNewAddress : null,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      OrderPrimaryButton(
+                        label: l10n.moveOpenNewAddress,
+                        onPressed:
+                            list.canOpenNewAddress ? _openNewAddress : null,
+                      ),
+                      // Once the move can be made at all: forgetting asks
+                      // for the same backup and acknowledgement first.
+                      if (list.canOpenNewAddress) ...[
+                        const SizedBox(height: 4),
+                        TextButton(
+                          onPressed: _confirmForget,
+                          style: TextButton.styleFrom(
+                            foregroundColor: book.textSecondary,
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                          child: Text(l10n.moveForgetLink),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
