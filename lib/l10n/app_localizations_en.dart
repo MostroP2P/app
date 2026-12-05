@@ -5196,4 +5196,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'This node doesn\'t quote $code at market price. Set a fixed amount in sats.';
   }
+
+  @override
+  String get moveBannerTitle => 'Mostro has a new address';
+
+  @override
+  String get moveBannerBody =>
+      'The web app now lives at app.mostro.network, an address of its own that keeps your words safer. Move your account there.';
+
+  @override
+  String get moveBannerNotNow => 'Not now';
+
+  @override
+  String get moveBannerAction => 'Move my account';
+
+  @override
+  String get moveScreenTitle => 'Move to the new address';
+
+  @override
+  String get moveScreenIntro =>
+      'The web app is moving to app.mostro.network. This browser keeps your account here, and the new address starts empty: your 12 words bring your account there.';
+
+  @override
+  String get moveStepTradesTitle => 'Trades in progress';
+
+  @override
+  String get moveStepTradesNone => 'No trade in progress.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades are not finished.',
+      one: '1 trade is not finished.',
+    );
+    return '$_temp0 Finish them here if you can. If not, they come back on the new address when you import your words.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Could not check your trades. Trades in progress come back on the new address when you import your words.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades are not finished.',
+      one: '1 trade is not finished.',
+    );
+    return '$_temp0 Trades made in full privacy mode do not come back with your words: finish them here first, or they are lost.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Could not check your trades. Trades made in full privacy mode do not come back with your words: finish any you have here first, or they are lost.';
+
+  @override
+  String get moveStepFundsTitle => 'Payouts and ecash';
+
+  @override
+  String get moveStepFundsNone => 'Nothing stays behind.';
+
+  @override
+  String get moveStepFundsSome =>
+      'You have a bond payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'I understand they will be lost';
+
+  @override
+  String get moveStepBackupTitle => 'Your 12 words';
+
+  @override
+  String get moveStepBackupDone =>
+      'Backed up. Keep them at hand: you will type them on the new address.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Back them up first: they are what moves your account.';
+
+  @override
+  String get moveStepBackupAction => 'Back up now';
+
+  @override
+  String get moveOpenNewAddress => 'Open app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'Could not open the new address. Go to app.mostro.network yourself.';
 }

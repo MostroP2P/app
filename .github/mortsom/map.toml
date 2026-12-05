@@ -118,7 +118,8 @@ scenarios = ["full_trade_with_rating"]
 [[rule]]
 name = "identity, account and restore"
 paths = [
-  "lib/features/account/**", "rust/src/mostro/restore_history.rs",
+  "lib/features/account/**", "lib/features/migration/**",
+  "rust/src/mostro/restore_history.rs",
   "rust/src/api/restore_progress.rs",
 ]
 tags = ["recovery"]

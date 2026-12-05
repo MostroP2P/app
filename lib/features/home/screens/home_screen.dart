@@ -16,6 +16,8 @@ import 'package:mostro/features/home/widgets/order_list_empty.dart';
 import 'package:mostro/features/home/widgets/order_sort_sheet.dart';
 import 'package:mostro/features/home/widgets/side_swipe.dart';
 import 'package:mostro/features/install/widgets/pwa_install_card.dart';
+import 'package:mostro/features/migration/models/web_origin.dart';
+import 'package:mostro/features/migration/widgets/move_banner.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/add_order_button.dart';
 import 'package:mostro/shared/widgets/bottom_nav_bar.dart';
@@ -124,7 +126,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         // Offered once the book has loaded: never before the user has seen
         // the app work (#778). Nothing at all off web and in the installed app.
-        if (book.hasValue) const PwaInstallCard(),
+        // On the old web address the move comes first, and installing the
+        // app from there would only tie it to the address being left (#958).
+        if (book.hasValue)
+          ref.watch(onOldWebOriginProvider)
+              ? const MoveBanner()
+              : const PwaInstallCard(),
         _SideTabs(palette: pal, selected: orderType, onSelected: selectSide),
         _FilterRow(
           palette: pal,

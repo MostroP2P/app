@@ -5255,4 +5255,108 @@ class AppLocalizationsPt extends AppLocalizations {
   String marketPriceNotQuotedByNode(String code) {
     return 'Este nó não cota $code a preço de mercado. Defina um valor fixo em sats.';
   }
+
+  @override
+  String get moveBannerTitle => 'O Mostro tem um novo endereço';
+
+  @override
+  String get moveBannerBody =>
+      'O app web agora fica em app.mostro.network, um endereço próprio que protege melhor suas palavras. Mude sua conta para lá.';
+
+  @override
+  String get moveBannerNotNow => 'Agora não';
+
+  @override
+  String get moveBannerAction => 'Mudar minha conta';
+
+  @override
+  String get moveScreenTitle => 'Mudar para o novo endereço';
+
+  @override
+  String get moveScreenIntro =>
+      'O app web está mudando para app.mostro.network. Este navegador guarda sua conta aqui, e o novo endereço começa vazio: suas 12 palavras levam sua conta para lá.';
+
+  @override
+  String get moveStepTradesTitle => 'Operações em andamento';
+
+  @override
+  String get moveStepTradesNone => 'Nenhuma operação em andamento.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString operações não terminaram.',
+      one: '1 operação não terminou.',
+      zero: 'Nenhuma operação ficou sem terminar.',
+    );
+    return '$_temp0 Termine-as aqui se puder. Se não, elas voltam no novo endereço quando você importar suas palavras.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Não foi possível verificar suas operações. As em andamento voltam no novo endereço quando você importar suas palavras.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString operações não terminaram.',
+      one: '1 operação não terminou.',
+      zero: 'Nenhuma operação ficou sem terminar.',
+    );
+    return '$_temp0 Operações feitas no modo privacidade total não voltam com suas palavras: termine-as aqui primeiro, ou elas se perdem.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Não foi possível verificar suas operações. Operações feitas no modo privacidade total não voltam com suas palavras: termine aqui primeiro as que tiver, ou elas se perdem.';
+
+  @override
+  String get moveStepFundsTitle => 'Pagamentos e ecash';
+
+  @override
+  String get moveStepFundsNone => 'Nada fica para trás.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Você tem um pagamento de caução a receber ou ecash na carteira deste navegador. Eles não mudam com suas palavras: receba ou gaste aqui primeiro, ou serão perdidos.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Não foi possível verificar pagamentos de caução ou ecash neste navegador. Receba os que tiver aqui primeiro, ou serão perdidos.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Entendo que serão perdidos';
+
+  @override
+  String get moveStepBackupTitle => 'Suas 12 palavras';
+
+  @override
+  String get moveStepBackupDone =>
+      'Backup feito. Tenha-as à mão: você vai digitá-las no novo endereço.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Faça o backup primeiro: são elas que mudam sua conta.';
+
+  @override
+  String get moveStepBackupAction => 'Fazer backup agora';
+
+  @override
+  String get moveOpenNewAddress => 'Abrir app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'Não foi possível abrir o novo endereço. Acesse app.mostro.network você mesmo.';
 }
