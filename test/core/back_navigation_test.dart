@@ -68,7 +68,7 @@ Future<void> _back(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-const _firstRun = {AppRoute.walkthrough, AppRoute.chooseNode};
+const _firstRun = {AppRoute.walkthrough, AppRoute.chooseNode, AppRoute.migrate};
 
 void main() {
   testWidgets('back from every screen ends on Book before it leaves the app', (

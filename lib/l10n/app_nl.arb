@@ -1410,5 +1410,14 @@
   "otherNodeCardSwitchPrompt": "Wil je overschakelen naar node {nodeName}?",
   "stablecoinsGroupHeader": "Stablecoins",
   "bitcoinNetworksGroupHeader": "Bitcoin op andere netwerken",
-  "marketPriceNotQuotedByNode": "Deze node geeft geen marktprijs voor {code}. Stel een vast bedrag in sats in."
+  "marketPriceNotQuotedByNode": "Deze node geeft geen marktprijs voor {code}. Stel een vast bedrag in sats in.",
+  "walkthroughImportLink": "Ik gebruik Mostro al: mijn woorden importeren",
+  "migrateTitle": "Je account importeren",
+  "migrateHeading": "Gebruik je Mostro al?",
+  "migrateBody": "Breng je account hierheen met de 12 geheime woorden waarvan je een back-up hebt. Je reputatie komt mee, en de node stuurt je trades terug.",
+  "migrateOldAddressNote": "Kom je van het oude webadres, mostro.network/app? Maak daar eerst een back-up van je woorden en importeer ze dan hier.",
+  "migrateImportButton": "Mijn woorden importeren",
+  "migrateStartFresh": "Ik ben nieuw bij Mostro",
+  "migrateImporting": "Je account wordt geïmporteerd…",
+  "migrateFirstRunNotSaved": "Je account is geïmporteerd, maar de app kon niet opslaan dat de installatie klaar is. Misschien zie je de introductie nog eens."
 }
