@@ -5301,6 +5301,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst.';
 
   @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Trades sind nicht abgeschlossen.',
+      one: '1 Trade ist nicht abgeschlossen.',
+    );
+    return '$_temp0 Trades im vollständigen Privatsphäre-Modus kommen mit deinen Wörtern nicht zurück: Schließ sie zuerst hier ab, sonst gehen sie verloren.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Deine Trades konnten nicht geprüft werden. Trades im vollständigen Privatsphäre-Modus kommen mit deinen Wörtern nicht zurück: Schließ deine zuerst hier ab, sonst gehen sie verloren.';
+
+  @override
   String get moveStepFundsTitle => 'Auszahlungen und Ecash';
 
   @override

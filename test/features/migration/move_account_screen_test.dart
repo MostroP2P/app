@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/migration/providers/move_banner_provider.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
@@ -30,6 +31,7 @@ Future<void> _pump(
   bool opens = true,
   String initial = AppRoute.moveAccount,
   bool bannerShown = true,
+  bool fullPrivacy = false,
 }) async {
   _opened.clear();
   final router = GoRouter(
@@ -51,6 +53,9 @@ Future<void> _pump(
       overrides: [
         backupCompletedProvider.overrideWith(
           (ref) => BackupCompletedNotifier(initialValue: backedUp),
+        ),
+        privacyModeProvider.overrideWith(
+          (ref) => PrivacyModeNotifier(initialValue: fullPrivacy),
         ),
         moveFundsAtRiskProvider.overrideWithValue(() async {
           if (risks is List<FundsAtRisk>) return risks;
@@ -122,6 +127,24 @@ void main() {
     );
 
     expect(find.text(_en().moveStepTradesSome(1)), findsOneWidget);
+    expect(_enabled(tester), isTrue);
+  });
+
+  testWidgets('in full privacy mode trades in progress block until their '
+      'loss is acknowledged', (tester) async {
+    await _pump(
+      tester,
+      backedUp: true,
+      fullPrivacy: true,
+      risks: [_risk(FundsAtRiskReason.sellerEscrowLocked)],
+    );
+    final l10n = _en();
+
+    expect(find.text(l10n.moveStepTradesSomePrivate(1)), findsOneWidget);
+    expect(_enabled(tester), isFalse);
+    await tester.tap(find.text(l10n.moveStepFundsAcknowledge));
+    await tester.pumpAndSettle();
+
     expect(_enabled(tester), isTrue);
   });
 

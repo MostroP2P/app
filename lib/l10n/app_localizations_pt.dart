@@ -5277,10 +5277,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O app web está mudando para app.mostro.network. Este navegador guarda sua conta aqui, e o novo endereço começa vazio: suas 12 palavras levam sua conta para lá.';
 
   @override
-  String get moveStepTradesTitle => 'Negociações em andamento';
+  String get moveStepTradesTitle => 'Operações em andamento';
 
   @override
-  String get moveStepTradesNone => 'Nenhuma negociação em andamento.';
+  String get moveStepTradesNone => 'Nenhuma operação em andamento.';
 
   @override
   String moveStepTradesSome(int count) {
@@ -5291,16 +5291,36 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString negociações não terminaram.',
-      one: '1 negociação não terminou.',
-      zero: 'Nenhuma negociação ficou sem terminar.',
+      other: '$countString operações não terminaram.',
+      one: '1 operação não terminou.',
+      zero: 'Nenhuma operação ficou sem terminar.',
     );
     return '$_temp0 Termine-as aqui se puder. Se não, elas voltam no novo endereço quando você importar suas palavras.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Não foi possível verificar suas negociações. As em andamento voltam no novo endereço quando você importar suas palavras.';
+      'Não foi possível verificar suas operações. As em andamento voltam no novo endereço quando você importar suas palavras.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString operações não terminaram.',
+      one: '1 operação não terminou.',
+      zero: 'Nenhuma operação ficou sem terminar.',
+    );
+    return '$_temp0 Operações feitas no modo privacidade total não voltam com suas palavras: termine-as aqui primeiro, ou elas se perdem.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Não foi possível verificar suas operações. Operações feitas no modo privacidade total não voltam com suas palavras: termine aqui primeiro as que tiver, ou elas se perdem.';
 
   @override
   String get moveStepFundsTitle => 'Pagamentos e ecash';

@@ -5486,6 +5486,20 @@
   "@moveStepTradesUnknown": {
     "description": "The trade check failed."
   },
+  "moveStepTradesSomePrivate": "{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Trades made in full privacy mode do not come back with your words: finish them here first, or they are lost.",
+  "@moveStepTradesSomePrivate": {
+    "description": "Unfinished trades in full privacy mode: they do not come back after the import, so they block until acknowledged.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moveStepTradesUnknownPrivate": "Could not check your trades. Trades made in full privacy mode do not come back with your words: finish any you have here first, or they are lost.",
+  "@moveStepTradesUnknownPrivate": {
+    "description": "The trade check failed in full privacy mode, where trades do not come back after the import."
+  },
   "moveStepFundsTitle": "Payouts and ecash",
   "@moveStepFundsTitle": {
     "description": "Checklist step: bond payouts and Cashu ecash, which do not move."

@@ -5281,10 +5281,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'app web déménage sur app.mostro.network. Ce navigateur garde votre compte ici, et la nouvelle adresse démarre vide : vos 12 mots y emmènent votre compte.';
 
   @override
-  String get moveStepTradesTitle => 'Échanges en cours';
+  String get moveStepTradesTitle => 'Transactions en cours';
 
   @override
-  String get moveStepTradesNone => 'Aucun échange en cours.';
+  String get moveStepTradesNone => 'Aucune transaction en cours.';
 
   @override
   String moveStepTradesSome(int count) {
@@ -5295,15 +5295,34 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString échanges ne sont pas terminés.',
-      one: '1 échange n\'est pas terminé.',
+      other: '$countString transactions ne sont pas terminées.',
+      one: '1 transaction n\'est pas terminée.',
     );
-    return '$_temp0 Terminez-les ici si possible. Sinon, ils reviennent sur la nouvelle adresse quand vous importez vos mots.';
+    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Impossible de vérifier vos échanges. Les échanges en cours reviennent sur la nouvelle adresse quand vous importez vos mots.';
+      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString transactions ne sont pas terminées.',
+      one: '1 transaction n\'est pas terminée.',
+    );
+    return '$_temp0 Les transactions faites en mode confidentialité totale ne reviennent pas avec vos mots : terminez-les ici d\'abord, sinon elles sont perdues.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Impossible de vérifier vos transactions. Les transactions faites en mode confidentialité totale ne reviennent pas avec vos mots : terminez ici d\'abord celles que vous avez, sinon elles sont perdues.';
 
   @override
   String get moveStepFundsTitle => 'Paiements et ecash';

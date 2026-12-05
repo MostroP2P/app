@@ -8592,6 +8592,18 @@ abstract class AppLocalizations {
   /// **'Could not check your trades. Trades in progress come back on the new address when you import your words.'**
   String get moveStepTradesUnknown;
 
+  /// Unfinished trades in full privacy mode: they do not come back after the import, so they block until acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Trades made in full privacy mode do not come back with your words: finish them here first, or they are lost.'**
+  String moveStepTradesSomePrivate(int count);
+
+  /// The trade check failed in full privacy mode, where trades do not come back after the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your trades. Trades made in full privacy mode do not come back with your words: finish any you have here first, or they are lost.'**
+  String get moveStepTradesUnknownPrivate;
+
   /// Checklist step: bond payouts and Cashu ecash, which do not move.
   ///
   /// In en, this message translates to:

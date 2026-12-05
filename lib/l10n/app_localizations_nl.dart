@@ -5285,6 +5285,25 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je trades konden niet worden gecontroleerd. Lopende trades komen terug op het nieuwe adres wanneer je je woorden importeert.';
 
   @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString trades zijn niet afgerond.',
+      one: '1 trade is niet afgerond.',
+    );
+    return '$_temp0 Trades in de modus Volledig privé komen niet terug met je woorden: rond ze eerst hier af, anders gaan ze verloren.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Je trades konden niet worden gecontroleerd. Trades in de modus Volledig privé komen niet terug met je woorden: rond die van jou eerst hier af, anders gaan ze verloren.';
+
+  @override
   String get moveStepFundsTitle => 'Uitbetalingen en ecash';
 
   @override
