@@ -5,13 +5,15 @@ import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/widgets/nwc_pay_failure.dart';
 import 'package:mostro/src/rust/api/nwc.dart' as nwc_api;
 import 'package:mostro/src/rust/api/types.dart' show PaymentResult;
 
 /// NWC auto-pay widget — single "Pay with Wallet" button.
 ///
 /// Calls NWC pay_invoice(bolt11) via Rust bridge.
-/// On success → [onPaymentSuccess]. On failure → [onFallbackToManual].
+/// On success → [onPaymentSuccess]. On failure → [onFallbackToManual],
+/// told why (#955).
 class NwcPaymentWidget extends StatefulWidget {
   const NwcPaymentWidget({
     super.key,
@@ -28,7 +30,7 @@ class NwcPaymentWidget extends StatefulWidget {
   final String bolt11;
   final int amountSats;
   final VoidCallback onPaymentSuccess;
-  final VoidCallback onFallbackToManual;
+  final ValueChanged<NwcPayFailure> onFallbackToManual;
 
   /// Automation id of the bolt11 readout, null to omit it (the screen
   /// already exposes the invoice under its own id). Required: each screen
@@ -70,12 +72,12 @@ class _NwcPaymentWidgetState extends State<NwcPaymentWidget> {
         widget.onPaymentSuccess();
       } else {
         debugPrint('NWC payment failed: ${result.error}');
-        widget.onFallbackToManual();
+        widget.onFallbackToManual(NwcPayFailure.fromError(result.error));
       }
     } catch (e) {
       debugPrint('NWC payment error: $e');
       if (!mounted) return;
-      widget.onFallbackToManual();
+      widget.onFallbackToManual(NwcPayFailure.other);
     } finally {
       if (mounted) _setPaying(false);
     }

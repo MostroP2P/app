@@ -31,6 +31,7 @@ import 'package:mostro/shared/widgets/counterpart_reputation_row.dart';
 import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/src/rust/api/types.dart'
     show OrderStatus, TradeInfo, TradeUpdate;
+import 'package:mostro/shared/widgets/nwc_pay_failure.dart';
 import 'package:mostro/shared/widgets/nwc_payment_widget.dart';
 
 /// 13b · Lock your sats — Route `/pay_invoice/:orderId`.
@@ -61,6 +62,10 @@ class _PayLightningInvoiceScreenState
 
   /// `true` when NWC is connected but payment failed → show QR fallback.
   bool _manualMode = false;
+
+  /// Why the connected wallet did not pay, once it failed and the screen
+  /// fell back to the manual QR (#955).
+  NwcPayFailure? _walletFailure;
 
   /// `true` while the connected wallet is paying: the cancel waits, since
   /// the wallet may still pay the invoice (#954).
@@ -395,7 +400,10 @@ class _PayLightningInvoiceScreenState
                                     enabled: !_canceling,
                                     onPaymentSuccess: _onPaymentDetected,
                                     onFallbackToManual:
-                                        () => setState(() => _manualMode = true),
+                                        (failure) => setState(() {
+                                          _manualMode = true;
+                                          _walletFailure = failure;
+                                        }),
                                   ),
                         ),
                       ),
@@ -463,6 +471,21 @@ class _PayLightningInvoiceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Falling back from the wallet must say why (#955): the
+                    // QR alone looks like nothing went wrong. Not merged: a
+                    // merged readout would hide the sentence (and its live
+                    // region) from screen readers behind the machine word.
+                    if (_walletFailure case final failure?) ...[
+                      InvoiceValidationRow(
+                        text: failure.sentence(l10n),
+                        isValid: false,
+                      ).withAutomationId(
+                        AutomationIds.payNwcError,
+                        merge: false,
+                        label: failure.word,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     // The amount and the QR share a card on purpose: a QR
                     // without its amount beside it invites paying unread.
                     InvoiceHeroCard(

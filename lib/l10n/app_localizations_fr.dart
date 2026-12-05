@@ -2175,6 +2175,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payWithWalletButton => 'Payer avec le portefeuille';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Votre portefeuille n\'a pas pu payer : solde insuffisant. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Votre portefeuille n\'a pas pu payer : la limite de dépenses de cette connexion est atteinte. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Votre portefeuille a refusé ce paiement : la connexion n\'est pas autorisée à l\'effectuer. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Votre portefeuille a tenté de payer, mais le paiement a échoué. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Votre portefeuille n\'a pas répondu à temps. Vérifiez le paiement dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Votre portefeuille n\'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
   String get generatingInvoiceNwc => 'Génération de la facture via NWC…';
 
   @override

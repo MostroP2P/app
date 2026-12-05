@@ -2172,6 +2172,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payWithWalletButton => 'Pagar con billetera';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Tu billetera no pudo pagar: saldo insuficiente. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Tu billetera no pudo pagar: se agotó el límite de gasto de esta conexión. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Tu billetera rechazó este pago: la conexión no tiene permiso para hacerlo. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Tu billetera intentó pagar, pero el pago falló. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Tu billetera no respondió a tiempo. Revisa el pago en ella antes de pagar esta factura desde otra billetera, o cancela la operación.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Tu billetera no confirmó este pago. Revísalo en ella antes de pagar esta factura desde otra billetera, o cancela la operación.';
+
+  @override
   String get generatingInvoiceNwc => 'Generando factura vía NWC…';
 
   @override

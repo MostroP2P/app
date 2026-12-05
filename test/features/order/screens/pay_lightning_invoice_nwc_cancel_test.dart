@@ -16,6 +16,8 @@ import 'package:mostro/features/order/screens/pay_lightning_invoice_screen.dart'
 import 'package:mostro/features/order/widgets/invoice_widgets.dart';
 import 'package:mostro/features/settings/providers/nwc_provider.dart';
 import 'package:mostro/features/trades/providers/trades_providers.dart';
+import 'package:mostro/l10n/app_localizations_en.dart';
+import 'package:mostro/shared/widgets/nwc_pay_failure.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart';
 
@@ -211,5 +213,59 @@ void main() {
 
     final link = tester.getRect(_byId(AutomationIds.payCancel));
     expect(link.bottom, lessThanOrEqualTo(760 - inset));
+  });
+
+  group('a wallet that did not pay (#955)', () {
+    Future<void> failWith(WidgetTester tester, String error) async {
+      await _pump(
+        tester,
+        cancelOrder: (_) async {},
+        payInvoice: (_) async => PaymentResult(success: false, error: error),
+      );
+      expect(_byId(AutomationIds.payNwcError), findsNothing);
+      await tester.tap(_byId(AutomationIds.payNwc));
+      await tester.pumpAndSettle();
+    }
+
+    String word(WidgetTester tester) =>
+        tester.widget<AutomationId>(_byId(AutomationIds.payNwcError)).label!;
+
+    testWidgets('says why above the manual QR', (tester) async {
+      await failWith(tester, 'not enough sats [INSUFFICIENT_BALANCE]');
+
+      expect(_byId(AutomationIds.payInvoiceText), findsOneWidget);
+      expect(word(tester), 'insufficient-balance');
+      expect(
+        find.text(
+          NwcPayFailure.insufficientBalance.sentence(AppLocalizationsEn()),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tells a wallet that never answered apart', (tester) async {
+      await failWith(
+        tester,
+        'NWC timeout: no response received from wallet within 30s',
+      );
+
+      expect(word(tester), 'timeout');
+    });
+
+    testWidgets('reads the sentence to a screen reader, as a live region', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await failWith(
+        tester,
+        'NWC timeout: no response received from wallet within 30s',
+      );
+      final sentence = NwcPayFailure.timeout.sentence(AppLocalizationsEn());
+
+      final node = tester.getSemantics(find.bySemanticsLabel(sentence));
+      expect(node.flagsCollection.isLiveRegion, isTrue);
+      expect(word(tester), 'timeout');
+      semantics.dispose();
+    });
   });
 }
