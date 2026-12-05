@@ -2172,6 +2172,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payWithWalletButton => 'Pagar con billetera';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Tu billetera no pudo pagar: saldo insuficiente. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Tu billetera no pudo pagar: se agotó el límite de gasto de esta conexión. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Tu billetera rechazó este pago: la conexión no tiene permiso para hacerlo. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Tu billetera intentó pagar, pero el pago falló. Paga esta factura desde otra billetera o cancela la operación.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Tu billetera no respondió a tiempo. Revisa el pago en ella antes de pagar esta factura desde otra billetera, o cancela la operación.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Tu billetera no confirmó este pago. Revísalo en ella antes de pagar esta factura desde otra billetera, o cancela la operación.';
+
+  @override
   String get generatingInvoiceNwc => 'Generando factura vía NWC…';
 
   @override
@@ -5330,4 +5354,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'No se pudo abrir la nueva dirección. Entra tú a app.mostro.network/#/migrate.';
+
+  @override
+  String get walkthroughImportLink => 'Ya uso Mostro: importar mis palabras';
+
+  @override
+  String get migrateTitle => 'Importar tu cuenta';
+
+  @override
+  String get migrateHeading => '¿Ya usas Mostro?';
+
+  @override
+  String get migrateBody =>
+      'Trae tu cuenta aquí con las 12 palabras secretas que respaldaste. Tu reputación viene con ellas, y el nodo te devuelve tus operaciones.';
+
+  @override
+  String get migrateOldAddressNote =>
+      '¿Vienes de la dirección web anterior, mostro.network/app? Respalda allí tus palabras primero y luego impórtalas aquí.';
+
+  @override
+  String get migrateImportButton => 'Importar mis palabras';
+
+  @override
+  String get migrateStartFresh => 'Soy nuevo en Mostro';
+
+  @override
+  String get migrateImporting => 'Importando tu cuenta…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Tu cuenta está importada, pero la app no pudo guardar que terminaste la configuración. Es posible que veas la introducción otra vez.';
 }

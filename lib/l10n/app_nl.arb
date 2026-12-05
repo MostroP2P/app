@@ -604,6 +604,12 @@
   "notificationDeletedUndo": "Ongedaan maken",
   "payingStatus": "Betalen…",
   "payWithWalletButton": "Betalen met wallet",
+  "nwcPayFailedInsufficientBalance": "Je wallet kon niet betalen: onvoldoende saldo. Betaal deze invoice met een andere wallet of annuleer de trade.",
+  "nwcPayFailedQuotaExceeded": "Je wallet kon niet betalen: de bestedingslimiet van deze verbinding is op. Betaal deze invoice met een andere wallet of annuleer de trade.",
+  "nwcPayFailedRestricted": "Je wallet weigerde deze betaling: de verbinding mag die niet doen. Betaal deze invoice met een andere wallet of annuleer de trade.",
+  "nwcPayFailedPaymentFailed": "Je wallet probeerde te betalen, maar de betaling is mislukt. Betaal deze invoice met een andere wallet of annuleer de trade.",
+  "nwcPayFailedTimeout": "Je wallet antwoordde niet op tijd. Controleer de betaling daar voordat je deze invoice met een andere wallet betaalt, of annuleer de trade.",
+  "nwcPayFailedOther": "Je wallet heeft deze betaling niet bevestigd. Controleer die daar voordat je deze invoice met een andere wallet betaalt, of annuleer de trade.",
   "generatingInvoiceNwc": "Invoice aanmaken via NWC…",
   "unableToGenerateInvoice": "De invoice kan niet automatisch worden aangemaakt",
   "avatarIconLabel": "Avatar",
@@ -1427,5 +1433,14 @@
   "moveStepBackupNeeded": "Maak eerst een back-up: zij verhuizen je account.",
   "moveStepBackupAction": "Nu back-up maken",
   "moveOpenNewAddress": "app.mostro.network openen",
-  "moveOpenFailed": "Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network/#/migrate."
+  "moveOpenFailed": "Het nieuwe adres kon niet worden geopend. Ga zelf naar app.mostro.network/#/migrate.",
+  "walkthroughImportLink": "Ik gebruik Mostro al: mijn woorden importeren",
+  "migrateTitle": "Je account importeren",
+  "migrateHeading": "Gebruik je Mostro al?",
+  "migrateBody": "Breng je account hierheen met de 12 geheime woorden waarvan je een back-up hebt. Je reputatie komt mee, en de node stuurt je trades terug.",
+  "migrateOldAddressNote": "Kom je van het oude webadres, mostro.network/app? Maak daar eerst een back-up van je woorden en importeer ze dan hier.",
+  "migrateImportButton": "Mijn woorden importeren",
+  "migrateStartFresh": "Ik ben nieuw bij Mostro",
+  "migrateImporting": "Je account wordt geïmporteerd…",
+  "migrateFirstRunNotSaved": "Je account is geïmporteerd, maar de app kon niet opslaan dat de installatie klaar is. Misschien zie je de introductie nog eens."
 }

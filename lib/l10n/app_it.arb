@@ -604,6 +604,12 @@
   "notificationDeletedUndo": "Annulla",
   "payingStatus": "Pagamento in corso…",
   "payWithWalletButton": "Paga con il wallet",
+  "nwcPayFailedInsufficientBalance": "Il tuo wallet non ha potuto pagare: saldo insufficiente. Paga questa fattura da un altro wallet o annulla l'operazione.",
+  "nwcPayFailedQuotaExceeded": "Il tuo wallet non ha potuto pagare: il limite di spesa di questa connessione è esaurito. Paga questa fattura da un altro wallet o annulla l'operazione.",
+  "nwcPayFailedRestricted": "Il tuo wallet ha rifiutato questo pagamento: la connessione non è autorizzata a farlo. Paga questa fattura da un altro wallet o annulla l'operazione.",
+  "nwcPayFailedPaymentFailed": "Il tuo wallet ha provato a pagare, ma il pagamento non è riuscito. Paga questa fattura da un altro wallet o annulla l'operazione.",
+  "nwcPayFailedTimeout": "Il tuo wallet non ha risposto in tempo. Controlla il pagamento lì prima di pagare questa fattura da un altro wallet, oppure annulla l'operazione.",
+  "nwcPayFailedOther": "Il tuo wallet non ha confermato questo pagamento. Controllalo lì prima di pagare questa fattura da un altro wallet, oppure annulla l'operazione.",
   "generatingInvoiceNwc": "Generazione fattura tramite NWC…",
   "unableToGenerateInvoice": "Impossibile generare la fattura automaticamente",
   "avatarIconLabel": "Icona avatar",
@@ -1427,5 +1433,14 @@
   "moveStepBackupNeeded": "Fai prima il backup: sono loro a spostare il tuo account.",
   "moveStepBackupAction": "Fai il backup ora",
   "moveOpenNewAddress": "Apri app.mostro.network",
-  "moveOpenFailed": "Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network/#/migrate."
+  "moveOpenFailed": "Impossibile aprire il nuovo indirizzo. Vai tu su app.mostro.network/#/migrate.",
+  "walkthroughImportLink": "Uso già Mostro: importa le mie parole",
+  "migrateTitle": "Importa il tuo account",
+  "migrateHeading": "Usi già Mostro?",
+  "migrateBody": "Porta qui il tuo account con le 12 parole segrete di cui hai fatto il backup. La tua reputazione viene con loro, e il nodo ti restituisce le tue operazioni.",
+  "migrateOldAddressNote": "Arrivi dal vecchio indirizzo web, mostro.network/app? Fai prima il backup delle parole lì, poi importale qui.",
+  "migrateImportButton": "Importa le mie parole",
+  "migrateStartFresh": "Sono nuovo su Mostro",
+  "migrateImporting": "Importazione dell'account…",
+  "migrateFirstRunNotSaved": "Il tuo account è importato, ma l'app non ha potuto salvare la fine della configurazione. Potresti rivedere l'introduzione."
 }

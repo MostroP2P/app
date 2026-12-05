@@ -20,6 +20,9 @@ import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 
 /// First-run walkthrough: six slides explaining Mostro.
 ///
+/// The first slide also offers "I already use Mostro", which leads to
+/// importing an existing account ([AppRoute.migrate], #958).
+///
 /// Shown once, while `firstRunComplete` is `false`. Done (last slide) and
 /// Skip (any other) lead to the node choice ([AppRoute.chooseNode]), which
 /// completes the first run — unless the app was opened from a node link to a
@@ -190,6 +193,23 @@ class _WalkthroughScreenState extends ConsumerState<WalkthroughScreen> {
                         label: l10n.skip,
                         onPressed: _finish,
                       ).withAutomationId(AutomationIds.walkthroughSkip),
+                    ),
+                    // Someone who already has an account imports it instead
+                    // (#958). Offered where the first run starts, the space
+                    // kept so the actions above never move.
+                    Visibility(
+                      visible: isFirst,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _SkipLink(
+                        label: l10n.walkthroughImportLink,
+                        // Not once Skip is leaving: its node choice would
+                        // race the import.
+                        onPressed: () {
+                          if (!_leaving) context.push(AppRoute.migrate);
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -382,7 +402,8 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-/// Skip, as a full-width text link with a 48 dp target (DS-CMP-6).
+/// Skip (or the import), as a full-width text link with a 48 dp target
+/// (DS-CMP-6).
 class _SkipLink extends StatelessWidget {
   const _SkipLink({required this.label, required this.onPressed});
 
@@ -404,7 +425,8 @@ class _SkipLink extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-      child: Text(label),
+      // One line, shrinking to fit (DS-TYP-7).
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
     );
   }
 }

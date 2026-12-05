@@ -604,6 +604,12 @@
   "notificationDeletedUndo": "Annuler",
   "payingStatus": "Paiement…",
   "payWithWalletButton": "Payer avec le portefeuille",
+  "nwcPayFailedInsufficientBalance": "Votre portefeuille n'a pas pu payer : solde insuffisant. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
+  "nwcPayFailedQuotaExceeded": "Votre portefeuille n'a pas pu payer : la limite de dépenses de cette connexion est atteinte. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
+  "nwcPayFailedRestricted": "Votre portefeuille a refusé ce paiement : la connexion n'est pas autorisée à l'effectuer. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
+  "nwcPayFailedPaymentFailed": "Votre portefeuille a tenté de payer, mais le paiement a échoué. Payez cette facture depuis un autre portefeuille ou annulez la transaction.",
+  "nwcPayFailedTimeout": "Votre portefeuille n'a pas répondu à temps. Vérifiez le paiement dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.",
+  "nwcPayFailedOther": "Votre portefeuille n'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.",
   "generatingInvoiceNwc": "Génération de la facture via NWC…",
   "unableToGenerateInvoice": "Impossible de générer la facture automatiquement",
   "avatarIconLabel": "Icône d'avatar",
@@ -1427,5 +1433,14 @@
   "moveStepBackupNeeded": "Sauvegardez-les d'abord : ce sont eux qui déplacent votre compte.",
   "moveStepBackupAction": "Sauvegarder maintenant",
   "moveOpenNewAddress": "Ouvrir app.mostro.network",
-  "moveOpenFailed": "Impossible d'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate."
+  "moveOpenFailed": "Impossible d'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate.",
+  "walkthroughImportLink": "J'utilise déjà Mostro : importer mes mots",
+  "migrateTitle": "Importer votre compte",
+  "migrateHeading": "Vous utilisez déjà Mostro ?",
+  "migrateBody": "Ramenez votre compte ici avec les 12 mots secrets que vous avez sauvegardés. Votre réputation les accompagne, et le nœud vous renvoie vos échanges.",
+  "migrateOldAddressNote": "Vous venez de l'ancienne adresse web, mostro.network/app ? Sauvegardez d'abord vos mots là-bas, puis importez-les ici.",
+  "migrateImportButton": "Importer mes mots",
+  "migrateStartFresh": "Je découvre Mostro",
+  "migrateImporting": "Importation de votre compte…",
+  "migrateFirstRunNotSaved": "Votre compte est importé, mais l'app n'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l'introduction."
 }

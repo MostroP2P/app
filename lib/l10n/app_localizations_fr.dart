@@ -2175,6 +2175,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payWithWalletButton => 'Payer avec le portefeuille';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Votre portefeuille n\'a pas pu payer : solde insuffisant. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Votre portefeuille n\'a pas pu payer : la limite de dépenses de cette connexion est atteinte. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Votre portefeuille a refusé ce paiement : la connexion n\'est pas autorisée à l\'effectuer. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Votre portefeuille a tenté de payer, mais le paiement a échoué. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Votre portefeuille n\'a pas répondu à temps. Vérifiez le paiement dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Votre portefeuille n\'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
   String get generatingInvoiceNwc => 'Génération de la facture via NWC…';
 
   @override
@@ -5361,4 +5385,35 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate.';
+
+  @override
+  String get walkthroughImportLink =>
+      'J\'utilise déjà Mostro : importer mes mots';
+
+  @override
+  String get migrateTitle => 'Importer votre compte';
+
+  @override
+  String get migrateHeading => 'Vous utilisez déjà Mostro ?';
+
+  @override
+  String get migrateBody =>
+      'Ramenez votre compte ici avec les 12 mots secrets que vous avez sauvegardés. Votre réputation les accompagne, et le nœud vous renvoie vos échanges.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Vous venez de l\'ancienne adresse web, mostro.network/app ? Sauvegardez d\'abord vos mots là-bas, puis importez-les ici.';
+
+  @override
+  String get migrateImportButton => 'Importer mes mots';
+
+  @override
+  String get migrateStartFresh => 'Je découvre Mostro';
+
+  @override
+  String get migrateImporting => 'Importation de votre compte…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Votre compte est importé, mais l\'app n\'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l\'introduction.';
 }

@@ -2179,6 +2179,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payWithWalletButton => 'Mit Wallet bezahlen';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Deine Wallet konnte nicht bezahlen: Guthaben reicht nicht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Deine Wallet konnte nicht bezahlen: Das Ausgabelimit dieser Verbindung ist aufgebraucht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Deine Wallet hat diese Zahlung abgelehnt: Die Verbindung darf sie nicht ausführen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Deine Wallet hat versucht zu bezahlen, aber die Zahlung ist fehlgeschlagen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Deine Wallet hat nicht rechtzeitig geantwortet. Prüfe die Zahlung dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Deine Wallet hat diese Zahlung nicht bestätigt. Prüfe sie dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.';
+
+  @override
   String get generatingInvoiceNwc => 'Rechnung wird über NWC erstellt…';
 
   @override
@@ -5357,4 +5381,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate.';
+
+  @override
+  String get walkthroughImportLink =>
+      'Ich nutze Mostro schon: meine Wörter importieren';
+
+  @override
+  String get migrateTitle => 'Konto importieren';
+
+  @override
+  String get migrateHeading => 'Du nutzt Mostro schon?';
+
+  @override
+  String get migrateBody =>
+      'Hol dein Konto mit den 12 geheimen Wörtern hierher, die du gesichert hast. Deine Reputation kommt mit, und der Node schickt dir deine Trades zurück.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Du kommst von der alten Webadresse, mostro.network/app? Sichere dort zuerst deine Wörter und importiere sie dann hier.';
+
+  @override
+  String get migrateImportButton => 'Meine Wörter importieren';
+
+  @override
+  String get migrateStartFresh => 'Ich bin neu bei Mostro';
+
+  @override
+  String get migrateImporting => 'Konto wird importiert…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal.';
 }

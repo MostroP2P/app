@@ -604,6 +604,12 @@
   "notificationDeletedUndo": "Rückgängig",
   "payingStatus": "Zahlung läuft…",
   "payWithWalletButton": "Mit Wallet bezahlen",
+  "nwcPayFailedInsufficientBalance": "Deine Wallet konnte nicht bezahlen: Guthaben reicht nicht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.",
+  "nwcPayFailedQuotaExceeded": "Deine Wallet konnte nicht bezahlen: Das Ausgabelimit dieser Verbindung ist aufgebraucht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.",
+  "nwcPayFailedRestricted": "Deine Wallet hat diese Zahlung abgelehnt: Die Verbindung darf sie nicht ausführen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.",
+  "nwcPayFailedPaymentFailed": "Deine Wallet hat versucht zu bezahlen, aber die Zahlung ist fehlgeschlagen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.",
+  "nwcPayFailedTimeout": "Deine Wallet hat nicht rechtzeitig geantwortet. Prüfe die Zahlung dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.",
+  "nwcPayFailedOther": "Deine Wallet hat diese Zahlung nicht bestätigt. Prüfe sie dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.",
   "generatingInvoiceNwc": "Rechnung wird über NWC erstellt…",
   "unableToGenerateInvoice": "Rechnung konnte nicht automatisch erstellt werden",
   "avatarIconLabel": "Avatar-Symbol",
@@ -1427,5 +1433,14 @@
   "moveStepBackupNeeded": "Sichere sie zuerst: mit ihnen ziehst du dein Konto um.",
   "moveStepBackupAction": "Jetzt sichern",
   "moveOpenNewAddress": "app.mostro.network öffnen",
-  "moveOpenFailed": "Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate."
+  "moveOpenFailed": "Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate.",
+  "walkthroughImportLink": "Ich nutze Mostro schon: meine Wörter importieren",
+  "migrateTitle": "Konto importieren",
+  "migrateHeading": "Du nutzt Mostro schon?",
+  "migrateBody": "Hol dein Konto mit den 12 geheimen Wörtern hierher, die du gesichert hast. Deine Reputation kommt mit, und der Node schickt dir deine Trades zurück.",
+  "migrateOldAddressNote": "Du kommst von der alten Webadresse, mostro.network/app? Sichere dort zuerst deine Wörter und importiere sie dann hier.",
+  "migrateImportButton": "Meine Wörter importieren",
+  "migrateStartFresh": "Ich bin neu bei Mostro",
+  "migrateImporting": "Konto wird importiert…",
+  "migrateFirstRunNotSaved": "Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal."
 }

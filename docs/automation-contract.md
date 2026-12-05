@@ -58,6 +58,7 @@ fails the build when an identifier is declared and attached to nothing.
 | `settings.mostro_node.pubkey` | The active daemon's full public key, where the visible subtitle is truncated. |
 | `wallet.connection` | `connected` or `disconnected`. |
 | `pay.invoice.text` | The hold invoice (`bolt11`), which is otherwise only drawn as a QR code or paid directly by the wallet. |
+| `pay.nwc.error` | Why the connected wallet did not pay the hold invoice, on the manual pay screen the seller fell back to (#955): `insufficient-balance`, `quota-exceeded`, `restricted`, `payment-failed` (the wallet answered with that NIP-47 code), `timeout` (it did not answer within the app's 30 s), or `other` (any other code or error). Present from the fallback until the screen leaves; absent when the wallet was never asked or paid. |
 | `pay.order_id` | The exact order ID behind the short one in the seller invoice screen's ID row (DS-CMP-22), in every state, including while its invoice is loading. |
 | `bond.invoice.text` | The anti-abuse bond bolt11 (`docs/ANTI_ABUSE_BOND.md`), otherwise only drawn as a QR code or paid by the wallet. |
 | `bond.order_id` | The exact order ID behind the short one in the pay-bond screen's ID row (DS-CMP-22), in every state. |

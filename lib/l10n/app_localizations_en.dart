@@ -2155,6 +2155,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payWithWalletButton => 'Pay with Wallet';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.';
+
+  @override
   String get generatingInvoiceNwc => 'Generating invoice via NWC…';
 
   @override
@@ -5298,4 +5322,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moveOpenFailed =>
       'Could not open the new address. Go to app.mostro.network/#/migrate yourself.';
+
+  @override
+  String get walkthroughImportLink => 'I already use Mostro: import my words';
+
+  @override
+  String get migrateTitle => 'Import your account';
+
+  @override
+  String get migrateHeading => 'Already using Mostro?';
+
+  @override
+  String get migrateBody =>
+      'Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.';
+
+  @override
+  String get migrateImportButton => 'Import my words';
+
+  @override
+  String get migrateStartFresh => 'I\'m new to Mostro';
+
+  @override
+  String get migrateImporting => 'Importing your account…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.';
 }

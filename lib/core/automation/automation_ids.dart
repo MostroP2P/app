@@ -317,6 +317,11 @@ class AutomationIds {
   static const String payNwc = 'pay.nwc';
   static const String payCancel = 'pay.cancel';
 
+  /// Readout: why the connected wallet did not pay, above the manual QR
+  /// the seller fell back to (#955): `insufficient-balance`,
+  /// `quota-exceeded`, `restricted`, `payment-failed`, `timeout`, `other`.
+  static const String payNwcError = 'pay.nwc.error';
+
   // Reputation portability (#674)
   static const String settingsReputation = 'settings.reputation';
   static const String reputationOpenImport = 'reputation.open_import';

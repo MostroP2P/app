@@ -3726,6 +3726,42 @@ abstract class AppLocalizations {
   /// **'Pay with Wallet'**
   String get payWithWalletButton;
 
+  /// Notice above the manual QR after the connected wallet answered INSUFFICIENT_BALANCE (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedInsufficientBalance;
+
+  /// Notice above the manual QR after the connected wallet answered QUOTA_EXCEEDED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedQuotaExceeded;
+
+  /// Notice above the manual QR after the connected wallet answered RESTRICTED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedRestricted;
+
+  /// Notice above the manual QR after the connected wallet answered PAYMENT_FAILED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedPaymentFailed;
+
+  /// Notice above the manual QR after the connected wallet did not answer in time (#955). It may still pay, so the seller is told to check it first.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.'**
+  String get nwcPayFailedTimeout;
+
+  /// Notice above the manual QR after the connected wallet failed for any other reason, including an answer that does not say whether it paid; it must not claim the payment did not happen (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.'**
+  String get nwcPayFailedOther;
+
   /// Status while auto-generating a Lightning invoice via NWC
   ///
   /// In en, this message translates to:
@@ -8669,6 +8705,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the new address. Go to app.mostro.network/#/migrate yourself.'**
   String get moveOpenFailed;
+
+  /// Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'I already use Mostro: import my words'**
+  String get walkthroughImportLink;
+
+  /// App bar title of the import screen (/migrate, #958).
+  ///
+  /// In en, this message translates to:
+  /// **'Import your account'**
+  String get migrateTitle;
+
+  /// Heading of the import screen, for someone who already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Already using Mostro?'**
+  String get migrateHeading;
+
+  /// Explains that importing the 12 words brings the account, reputation and trades.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.'**
+  String get migrateBody;
+
+  /// For users moving from the old web address; keep "mostro.network/app" verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.'**
+  String get migrateOldAddressNote;
+
+  /// Primary button: opens the 12-word import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Import my words'**
+  String get migrateImportButton;
+
+  /// Link back to the first-run walkthrough for a new user.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m new to Mostro'**
+  String get migrateStartFresh;
+
+  /// Shown while the import runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing your account…'**
+  String get migrateImporting;
+
+  /// Snackbar: the import worked but the first-run flag was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.'**
+  String get migrateFirstRunNotSaved;
 }
 
 class _AppLocalizationsDelegate
