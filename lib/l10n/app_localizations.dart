@@ -4512,6 +4512,24 @@ abstract class AppLocalizations {
   /// **'22 May 2010: 10,000 BTC for two pizzas. Hope they were good.'**
   String get easterEggPizzaDay;
 
+  /// Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!'**
+  String get easterEggChristmasEve;
+
+  /// Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa
+  ///
+  /// In en, this message translates to:
+  /// **'Merry Christmas! Peer to peer, from Mostro to you.'**
+  String get easterEggChristmas;
+
+  /// Easter egg shown when the mascot is tapped on 1 January, New Year's Day, when it raises a glass
+  ///
+  /// In en, this message translates to:
+  /// **'Happy New Year! A new year of trading with nobody\'s permission.'**
+  String get easterEggNewYear;
+
   /// Uppercase header of the Application group on settings
   ///
   /// In en, this message translates to:

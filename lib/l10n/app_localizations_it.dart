@@ -2690,6 +2690,18 @@ class AppLocalizationsIt extends AppLocalizations {
       '22 maggio 2010: 10.000 BTC per due pizze. Speriamo fossero buone.';
 
   @override
+  String get easterEggChristmasEve =>
+      'Vigilia di Natale: l\'albero è pronto e il libro degli ordini resta aperto. Buona vigilia!';
+
+  @override
+  String get easterEggChristmas =>
+      'Buon Natale! Da pari a pari, da Mostro per te.';
+
+  @override
+  String get easterEggNewYear =>
+      'Felice anno nuovo! Un altro anno di scambi senza il permesso di nessuno.';
+
+  @override
   String get settingsGroupApp => 'Applicazione';
 
   @override

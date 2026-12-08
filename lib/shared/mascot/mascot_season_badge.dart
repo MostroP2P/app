@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/mascot/mostro_mood.dart';
 
-/// The badge Mostro wears on one of the three dates Bitcoin remembers.
+/// The badge Mostro wears on a date it dresses up for ([MostroSeason]).
 ///
 /// Must be a child of a [Stack] sized to the mascot: it returns a
 /// [Positioned] placed against that box. The offsets are tuned to the
@@ -14,12 +14,17 @@ class MascotSeasonBadge extends StatelessWidget {
     super.key,
     required this.season,
     required this.mascotHeight,
+    this.scale = 1,
   });
 
   final MostroSeason season;
 
   /// Height of the mascot this badge rides on; everything scales off it.
   final double mascotHeight;
+
+  /// Multiplies the badge's size; the placement stays anchored to the
+  /// mascot. The header asks for [headerBadgeScale].
+  final double scale;
 
   /// The artwork is 199 × 288, and the badge is placed against that box.
   static const double mascotAspect = 199 / 288;
@@ -31,7 +36,7 @@ class MascotSeasonBadge extends StatelessWidget {
 
     final height = mascotHeight;
     final width = height * mascotAspect;
-    final size = height * 0.38;
+    final size = height * 0.38 * scale;
 
     // The pumpkin is a hat, so it sits on the skull: in this artwork the head
     // fills the upper half and its crown is just right of centre. The rest
@@ -49,6 +54,19 @@ class MascotSeasonBadge extends StatelessWidget {
   }
 }
 
+/// How much bigger [season]'s badge is drawn on the header mascot. The
+/// holiday badges are 20 % bigger there, where the mascot is small; the
+/// Bitcoin dates and the drawer's big mascot keep the plain size.
+double headerBadgeScale(MostroSeason season) => switch (season) {
+  MostroSeason.christmasEve ||
+  MostroSeason.christmas ||
+  MostroSeason.newYear => 1.2,
+  MostroSeason.whitepaper ||
+  MostroSeason.genesis ||
+  MostroSeason.pizzaDay ||
+  MostroSeason.none => 1,
+};
+
 /// What Mostro has to say when tapped on [season], or null on an ordinary
 /// day.
 ///
@@ -59,5 +77,8 @@ String? seasonMessage(AppLocalizations l10n, MostroSeason season) =>
       MostroSeason.whitepaper => l10n.easterEggWhitepaper,
       MostroSeason.genesis => l10n.easterEggGenesis,
       MostroSeason.pizzaDay => l10n.easterEggPizzaDay,
+      MostroSeason.christmasEve => l10n.easterEggChristmasEve,
+      MostroSeason.christmas => l10n.easterEggChristmas,
+      MostroSeason.newYear => l10n.easterEggNewYear,
       MostroSeason.none => null,
     };
