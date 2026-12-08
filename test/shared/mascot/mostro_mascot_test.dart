@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/l10n/app_localizations_en.dart';
+import 'package:mostro/shared/mascot/mascot_season_badge.dart';
 import 'package:mostro/shared/mascot/mostro_mascot.dart';
 import 'package:mostro/shared/mascot/mostro_mood.dart';
 
@@ -67,6 +68,10 @@ String _artwork(WidgetTester tester) {
   );
   return (image.image as AssetImage).assetName;
 }
+
+/// The font size [emoji] is drawn at: the badge's size.
+double? _badgeSize(WidgetTester tester, String emoji) =>
+    tester.widget<Text>(find.text(emoji)).style?.fontSize;
 
 Future<void> _tap(WidgetTester tester) async {
   await tester.tap(find.byType(MostroMascot));
@@ -254,6 +259,7 @@ void main() {
         );
 
         expect(find.text('🍕'), findsOneWidget);
+        expect(_badgeSize(tester, '🍕'), closeTo(40 * 0.38, 1e-9));
 
         await _tap(tester);
         await tester.pump(const Duration(milliseconds: 300));
@@ -272,10 +278,17 @@ void main() {
         await withClock(Clock.fixed(date), () async {
           await _pump(
             tester,
-            const MostroMascot(height: 40, interactive: true),
+            const MostroMascot(
+              height: 40,
+              interactive: true,
+              enlargeHolidayBadge: true,
+            ),
           );
 
           expect(find.text(emoji), findsOneWidget);
+          // The holiday badges are 20 % bigger in the header than the
+          // Bitcoin ones (the drawer keeps them all the same size).
+          expect(_badgeSize(tester, emoji), closeTo(40 * 0.38 * 1.2, 1e-9));
 
           await _tap(tester);
           await tester.pump(const Duration(milliseconds: 300));
@@ -284,6 +297,35 @@ void main() {
         });
       });
     }
+
+    testWidgets('keeps the holiday badge at its plain size on a mascot '
+        'outside the header', (tester) async {
+      await withClock(Clock.fixed(DateTime(2026, 12, 25, 9)), () async {
+        await _pump(tester, const MostroMascot(height: 40));
+
+        expect(_badgeSize(tester, '🎅'), closeTo(40 * 0.38, 1e-9));
+      });
+    });
+
+    testWidgets('keeps the holiday badge at its plain size in the drawer',
+        (tester) async {
+      await _pump(
+        tester,
+        const SizedBox(
+          height: 100,
+          child: Stack(
+            children: [
+              MascotSeasonBadge(
+                season: MostroSeason.christmas,
+                mascotHeight: 100,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(_badgeSize(tester, '🎅'), closeTo(100 * 0.38, 1e-9));
+    });
 
     testWidgets('says it once per streak, not once per tap', (tester) async {
       await withClock(Clock.fixed(DateTime(2026, 5, 22, 9)), () async {

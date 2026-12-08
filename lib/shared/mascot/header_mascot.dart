@@ -151,6 +151,7 @@ class _HeaderMascotState extends ConsumerState<HeaderMascot> {
       height: HeaderMascot.height,
       mood: mood,
       interactive: true,
+      enlargeHolidayBadge: true,
     );
   }
 }
