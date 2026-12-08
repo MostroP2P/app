@@ -88,7 +88,7 @@ pub const TRUSTED_MOSTRO_NODES: &[TrustedNodeConfig] = &[
         region: "🇲🇽 México",
     },
     TrustedNodeConfig {
-        pubkey: "fd3db6deffb739f806026e81d1c8d99cc245a3f386acbbaba8dc983710c7e81a",
+        pubkey: "5ec475cf67a53e2f4fb67731777ef99e69ee891b3a970dab2171d7a0903420b2",
         region: "🇵🇾 Paraguay",
     },
     TrustedNodeConfig {
