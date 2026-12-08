@@ -88,6 +88,10 @@ pub const TRUSTED_MOSTRO_NODES: &[TrustedNodeConfig] = &[
         region: "🇲🇽 México",
     },
     TrustedNodeConfig {
+        pubkey: "fd3db6deffb739f806026e81d1c8d99cc245a3f386acbbaba8dc983710c7e81a",
+        region: "🇵🇾 Paraguay",
+    },
+    TrustedNodeConfig {
         pubkey: DEFAULT_MOSTRO_PUBKEY,
         region: "🌐",
     },
