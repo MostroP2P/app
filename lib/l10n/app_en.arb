@@ -3451,6 +3451,18 @@
   "@easterEggPizzaDay": {
     "description": "Easter egg shown when the mascot is tapped on 22 May, Bitcoin Pizza Day"
   },
+  "easterEggChristmasEve": "Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!",
+  "@easterEggChristmasEve": {
+    "description": "Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree"
+  },
+  "easterEggChristmas": "Merry Christmas! Peer to peer, from Mostro to you.",
+  "@easterEggChristmas": {
+    "description": "Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa"
+  },
+  "easterEggNewYear": "Happy New Year! A new year of trading with nobody's permission.",
+  "@easterEggNewYear": {
+    "description": "Easter egg shown when the mascot is tapped on 1 January, New Year's Day, when it raises a glass"
+  },
   "settingsGroupApp": "Application",
   "@settingsGroupApp": {
     "description": "Uppercase header of the Application group on settings"

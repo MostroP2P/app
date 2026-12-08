@@ -262,6 +262,29 @@ void main() {
       });
     });
 
+    for (final (name, date, emoji, message) in [
+      ('Christmas Eve', DateTime(2026, 12, 24, 20), '🎄',
+          en.easterEggChristmasEve),
+      ('Christmas', DateTime(2026, 12, 25, 9), '🎅', en.easterEggChristmas),
+      ('New Year', DateTime(2027, 1, 1, 0, 5), '🥂', en.easterEggNewYear),
+    ]) {
+      testWidgets('wears $emoji on $name and wishes it', (tester) async {
+        await withClock(Clock.fixed(date), () async {
+          await _pump(
+            tester,
+            const MostroMascot(height: 40, interactive: true),
+          );
+
+          expect(find.text(emoji), findsOneWidget);
+
+          await _tap(tester);
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(find.text(message), findsOneWidget);
+        });
+      });
+    }
+
     testWidgets('says it once per streak, not once per tap', (tester) async {
       await withClock(Clock.fixed(DateTime(2026, 5, 22, 9)), () async {
         await _pump(

@@ -18,6 +18,16 @@ void main() {
       expect(seasonOn(DateTime(2008, 5, 22)), MostroSeason.pizzaDay);
     });
 
+    test('keeps the holidays, which are not Bitcoin\'s', () {
+      expect(seasonOn(DateTime(2026, 12, 24)), MostroSeason.christmasEve);
+      expect(seasonOn(DateTime(2026, 12, 25)), MostroSeason.christmas);
+      expect(seasonOn(DateTime(2027, 1, 1)), MostroSeason.newYear);
+      expect(seasonOn(DateTime(2026, 12, 23)), MostroSeason.none);
+      expect(seasonOn(DateTime(2026, 12, 26)), MostroSeason.none);
+      expect(seasonOn(DateTime(2026, 12, 31)), MostroSeason.none);
+      expect(seasonOn(DateTime(2027, 1, 2)), MostroSeason.none);
+    });
+
     test('leaves every other day alone', () {
       expect(seasonOn(DateTime(2026, 10, 30)), MostroSeason.none);
       expect(seasonOn(DateTime(2026, 11, 1)), MostroSeason.none);
@@ -40,6 +50,15 @@ void main() {
       expect(parseSeason('pizzaDay'), MostroSeason.pizzaDay);
       expect(parseSeason('pizza_day'), MostroSeason.pizzaDay);
       expect(parseSeason('pizza-day'), MostroSeason.pizzaDay);
+      expect(parseSeason('christmasEve'), MostroSeason.christmasEve);
+      expect(parseSeason('christmas-eve'), MostroSeason.christmasEve);
+      expect(parseSeason('nochebuena'), MostroSeason.christmasEve);
+      expect(parseSeason('christmas'), MostroSeason.christmas);
+      expect(parseSeason('xmas'), MostroSeason.christmas);
+      expect(parseSeason('navidad'), MostroSeason.christmas);
+      expect(parseSeason('newYear'), MostroSeason.newYear);
+      expect(parseSeason('new-year'), MostroSeason.newYear);
+      expect(parseSeason('new_year'), MostroSeason.newYear);
     });
 
     test('names an ordinary day too, so a badge can be checked off', () {
@@ -126,6 +145,9 @@ void main() {
       expect(seasonEmoji(MostroSeason.whitepaper), '🎃');
       expect(seasonEmoji(MostroSeason.genesis), '📰');
       expect(seasonEmoji(MostroSeason.pizzaDay), '🍕');
+      expect(seasonEmoji(MostroSeason.christmasEve), '🎄');
+      expect(seasonEmoji(MostroSeason.christmas), '🎅');
+      expect(seasonEmoji(MostroSeason.newYear), '🥂');
       expect(seasonEmoji(MostroSeason.none), isNull);
     });
   });

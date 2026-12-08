@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/mascot/mostro_mood.dart';
 
-/// The badge Mostro wears on one of the three dates Bitcoin remembers.
+/// The badge Mostro wears on a date it dresses up for ([MostroSeason]).
 ///
 /// Must be a child of a [Stack] sized to the mascot: it returns a
 /// [Positioned] placed against that box. The offsets are tuned to the
@@ -59,5 +59,8 @@ String? seasonMessage(AppLocalizations l10n, MostroSeason season) =>
       MostroSeason.whitepaper => l10n.easterEggWhitepaper,
       MostroSeason.genesis => l10n.easterEggGenesis,
       MostroSeason.pizzaDay => l10n.easterEggPizzaDay,
+      MostroSeason.christmasEve => l10n.easterEggChristmasEve,
+      MostroSeason.christmas => l10n.easterEggChristmas,
+      MostroSeason.newYear => l10n.easterEggNewYear,
       MostroSeason.none => null,
     };
