@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
-import 'package:mostro/core/backup_palette.dart';
 import 'package:mostro/core/services/identity_service.dart'
     show IdentityNotSaved;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
