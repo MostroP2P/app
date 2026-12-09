@@ -7,6 +7,7 @@ import 'package:mostro/features/cashu/screens/cashu_wallet_screen.dart';
 import 'package:mostro/features/cashu/screens/lock_escrow_screen.dart';
 import 'package:mostro/features/home/screens/home_screen.dart';
 import 'package:mostro/features/migration/screens/migrate_screen.dart';
+import 'package:mostro/features/migration/screens/move_account_screen.dart';
 import 'package:mostro/features/notifications/screens/notifications_screen.dart';
 import 'package:mostro/features/order/screens/add_lightning_invoice_screen.dart';
 import 'package:mostro/features/order/screens/add_order_screen.dart';
@@ -72,6 +73,9 @@ abstract final class AppRoute {
   static const chatList = '/chat_list';
   static const chatRoom = '/chat_room/:orderId';
   static const keyManagement = '/key_management';
+
+  /// The guided move off the old web address (#958), offered only there.
+  static const moveAccount = '/move_account';
 
   /// Account with its import dialog open (#958).
   static const keyManagementImport = '$keyManagement?$importParameter=1';
@@ -312,6 +316,10 @@ final GoRouter appRouter = GoRouter(
               ),
         ),
         _onHome(AppRoute.settings, builder: (_, __) => const SettingsScreen()),
+        _onHome(
+          AppRoute.moveAccount,
+          builder: (_, __) => const MoveAccountScreen(),
+        ),
         _onHome(
           AppRoute.importReputation,
           builder: (_, __) => const ImportReputationScreen(),

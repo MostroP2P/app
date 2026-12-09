@@ -5334,6 +5334,108 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get moveBannerTitle => 'Mostro a une nouvelle adresse';
+
+  @override
+  String get moveBannerBody =>
+      'L\'app web est désormais sur app.mostro.network, une adresse à elle qui protège mieux vos mots. Déplacez-y votre compte.';
+
+  @override
+  String get moveBannerNotNow => 'Plus tard';
+
+  @override
+  String get moveBannerAction => 'Déplacer mon compte';
+
+  @override
+  String get moveScreenTitle => 'Passer à la nouvelle adresse';
+
+  @override
+  String get moveScreenIntro =>
+      'L\'app web déménage sur app.mostro.network. Ce navigateur garde votre compte ici, et la nouvelle adresse démarre vide : vos 12 mots y emmènent votre compte.';
+
+  @override
+  String get moveStepTradesTitle => 'Transactions en cours';
+
+  @override
+  String get moveStepTradesNone => 'Aucune transaction en cours.';
+
+  @override
+  String moveStepTradesSome(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString transactions ne sont pas terminées.',
+      one: '1 transaction n\'est pas terminée.',
+    );
+    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
+  }
+
+  @override
+  String get moveStepTradesUnknown =>
+      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
+
+  @override
+  String moveStepTradesSomePrivate(int count) {
+    final intl.NumberFormat countNumberFormat = intl
+        .NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString transactions ne sont pas terminées.',
+      one: '1 transaction n\'est pas terminée.',
+    );
+    return '$_temp0 Les transactions faites en mode confidentialité totale ne reviennent pas avec vos mots : terminez-les ici d\'abord, sinon elles sont perdues.';
+  }
+
+  @override
+  String get moveStepTradesUnknownPrivate =>
+      'Impossible de vérifier vos transactions. Les transactions faites en mode confidentialité totale ne reviennent pas avec vos mots : terminez ici d\'abord celles que vous avez, sinon elles sont perdues.';
+
+  @override
+  String get moveStepFundsTitle => 'Paiements et ecash';
+
+  @override
+  String get moveStepFundsNone => 'Rien ne reste derrière.';
+
+  @override
+  String get moveStepFundsSome =>
+      'Vous avez un paiement de dépôt à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
+
+  @override
+  String get moveStepFundsUnknown =>
+      'Impossible de vérifier les paiements de dépôt ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
+
+  @override
+  String get moveStepFundsAcknowledge => 'Je comprends qu\'ils seront perdus';
+
+  @override
+  String get moveStepBackupTitle => 'Vos 12 mots';
+
+  @override
+  String get moveStepBackupDone =>
+      'Sauvegardés. Gardez-les à portée : vous les saisirez sur la nouvelle adresse.';
+
+  @override
+  String get moveStepBackupNeeded =>
+      'Sauvegardez-les d\'abord : ce sont eux qui déplacent votre compte.';
+
+  @override
+  String get moveStepBackupAction => 'Sauvegarder maintenant';
+
+  @override
+  String get moveOpenNewAddress => 'Ouvrir app.mostro.network';
+
+  @override
+  String get moveOpenFailed =>
+      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate.';
+
+  @override
   String get walkthroughImportLink =>
       'J\'utilise déjà Mostro : importer mes mots';
 

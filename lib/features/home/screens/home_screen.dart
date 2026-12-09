@@ -16,6 +16,8 @@ import 'package:mostro/features/home/widgets/order_list_empty.dart';
 import 'package:mostro/features/home/widgets/order_sort_sheet.dart';
 import 'package:mostro/features/home/widgets/side_swipe.dart';
 import 'package:mostro/features/install/widgets/pwa_install_card.dart';
+import 'package:mostro/features/migration/models/web_origin.dart';
+import 'package:mostro/features/migration/widgets/move_banner.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/add_order_button.dart';
 import 'package:mostro/shared/widgets/bottom_nav_bar.dart';
@@ -115,44 +117,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     // ── Main content column ───────────────────────────────────────────────────
-    final mainContent = Column(
-      children: [
-        TabAppBar(
-          onMenuTap: isDesktop ? null : _toggleDrawer,
-          // Mostro shuffles while the book keeps the user waiting.
-          waiting: book.isLoading,
-        ),
-        // Offered once the book has loaded: never before the user has seen
-        // the app work (#778). Nothing at all off web and in the installed app.
-        if (book.hasValue) const PwaInstallCard(),
-        _SideTabs(palette: pal, selected: orderType, onSelected: selectSide),
-        _FilterRow(
-          palette: pal,
-          count: filteredOrders.length,
-          sort: sort,
-          activeFilters: activeFilters,
-          // Loading or failed: there is no book yet to count or to sort.
-          showsOrders: book.hasValue,
-        ),
-        Expanded(
-          // A horizontal swipe over the book flips Buy / Sell like the tabs.
-          child: SideSwipe(
-            current: orderType,
-            onChanged: selectSide,
-            child: AnimatedSwitcher(
-              duration: _switchDuration,
-              layoutBuilder:
-                  (current, previous) => Stack(
-                    fit: StackFit.expand,
-                    children: [...previous, if (current != null) current],
+    // The book's height bounds the move banner: it shares this fixed header
+    // with the app bar, the tabs and the filter row (#958).
+    final mainContent = LayoutBuilder(
+      builder:
+          (context, constraints) => Column(
+            children: [
+              TabAppBar(
+                onMenuTap: isDesktop ? null : _toggleDrawer,
+                // Mostro shuffles while the book keeps the user waiting.
+                waiting: book.isLoading,
+              ),
+              // Offered once the book has loaded: never before the user has
+              // seen the app work (#778). Nothing at all off web and in the
+              // installed app. On the old web address the move comes first,
+              // and installing the app from there would only tie it to the
+              // address being left (#958).
+              if (book.hasValue)
+                ref.watch(onOldWebOriginProvider)
+                    ? MoveBanner(bookHeight: constraints.maxHeight)
+                    : const PwaInstallCard(),
+              _SideTabs(
+                palette: pal,
+                selected: orderType,
+                onSelected: selectSide,
+              ),
+              _FilterRow(
+                palette: pal,
+                count: filteredOrders.length,
+                sort: sort,
+                activeFilters: activeFilters,
+                // Loading or failed: there is no book yet to count or to sort.
+                showsOrders: book.hasValue,
+              ),
+              Expanded(
+                // A horizontal swipe over the book flips Buy / Sell like the tabs.
+                child: SideSwipe(
+                  current: orderType,
+                  onChanged: selectSide,
+                  child: AnimatedSwitcher(
+                    duration: _switchDuration,
+                    layoutBuilder:
+                        (current, previous) => Stack(
+                          fit: StackFit.expand,
+                          children: [...previous, if (current != null) current],
+                        ),
+                    // Keyed by side only: a book update within the same tab rebuilds
+                    // the list in place instead of fading it.
+                    child: KeyedSubtree(
+                      key: ValueKey(orderType),
+                      child: orders,
+                    ),
                   ),
-              // Keyed by side only: a book update within the same tab rebuilds
-              // the list in place instead of fading it.
-              child: KeyedSubtree(key: ValueKey(orderType), child: orders),
-            ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
     );
 
     // ── Scaffold layout ───────────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/core/settings_palette.dart';
+import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/install/providers/pwa_install_provider.dart';
 import 'package:mostro/features/install/widgets/pwa_install_action.dart';
 import 'package:mostro/features/about/screens/about_screen.dart'
@@ -93,13 +94,26 @@ class SettingsScreen extends ConsumerWidget {
                       currencies: fiatCurrenciesProvider,
                       selected: settings.defaultFiatCode,
                       onSelect:
-                          ref.read(settingsProvider.notifier).setDefaultFiatCode,
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setDefaultFiatCode,
                     ),
               ),
               _notificationsRow(context, ref, l10n),
+              // On the old web address only: the way to the move that stays
+              // while the order book's card is put off (#958).
+              if (ref.watch(onOldWebOriginProvider))
+                SettingsRow(
+                  icon: Icons.move_up_rounded,
+                  label: l10n.moveScreenTitle,
+                  onTap: () => context.push(AppRoute.moveAccount),
+                )
               // Web only, while the browser can install the app: for whoever
-              // answered "Not now" on the order book's card (#778).
-              if (ref.watch(pwaInstallProvider.select((s) => s.canInstall)))
+              // answered "Not now" on the order book's card (#778). Not on
+              // the old address, which the app is leaving.
+              else if (ref.watch(
+                pwaInstallProvider.select((s) => s.canInstall),
+              ))
                 SettingsRow(
                   icon: Icons.install_mobile_outlined,
                   label: l10n.pwaInstallSettingTitle,
