@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/services/identity_service.dart'
-    show IdentityNotSaved;
+    show IdentityNotSaved, PreviousIdentityNotReloaded;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
@@ -99,50 +99,32 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
   }
 
   /// Forget the account here, once the user confirms it works on the new
-  /// address — which this origin cannot see for itself.
-  void _confirmForget() {
-    final l10n = AppLocalizations.of(context);
-    showMostroDialog<void>(
-      context: context,
-      builder:
-          (dialogContext) => MostroDialog(
-            title: l10n.moveForgetDialogTitle,
-            body: l10n.moveForgetDialogBody,
-            secondary: ModalAction(
-              label: l10n.cancel,
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-            primary: ModalAction(
-              label: l10n.moveForgetConfirm,
-              tone: ModalTone.destructive,
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _forget();
-              },
-            ),
-          ),
-    );
-  }
-
-  Future<void> _forget() async {
+  /// address — which this origin cannot see for itself. The dialog stays
+  /// open, its answer busy, until the replacement ends (DS-CMP-2).
+  Future<void> _confirmForget() async {
+    if (!ref.read(onOldWebOriginProvider)) return;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final l10n = AppLocalizations.of(context);
-    try {
-      await ref.read(forgetAccountProvider)(container).run();
-    } on IdentityNotSaved catch (e) {
-      // Half done: the screen stays, and a retry writes it again.
-      debugPrint('[migrate] account forgotten but not saved: $e');
-      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetNotSaved)));
-      return;
-    } catch (e) {
-      debugPrint('[migrate] account not forgotten: $e');
-      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetFailed)));
+    final outcome = await showMostroDialog<_ForgetOutcome>(
+      context: context,
+      builder:
+          (_) => _ForgetDialog(
+            forget: () => ref.read(forgetAccountProvider)(container).run(),
+          ),
+    );
+    if (outcome == null) return;
+    final error = outcome.error;
+    if (error == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetDone)));
+      router.go(AppRoute.home);
       return;
     }
-    messenger.showSnackBar(SnackBar(content: Text(l10n.moveForgetDone)));
-    router.go(AppRoute.home);
+    debugPrint('[migrate] account not forgotten: $error');
+    messenger.showSnackBar(
+      SnackBar(content: Text(_forgetFailureMessage(l10n, error))),
+    );
   }
 
   @override
@@ -233,7 +215,9 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
                       ),
                       // Once the move can be made at all: forgetting asks
                       // for the same backup and acknowledgement first.
-                      if (list.canOpenNewAddress && !reading) ...[
+                      if (list.canOpenNewAddress &&
+                          !reading &&
+                          ref.watch(onOldWebOriginProvider)) ...[
                         const SizedBox(height: 4),
                         TextButton(
                           onPressed: _confirmForget,
@@ -460,6 +444,74 @@ class _BackupStep extends StatelessWidget {
                   child: Text(l10n.moveStepBackupAction),
                 ),
               ),
+    );
+  }
+}
+
+/// What the forgetting ended in; `error` is null when it went through.
+class _ForgetOutcome {
+  const _ForgetOutcome([this.error]);
+
+  final Object? error;
+}
+
+/// The words a failed forgetting is told in. Each says what is left: a
+/// refusal changed nothing; the other two did change something.
+String _forgetFailureMessage(
+  AppLocalizations l10n,
+  Object error,
+) => switch (error) {
+  // Half done: the screen stays, and a retry writes it again.
+  IdentityNotSaved() => l10n.moveForgetNotSaved,
+  // The old account is off the session and could not be loaded back.
+  PreviousIdentityNotReloaded() => l10n.identitySwapPreviousNotReloadedMessage,
+  _ => l10n.moveForgetFailed,
+};
+
+/// The confirmation, kept open with its answer busy while the account is
+/// replaced, so it cannot be started twice; it closes with the outcome.
+class _ForgetDialog extends StatefulWidget {
+  const _ForgetDialog({required this.forget});
+
+  final Future<void> Function() forget;
+
+  @override
+  State<_ForgetDialog> createState() => _ForgetDialogState();
+}
+
+class _ForgetDialogState extends State<_ForgetDialog> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    setState(() => _busy = true);
+    Object? error;
+    try {
+      await widget.forget();
+    } catch (e) {
+      error = e;
+    }
+    if (mounted) Navigator.pop(context, _ForgetOutcome(error));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: !_busy,
+      child: MostroDialog(
+        title: l10n.moveForgetDialogTitle,
+        body: l10n.moveForgetDialogBody,
+        secondary: ModalAction(
+          label: l10n.cancel,
+          onPressed: _busy ? null : () => Navigator.pop(context),
+        ),
+        primary: ModalAction(
+          label: l10n.moveForgetConfirm,
+          tone: ModalTone.destructive,
+          busy: _busy,
+          onPressed: _busy ? null : _run,
+        ),
+      ),
     );
   }
 }

@@ -5425,7 +5425,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Doe dit pas als je account werkt op app.mostro.network: je hebt daar je woorden geïmporteerd en je trades zijn terug. Deze browser wist dan je woorden, trades en chats op dit adres en begint er een leeg account voor in de plaats.';
 
   @override
-  String get moveForgetConfirm => 'Vergeten';
+  String get moveForgetConfirm => 'Mijn account in deze browser vergeten';
 
   @override
   String get moveForgetDone => 'Je account is in deze browser vergeten.';

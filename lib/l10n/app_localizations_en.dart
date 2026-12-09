@@ -5383,7 +5383,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.';
 
   @override
-  String get moveForgetConfirm => 'Forget it';
+  String get moveForgetConfirm => 'Forget my account in this browser';
 
   @override
   String get moveForgetDone => 'Your account is forgotten in this browser.';

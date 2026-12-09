@@ -5647,9 +5647,9 @@
   "@moveForgetDialogBody": {
     "description": "Confirmation dialog body; keep app.mostro.network verbatim."
   },
-  "moveForgetConfirm": "Forget it",
+  "moveForgetConfirm": "Forget my account in this browser",
   "@moveForgetConfirm": {
-    "description": "Destructive confirm button."
+    "description": "Destructive confirm button. Same wording as moveForgetLink, the action that opens the dialog (DS-CMP-26)."
   },
   "moveForgetDone": "Your account is forgotten in this browser.",
   "@moveForgetDone": {

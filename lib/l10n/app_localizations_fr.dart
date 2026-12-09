@@ -5443,10 +5443,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveForgetDialogBody =>
-      'Ne le faites qu\'une fois votre compte fonctionnel sur app.mostro.network : vous y avez importé vos mots et vos échanges sont revenus. Ce navigateur supprime alors vos mots, échanges et discussions à cette adresse, et démarre un compte vide à la place.';
+      'Ne le faites qu\'une fois votre compte fonctionnel sur app.mostro.network : vous y avez importé vos mots et vos transactions sont revenues. Ce navigateur supprime alors vos mots, transactions et discussions à cette adresse, et démarre un compte vide à la place.';
 
   @override
-  String get moveForgetConfirm => 'L\'oublier';
+  String get moveForgetConfirm => 'Oublier mon compte dans ce navigateur';
 
   @override
   String get moveForgetDone => 'Votre compte est oublié dans ce navigateur.';

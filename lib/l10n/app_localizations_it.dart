@@ -5428,10 +5428,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moveForgetDialogBody =>
-      'Fallo solo quando il tuo account funziona su app.mostro.network: lì hai importato le parole e i tuoi scambi sono tornati. Questo browser elimina allora parole, scambi e chat a questo indirizzo, e avvia al loro posto un account vuoto.';
+      'Fallo solo quando il tuo account funziona su app.mostro.network: lì hai importato le parole e le tue operazioni sono tornate. Questo browser elimina allora parole, operazioni e chat a questo indirizzo, e avvia al loro posto un account vuoto.';
 
   @override
-  String get moveForgetConfirm => 'Dimenticalo';
+  String get moveForgetConfirm => 'Dimentica il mio account in questo browser';
 
   @override
   String get moveForgetDone =>

@@ -8802,10 +8802,10 @@ abstract class AppLocalizations {
   /// **'Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.'**
   String get moveForgetDialogBody;
 
-  /// Destructive confirm button.
+  /// Destructive confirm button. Same wording as moveForgetLink, the action that opens the dialog (DS-CMP-26).
   ///
   /// In en, this message translates to:
-  /// **'Forget it'**
+  /// **'Forget my account in this browser'**
   String get moveForgetConfirm;
 
   /// Snackbar after the account was forgotten.
