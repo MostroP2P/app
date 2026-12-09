@@ -4,6 +4,33 @@ All notable changes to Mostro are documented here, newest first. This file is
 written by the release workflow (docs/RELEASING.md) — do not edit it by hand.
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.1.4] - 2026-12-09
+
+### ✨ Features
+
+- **migrate:** forget the account on the old web address once moved (#958) ([#965](https://github.com/MostroP2P/app/pull/965)) by @grunch
+- **migrate:** guide the move off the old web address (#958) ([#964](https://github.com/MostroP2P/app/pull/964)) by @grunch
+- show a notice when a newer release is out ([#959](https://github.com/MostroP2P/app/pull/959)) by @Catrya
+- **mascot:** dress up for Christmas Eve, Christmas and New Year ([#972](https://github.com/MostroP2P/app/pull/972)) by @grunch
+- **nodes:** add Mostro Paraguay to the trusted registry ([#971](https://github.com/MostroP2P/app/pull/971)) by @grunch
+- **migrate:** import an existing account to end the first run (#958) ([#963](https://github.com/MostroP2P/app/pull/963)) by @grunch
+- **deep-links:** node link that opens a trusted Mostro node, never an untrusted one ([#950](https://github.com/MostroP2P/app/pull/950)) by @grunch
+
+### 🐛 Bug Fixes
+
+- **orders:** close a take whose bond lapsed when the daemon refuses its cancel ([#967](https://github.com/MostroP2P/app/pull/967)) by @grunch
+- **nodes:** use the Mostro Paraguay daemon key ([#973](https://github.com/MostroP2P/app/pull/973)) by @grunch
+- **nwc:** say why the wallet did not pay before the manual QR ([#968](https://github.com/MostroP2P/app/pull/968)) by @grunch
+- **nwc:** put the invoice readouts on nodes that have a size ([#961](https://github.com/MostroP2P/app/pull/961)) by @grunch
+
+### 👷 Build & CI
+
+- **web:** build the web app for app.mostro.network too (#958) ([#960](https://github.com/MostroP2P/app/pull/960)) by @grunch
+
+### 🧹 Chores
+
+- ignore Python __pycache__ directories ([#974](https://github.com/MostroP2P/app/pull/974)) by @grunch
+
 ## [2.1.3] - 2026-11-17
 
 ### ✨ Features
