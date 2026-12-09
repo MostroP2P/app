@@ -100,11 +100,16 @@ enum MostroSeason {
   /// 22 May. Two pizzas, ten thousand bitcoin.
   pizzaDay,
 
-  /// 24 December. Christmas Eve, the tree.
-  christmasEve,
+  /// 15 to 24 December. The run-up to Christmas, an evergreen: the tree is
+  /// up but not yet decorated.
+  advent,
 
   /// 25 December. Christmas, Santa.
   christmas,
+
+  /// 26 to 31 December. The days between Christmas and New Year, the
+  /// decorated tree.
+  christmastide,
 
   /// 1 January. New Year, a toast. Not fireworks: 🎆 is also in FreeSerif,
   /// which some Linux desktops pick over the colour emoji font, drawing a box.
@@ -124,13 +129,16 @@ const int mostroLaughTaps = 21;
 const Duration mostroTapWindow = Duration(seconds: 2);
 
 /// The season [date] falls on, by day and month: the anniversaries repeat
-/// every year, so the year is deliberately ignored.
+/// every year, so the year is deliberately ignored. December's holidays
+/// cover ranges, not single days: from the 15th to the 31st every day wears
+/// something.
 MostroSeason seasonOn(DateTime date) => switch ((date.month, date.day)) {
   (10, 31) => MostroSeason.whitepaper,
   (1, 3) => MostroSeason.genesis,
   (5, 22) => MostroSeason.pizzaDay,
-  (12, 24) => MostroSeason.christmasEve,
+  (12, >= 15 && <= 24) => MostroSeason.advent,
   (12, 25) => MostroSeason.christmas,
+  (12, >= 26) => MostroSeason.christmastide,
   (1, 1) => MostroSeason.newYear,
   _ => MostroSeason.none,
 };
@@ -169,11 +177,18 @@ MostroSeason? parseSeason(String value) => switch (value.trim().toLowerCase()) {
   'whitepaper' || 'halloween' => MostroSeason.whitepaper,
   'genesis' => MostroSeason.genesis,
   'pizza' || 'pizzaday' || 'pizza_day' || 'pizza-day' => MostroSeason.pizzaDay,
+  'advent' ||
+  'adviento' ||
   'christmaseve' ||
   'christmas_eve' ||
   'christmas-eve' ||
-  'nochebuena' => MostroSeason.christmasEve,
+  'nochebuena' => MostroSeason.advent,
   'christmas' || 'xmas' || 'navidad' => MostroSeason.christmas,
+  'christmastide' ||
+  'yearend' ||
+  'year_end' ||
+  'year-end' ||
+  'fiestas' => MostroSeason.christmastide,
   'newyear' || 'new_year' || 'new-year' => MostroSeason.newYear,
   // Worth naming: it forces an ordinary day, so the badge can be checked off
   // on a date that would otherwise put one on.
@@ -200,8 +215,9 @@ String? seasonEmoji(MostroSeason season) => switch (season) {
   MostroSeason.whitepaper => '🎃',
   MostroSeason.genesis => '📰',
   MostroSeason.pizzaDay => '🍕',
-  MostroSeason.christmasEve => '🎄',
+  MostroSeason.advent => '🌲',
   MostroSeason.christmas => '🎅',
+  MostroSeason.christmastide => '🎄',
   MostroSeason.newYear => '🥂',
   MostroSeason.none => null,
 };

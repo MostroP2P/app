@@ -2709,12 +2709,16 @@ class AppLocalizationsEn extends AppLocalizations {
       '22 May 2010: 10,000 BTC for two pizzas. Hope they were good.';
 
   @override
-  String get easterEggChristmasEve =>
-      'Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!';
+  String get easterEggAdvent =>
+      'The tree is up and the order book stays open. Christmas is on its way!';
 
   @override
   String get easterEggChristmas =>
       'Merry Christmas! Peer to peer, from Mostro to you.';
+
+  @override
+  String get easterEggChristmastide =>
+      'Happy holidays! Between Christmas and New Year, the order book stays open.';
 
   @override
   String get easterEggNewYear =>

@@ -2732,12 +2732,16 @@ class AppLocalizationsFr extends AppLocalizations {
       '22 mai 2010 : 10 000 BTC pour deux pizzas. On espère qu\'elles étaient bonnes.';
 
   @override
-  String get easterEggChristmasEve =>
-      'Réveillon de Noël : le sapin est prêt et le carnet d\'ordres reste ouvert. Joyeux réveillon !';
+  String get easterEggAdvent =>
+      'Le sapin est prêt et le carnet d\'ordres reste ouvert. Noël approche !';
 
   @override
   String get easterEggChristmas =>
       'Joyeux Noël ! De pair à pair, de Mostro pour toi.';
+
+  @override
+  String get easterEggChristmastide =>
+      'Joyeuses fêtes ! Entre Noël et le Nouvel An, le carnet d\'ordres reste ouvert.';
 
   @override
   String get easterEggNewYear =>

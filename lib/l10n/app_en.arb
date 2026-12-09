@@ -3506,13 +3506,17 @@
   "@easterEggPizzaDay": {
     "description": "Easter egg shown when the mascot is tapped on 22 May, Bitcoin Pizza Day"
   },
-  "easterEggChristmasEve": "Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!",
-  "@easterEggChristmasEve": {
-    "description": "Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree"
+  "easterEggAdvent": "The tree is up and the order book stays open. Christmas is on its way!",
+  "@easterEggAdvent": {
+    "description": "Easter egg shown when the mascot is tapped from 15 to 24 December, the run-up to Christmas, when it wears an evergreen tree"
   },
   "easterEggChristmas": "Merry Christmas! Peer to peer, from Mostro to you.",
   "@easterEggChristmas": {
     "description": "Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa"
+  },
+  "easterEggChristmastide": "Happy holidays! Between Christmas and New Year, the order book stays open.",
+  "@easterEggChristmastide": {
+    "description": "Easter egg shown when the mascot is tapped from 26 to 31 December, between Christmas and New Year, when it wears a decorated Christmas tree"
   },
   "easterEggNewYear": "Happy New Year! A new year of trading with nobody's permission.",
   "@easterEggNewYear": {
