@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/services/identity_service.dart'
-    show IdentityNotSaved;
+    show IdentityNotSaved, PreviousIdentityNotReloaded;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
@@ -41,6 +41,8 @@ Future<void> _pump(
   bool bannerShown = true,
   bool fullPrivacy = false,
   Object? forgetError,
+  Future<void>? forgetGate,
+  bool oldOrigin = true,
   Locale? locale,
   Size size = const Size(400, 800),
   double textScale = 1,
@@ -94,10 +96,11 @@ Future<void> _pump(
           _opened.add(url);
           return opens;
         }),
-        onOldWebOriginProvider.overrideWithValue(true),
+        onOldWebOriginProvider.overrideWithValue(oldOrigin),
         forgetAccountProvider.overrideWithValue(
           (_) => ForgetAccount(
             replaceIdentity: () async {
+              if (forgetGate != null) await forgetGate;
               if (forgetError case final e?) throw e;
               _forgotten++;
             },
@@ -245,6 +248,75 @@ void main() {
   });
 
   group('forget the account here', () {
+    testWidgets('is never offered on the new address', (tester) async {
+      await _pump(tester, backedUp: true, oldOrigin: false);
+
+      expect(find.text(_en().moveForgetLink), findsNothing);
+    });
+
+    testWidgets('the answer stays busy until forgetting ends, and runs once', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      await _pump(tester, backedUp: true, forgetGate: gate.future);
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pump();
+
+      // Still open, the answer a spinner: a second press cannot start again.
+      expect(find.text(l10n.moveForgetDialogTitle), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(_forgotten, 1);
+      expect(find.text(l10n.moveForgetDone), findsOneWidget);
+    });
+
+    testWidgets('a previous account that could not be loaded again is told '
+        'as such, not as nothing changed', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        forgetError: PreviousIdentityNotReloaded(Exception('reload')),
+      );
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.identitySwapPreviousNotReloadedMessage),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.moveForgetFailed), findsNothing);
+      expect(find.byType(MoveAccountScreen), findsOneWidget);
+    });
+
+    testWidgets('the confirmation lays out at 320 dp, 2x text, in German '
+        '(DS-A11Y-4)', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        locale: const Locale('de'),
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+      final de = lookupAppLocalizations(const Locale('de'));
+
+      await tester.tap(find.text(de.moveForgetLink));
+      await tester.pumpAndSettle();
+
+      expect(find.text(de.moveForgetDialogTitle), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('is offered only once the move can be made', (tester) async {
       await _pump(tester, backedUp: false);
 
@@ -270,7 +342,7 @@ void main() {
 
       await tester.tap(find.text(l10n.moveForgetLink));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.moveForgetConfirm));
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
       await tester.pumpAndSettle();
 
       expect(_forgotten, 1);
@@ -284,7 +356,7 @@ void main() {
 
       await tester.tap(find.text(l10n.moveForgetLink));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.moveForgetConfirm));
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.moveForgetFailed), findsOneWidget);
@@ -302,7 +374,7 @@ void main() {
 
       await tester.tap(find.text(l10n.moveForgetLink));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.moveForgetConfirm));
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.moveForgetNotSaved), findsOneWidget);
