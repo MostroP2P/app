@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,10 +40,43 @@ class MoveAccountScreen extends ConsumerStatefulWidget {
 }
 
 class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
-  /// What the identity holds: null when it could not be read.
-  late final Future<List<FundsAtRisk>?> _risks = _readRisks();
+  /// What the identity holds: null when it could not be read. Read again
+  /// whenever a payout claim changes: one stored while the screen is open
+  /// must reach the gate before the new address does. The first read waits
+  /// for the claim listener, so no change falls between the two; without
+  /// the listener the checks are unknown, as when the read itself fails.
+  late Future<List<FundsAtRisk>?> _risks = _listenThenRead();
+  StreamSubscription<Object?>? _claimChanges;
   bool _acknowledged = false;
   bool _tradesAcknowledged = false;
+
+  @override
+  void dispose() {
+    _claimChanges?.cancel();
+    super.dispose();
+  }
+
+  Future<List<FundsAtRisk>?> _listenThenRead() async {
+    try {
+      final changes = await ref.read(moveClaimUpdatesProvider)();
+      if (mounted) _claimChanges = changes.listen((_) => _readAgain());
+    } catch (e) {
+      // An empty read is not enough without the listener: a claim stored
+      // later would never reach the gate. Unknown blocks until acknowledged.
+      debugPrint('[migrate] payout claim changes not followed: $e');
+      return null;
+    }
+    return _readRisks();
+  }
+
+  void _readAgain() {
+    if (!mounted) return;
+    final risks = _readRisks();
+    // A block, not an arrow: an arrow would hand setState the Future.
+    setState(() {
+      _risks = risks;
+    });
+  }
 
   Future<List<FundsAtRisk>?> _readRisks() async {
     try {
@@ -129,7 +164,9 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
       body: FutureBuilder<List<FundsAtRisk>?>(
         future: _risks,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          final reading = snapshot.connectionState != ConnectionState.done;
+          // A re-read keeps the last answer on screen, the way out closed.
+          if (reading && !snapshot.hasData) {
             return Center(child: CircularProgressIndicator(color: book.lime));
           }
           final list = MoveChecklist(
@@ -191,11 +228,13 @@ class _MoveAccountScreenState extends ConsumerState<MoveAccountScreen> {
                       OrderPrimaryButton(
                         label: l10n.moveOpenNewAddress,
                         onPressed:
-                            list.canOpenNewAddress ? _openNewAddress : null,
+                            list.canOpenNewAddress && !reading
+                                ? _openNewAddress
+                                : null,
                       ),
                       // Once the move can be made at all: forgetting asks
                       // for the same backup and acknowledgement first.
-                      if (list.canOpenNewAddress) ...[
+                      if (list.canOpenNewAddress && !reading) ...[
                         const SizedBox(height: 4),
                         TextButton(
                           onPressed: _confirmForget,
@@ -239,11 +278,10 @@ class _StepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final book = OrderBookPalette.of(context);
-    final pal = BackupPalette.of(context);
     final (icon, color) = switch (state) {
       _StepState.done => (Icons.check_circle_outline, book.limeIcon),
-      _StepState.warning => (Icons.info_outline, pal.amber),
-      _StepState.blocking => (Icons.warning_amber_rounded, pal.wrong),
+      _StepState.warning => (Icons.info_outline, book.warningIcon),
+      _StepState.blocking => (Icons.warning_amber_rounded, book.blockingIcon),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -274,12 +312,18 @@ class _StepCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: book.textSecondary,
+                  // What the check found arrives after a read, and changes
+                  // while the user watches (a backup done, a claim stored):
+                  // announced (DS-A11Y-2).
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      body,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: book.textSecondary,
+                      ),
                     ),
                   ),
                   if (footer case final footer?) footer,

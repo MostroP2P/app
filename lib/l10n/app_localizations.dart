@@ -2514,6 +2514,66 @@ abstract class AppLocalizations {
   /// **'Notifications, a security update is unread'**
   String get notificationsBellCritical;
 
+  /// Semantic label of the bell while a newer release of the app is out
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, a new version of the app is available'**
+  String get notificationsBellUpdateAvailable;
+
+  /// Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0
+  ///
+  /// In en, this message translates to:
+  /// **'New app version available: {version}'**
+  String updateBannerTitle(String version);
+
+  /// Second line of the update banner
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to update.'**
+  String get updateBannerSubtitle;
+
+  /// Title of the dialog the update banner opens; version is like 2.2.0
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to version {version}'**
+  String updateDialogTitle(String version);
+
+  /// Body of the update dialog: the version installed now
+  ///
+  /// In en, this message translates to:
+  /// **'You have version {installed} installed.'**
+  String updateDialogBody(String installed);
+
+  /// Update dialog action that opens the app's page in Zapstore, an app store (proper noun)
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Zapstore'**
+  String get updateOpenZapstore;
+
+  /// Update dialog action that downloads the Android APK of the new version
+  ///
+  /// In en, this message translates to:
+  /// **'Download the APK'**
+  String get updateDownloadApk;
+
+  /// Update dialog link to the release page on GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'See the release on GitHub'**
+  String get updateOpenReleasePage;
+
+  /// Way out of the update dialog: closes it without opening a link; the banner stays
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateNotNow;
+
+  /// Snack bar when an update link could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get updateLinkFailed;
+
   /// Hint text of the currency search field
   ///
   /// In en, this message translates to:
@@ -3726,6 +3786,42 @@ abstract class AppLocalizations {
   /// **'Pay with Wallet'**
   String get payWithWalletButton;
 
+  /// Notice above the manual QR after the connected wallet answered INSUFFICIENT_BALANCE (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedInsufficientBalance;
+
+  /// Notice above the manual QR after the connected wallet answered QUOTA_EXCEEDED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedQuotaExceeded;
+
+  /// Notice above the manual QR after the connected wallet answered RESTRICTED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedRestricted;
+
+  /// Notice above the manual QR after the connected wallet answered PAYMENT_FAILED (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.'**
+  String get nwcPayFailedPaymentFailed;
+
+  /// Notice above the manual QR after the connected wallet did not answer in time (#955). It may still pay, so the seller is told to check it first.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.'**
+  String get nwcPayFailedTimeout;
+
+  /// Notice above the manual QR after the connected wallet failed for any other reason, including an answer that does not say whether it paid; it must not claim the payment did not happen (#955)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.'**
+  String get nwcPayFailedOther;
+
   /// Status while auto-generating a Lightning invoice via NWC
   ///
   /// In en, this message translates to:
@@ -4475,6 +4571,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'22 May 2010: 10,000 BTC for two pizzas. Hope they were good.'**
   String get easterEggPizzaDay;
+
+  /// Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!'**
+  String get easterEggChristmasEve;
+
+  /// Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa
+  ///
+  /// In en, this message translates to:
+  /// **'Merry Christmas! Peer to peer, from Mostro to you.'**
+  String get easterEggChristmas;
+
+  /// Easter egg shown when the mascot is tapped on 1 January, New Year's Day, when it raises a glass
+  ///
+  /// In en, this message translates to:
+  /// **'Happy New Year! A new year of trading with nobody\'s permission.'**
+  String get easterEggNewYear;
 
   /// Uppercase header of the Application group on settings
   ///
@@ -8583,13 +8697,13 @@ abstract class AppLocalizations {
   /// Unfinished trades: a warning, they come back after the import.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words.'**
+  /// **'{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.'**
   String moveStepTradesSome(int count);
 
   /// The trade check failed.
   ///
   /// In en, this message translates to:
-  /// **'Could not check your trades. Trades in progress come back on the new address when you import your words.'**
+  /// **'Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.'**
   String get moveStepTradesUnknown;
 
   /// Unfinished trades in full privacy mode: they do not come back after the import, so they block until acknowledged.
@@ -8619,13 +8733,13 @@ abstract class AppLocalizations {
   /// Payouts or ecash that are lost by moving.
   ///
   /// In en, this message translates to:
-  /// **'You have a bond payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.'**
+  /// **'You have a deposit payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.'**
   String get moveStepFundsSome;
 
   /// The check failed: they may exist.
   ///
   /// In en, this message translates to:
-  /// **'Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.'**
+  /// **'Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.'**
   String get moveStepFundsUnknown;
 
   /// Checkbox that unblocks the move despite the loss.
@@ -8667,7 +8781,7 @@ abstract class AppLocalizations {
   /// Snackbar when the browser did not open the tab.
   ///
   /// In en, this message translates to:
-  /// **'Could not open the new address. Go to app.mostro.network yourself.'**
+  /// **'Could not open the new address. Go to app.mostro.network/#/migrate yourself.'**
   String get moveOpenFailed;
 
   /// Link under the move screen's button: removes the account from this browser (#958).
@@ -8711,6 +8825,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was taken off this session, but this browser could not save the change. Try again.'**
   String get moveForgetNotSaved;
+
+  /// Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'I already use Mostro: import my words'**
+  String get walkthroughImportLink;
+
+  /// App bar title of the import screen (/migrate, #958).
+  ///
+  /// In en, this message translates to:
+  /// **'Import your account'**
+  String get migrateTitle;
+
+  /// Heading of the import screen, for someone who already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Already using Mostro?'**
+  String get migrateHeading;
+
+  /// Explains that importing the 12 words brings the account, reputation and trades.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.'**
+  String get migrateBody;
+
+  /// For users moving from the old web address; keep "mostro.network/app" verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.'**
+  String get migrateOldAddressNote;
+
+  /// Primary button: opens the 12-word import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Import my words'**
+  String get migrateImportButton;
+
+  /// Link back to the first-run walkthrough for a new user.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m new to Mostro'**
+  String get migrateStartFresh;
+
+  /// Shown while the import runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing your account…'**
+  String get migrateImporting;
+
+  /// Snackbar: the import worked but the first-run flag was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.'**
+  String get migrateFirstRunNotSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -778,7 +778,7 @@ class _PayBondInvoiceScreenState extends ConsumerState<PayBondInvoiceScreen>
         // The screen's QR carries the bolt11 as `bond.invoice.text`.
         invoiceAutomationId: null,
         onPaymentSuccess: _onPaymentDetected,
-        onFallbackToManual: () => setState(() => _manualMode = true),
+        onFallbackToManual: (_) => setState(() => _manualMode = true),
       ),
       const SizedBox(height: 4),
       _leaveLink(l10n, maker: maker),

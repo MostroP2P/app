@@ -1746,6 +1746,61 @@
   "@notificationsBellCritical": {
     "description": "Semantic label of the bell while a critical announcement is unread"
   },
+  "notificationsBellUpdateAvailable": "Notifications, a new version of the app is available",
+  "@notificationsBellUpdateAvailable": {
+    "description": "Semantic label of the bell while a newer release of the app is out"
+  },
+  "updateBannerTitle": "New app version available: {version}",
+  "@updateBannerTitle": {
+    "description": "Title of the fixed banner in Notifications when a newer release is out; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerSubtitle": "Tap to update.",
+  "@updateBannerSubtitle": {
+    "description": "Second line of the update banner"
+  },
+  "updateDialogTitle": "Update the app to version {version}",
+  "@updateDialogTitle": {
+    "description": "Title of the dialog the update banner opens; version is like 2.2.0",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDialogBody": "You have version {installed} installed.",
+  "@updateDialogBody": {
+    "description": "Body of the update dialog: the version installed now",
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOpenZapstore": "Open in Zapstore",
+  "@updateOpenZapstore": {
+    "description": "Update dialog action that opens the app's page in Zapstore, an app store (proper noun)"
+  },
+  "updateDownloadApk": "Download the APK",
+  "@updateDownloadApk": {
+    "description": "Update dialog action that downloads the Android APK of the new version"
+  },
+  "updateOpenReleasePage": "See the release on GitHub",
+  "@updateOpenReleasePage": {
+    "description": "Update dialog link to the release page on GitHub"
+  },
+  "updateNotNow": "Not now",
+  "@updateNotNow": {
+    "description": "Way out of the update dialog: closes it without opening a link; the banner stays"
+  },
+  "updateLinkFailed": "Could not open the link.",
+  "@updateLinkFailed": {
+    "description": "Snack bar when an update link could not be opened"
+  },
   "searchCurrenciesHint": "Search currencies…",
   "@searchCurrenciesHint": {
     "description": "Hint text of the currency search field"
@@ -2784,6 +2839,30 @@
   "@payWithWalletButton": {
     "description": "NWC pay button label"
   },
+  "nwcPayFailedInsufficientBalance": "Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.",
+  "@nwcPayFailedInsufficientBalance": {
+    "description": "Notice above the manual QR after the connected wallet answered INSUFFICIENT_BALANCE (#955)"
+  },
+  "nwcPayFailedQuotaExceeded": "Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.",
+  "@nwcPayFailedQuotaExceeded": {
+    "description": "Notice above the manual QR after the connected wallet answered QUOTA_EXCEEDED (#955)"
+  },
+  "nwcPayFailedRestricted": "Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.",
+  "@nwcPayFailedRestricted": {
+    "description": "Notice above the manual QR after the connected wallet answered RESTRICTED (#955)"
+  },
+  "nwcPayFailedPaymentFailed": "Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.",
+  "@nwcPayFailedPaymentFailed": {
+    "description": "Notice above the manual QR after the connected wallet answered PAYMENT_FAILED (#955)"
+  },
+  "nwcPayFailedTimeout": "Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.",
+  "@nwcPayFailedTimeout": {
+    "description": "Notice above the manual QR after the connected wallet did not answer in time (#955). It may still pay, so the seller is told to check it first."
+  },
+  "nwcPayFailedOther": "Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.",
+  "@nwcPayFailedOther": {
+    "description": "Notice above the manual QR after the connected wallet failed for any other reason, including an answer that does not say whether it paid; it must not claim the payment did not happen (#955)"
+  },
   "generatingInvoiceNwc": "Generating invoice via NWC…",
   "@generatingInvoiceNwc": {
     "description": "Status while auto-generating a Lightning invoice via NWC"
@@ -3426,6 +3505,18 @@
   "easterEggPizzaDay": "22 May 2010: 10,000 BTC for two pizzas. Hope they were good.",
   "@easterEggPizzaDay": {
     "description": "Easter egg shown when the mascot is tapped on 22 May, Bitcoin Pizza Day"
+  },
+  "easterEggChristmasEve": "Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!",
+  "@easterEggChristmasEve": {
+    "description": "Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree"
+  },
+  "easterEggChristmas": "Merry Christmas! Peer to peer, from Mostro to you.",
+  "@easterEggChristmas": {
+    "description": "Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa"
+  },
+  "easterEggNewYear": "Happy New Year! A new year of trading with nobody's permission.",
+  "@easterEggNewYear": {
+    "description": "Easter egg shown when the mascot is tapped on 1 January, New Year's Day, when it raises a glass"
   },
   "settingsGroupApp": "Application",
   "@settingsGroupApp": {
@@ -5472,7 +5563,7 @@
   "@moveStepTradesNone": {
     "description": "No unfinished trade."
   },
-  "moveStepTradesSome": "{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words.",
+  "moveStepTradesSome": "{count, plural, =1{1 trade is not finished.} other{{count} trades are not finished.}} Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.",
   "@moveStepTradesSome": {
     "description": "Unfinished trades: a warning, they come back after the import.",
     "placeholders": {
@@ -5482,7 +5573,7 @@
       }
     }
   },
-  "moveStepTradesUnknown": "Could not check your trades. Trades in progress come back on the new address when you import your words.",
+  "moveStepTradesUnknown": "Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.",
   "@moveStepTradesUnknown": {
     "description": "The trade check failed."
   },
@@ -5508,11 +5599,11 @@
   "@moveStepFundsNone": {
     "description": "Nothing that stays behind."
   },
-  "moveStepFundsSome": "You have a bond payout to claim or ecash in this browser's wallet. They do not move with your words: collect or spend them here first, or they are lost.",
+  "moveStepFundsSome": "You have a deposit payout to claim or ecash in this browser's wallet. They do not move with your words: collect or spend them here first, or they are lost.",
   "@moveStepFundsSome": {
     "description": "Payouts or ecash that are lost by moving."
   },
-  "moveStepFundsUnknown": "Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.",
+  "moveStepFundsUnknown": "Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.",
   "@moveStepFundsUnknown": {
     "description": "The check failed: they may exist."
   },
@@ -5540,7 +5631,7 @@
   "@moveOpenNewAddress": {
     "description": "Primary button: opens the new address in a new tab; keep the host verbatim."
   },
-  "moveOpenFailed": "Could not open the new address. Go to app.mostro.network yourself.",
+  "moveOpenFailed": "Could not open the new address. Go to app.mostro.network/#/migrate yourself.",
   "@moveOpenFailed": {
     "description": "Snackbar when the browser did not open the tab."
   },
@@ -5571,5 +5662,41 @@
   "moveForgetNotSaved": "Your account was taken off this session, but this browser could not save the change. Try again.",
   "@moveForgetNotSaved": {
     "description": "Snackbar when the account was replaced in this session but the browser did not save it; retrying writes it again."
+  },
+  "walkthroughImportLink": "I already use Mostro: import my words",
+  "@walkthroughImportLink": {
+    "description": "Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh."
+  },
+  "migrateTitle": "Import your account",
+  "@migrateTitle": {
+    "description": "App bar title of the import screen (/migrate, #958)."
+  },
+  "migrateHeading": "Already using Mostro?",
+  "@migrateHeading": {
+    "description": "Heading of the import screen, for someone who already has an account."
+  },
+  "migrateBody": "Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.",
+  "@migrateBody": {
+    "description": "Explains that importing the 12 words brings the account, reputation and trades."
+  },
+  "migrateOldAddressNote": "Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.",
+  "@migrateOldAddressNote": {
+    "description": "For users moving from the old web address; keep \"mostro.network/app\" verbatim."
+  },
+  "migrateImportButton": "Import my words",
+  "@migrateImportButton": {
+    "description": "Primary button: opens the 12-word import dialog."
+  },
+  "migrateStartFresh": "I'm new to Mostro",
+  "@migrateStartFresh": {
+    "description": "Link back to the first-run walkthrough for a new user."
+  },
+  "migrateImporting": "Importing your account…",
+  "@migrateImporting": {
+    "description": "Shown while the import runs."
+  },
+  "migrateFirstRunNotSaved": "Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.",
+  "@migrateFirstRunNotSaved": {
+    "description": "Snackbar: the import worked but the first-run flag was not saved."
   }
 }

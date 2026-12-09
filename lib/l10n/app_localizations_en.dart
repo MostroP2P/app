@@ -1390,6 +1390,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications, a security update is unread';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Notifications, a new version of the app is available';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'New app version available: $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Tap to update.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'Update the app to version $version';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'You have version $installed installed.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Open in Zapstore';
+
+  @override
+  String get updateDownloadApk => 'Download the APK';
+
+  @override
+  String get updateOpenReleasePage => 'See the release on GitHub';
+
+  @override
+  String get updateNotNow => 'Not now';
+
+  @override
+  String get updateLinkFailed => 'Could not open the link.';
+
+  @override
   String get searchCurrenciesHint => 'Search currencies…';
 
   @override
@@ -2155,6 +2192,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payWithWalletButton => 'Pay with Wallet';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Your wallet could not pay: not enough balance. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Your wallet could not pay: its spending limit for this connection is used up. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Your wallet refused this payment: the connection is not allowed to make it. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Your wallet tried to pay but the payment failed. Pay this invoice from another wallet or cancel the trade.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Your wallet did not answer in time. Check the payment there before paying this invoice from another wallet, or cancel the trade.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Your wallet did not confirm this payment. Check it there before paying this invoice from another wallet, or cancel the trade.';
+
+  @override
   String get generatingInvoiceNwc => 'Generating invoice via NWC…';
 
   @override
@@ -2646,6 +2707,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get easterEggPizzaDay =>
       '22 May 2010: 10,000 BTC for two pizzas. Hope they were good.';
+
+  @override
+  String get easterEggChristmasEve =>
+      'Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!';
+
+  @override
+  String get easterEggChristmas =>
+      'Merry Christmas! Peer to peer, from Mostro to you.';
+
+  @override
+  String get easterEggNewYear =>
+      'Happy New Year! A new year of trading with nobody\'s permission.';
 
   @override
   String get settingsGroupApp => 'Application';
@@ -5235,12 +5308,12 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$countString trades are not finished.',
       one: '1 trade is not finished.',
     );
-    return '$_temp0 Finish them here if you can. If not, they come back on the new address when you import your words.';
+    return '$_temp0 Finish them here if you can. If not, they come back on the new address when you import your words and choose the node they were made on.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Could not check your trades. Trades in progress come back on the new address when you import your words.';
+      'Could not check your trades. Trades in progress come back on the new address when you import your words and choose the node they were made on.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5269,11 +5342,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'You have a bond payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.';
+      'You have a deposit payout to claim or ecash in this browser\'s wallet. They do not move with your words: collect or spend them here first, or they are lost.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Could not check for bond payouts or ecash in this browser. Collect any you have here first, or they are lost.';
+      'Could not check for deposit payouts or ecash in this browser. Collect any you have here first, or they are lost.';
 
   @override
   String get moveStepFundsAcknowledge => 'I understand they will be lost';
@@ -5297,7 +5370,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Could not open the new address. Go to app.mostro.network yourself.';
+      'Could not open the new address. Go to app.mostro.network/#/migrate yourself.';
 
   @override
   String get moveForgetLink => 'Forget my account in this browser';
@@ -5322,4 +5395,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moveForgetNotSaved =>
       'Your account was taken off this session, but this browser could not save the change. Try again.';
+
+  @override
+  String get walkthroughImportLink => 'I already use Mostro: import my words';
+
+  @override
+  String get migrateTitle => 'Import your account';
+
+  @override
+  String get migrateHeading => 'Already using Mostro?';
+
+  @override
+  String get migrateBody =>
+      'Bring your account here with the 12 secret words you backed up. Your reputation comes with them, and the node sends back your trades.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Moving from the old web address, mostro.network/app? Back up your words there first, then import them here.';
+
+  @override
+  String get migrateImportButton => 'Import my words';
+
+  @override
+  String get migrateStartFresh => 'I\'m new to Mostro';
+
+  @override
+  String get migrateImporting => 'Importing your account…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.';
 }

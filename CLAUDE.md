@@ -433,6 +433,16 @@ bridged by flutter_rust_bridge.
   (`nodePictureProvider`); `Image.network` is only the fallback while nothing is stored from the
   URL the profile names now. Don't go back to the URL: on native nothing caches it across
   launches, so every first QR downloaded it with its centre blank meanwhile.
+- **"A newer release is out" comes from the release itself, not from an announcement**
+  (`specs/007-update-notice`). The `zapstore` job signs a kind `30063` event per release with
+  the Zapstore key (`nostr/app_update.rs::PUBLISHER`, held equal to `zapstore.yaml`), which
+  also publishes other apps — the `i` tag (`APP_ID`) says whose release it is. Rust takes
+  **only the version** from it (`MAJOR.MINOR.PATCH`, the highest by semver, not the newest
+  event), asks the pool and `relay.zapstore.dev` through a throwaway client, detached and
+  never before `subscribe_orders()`, and keeps it in the device-scoped
+  `app_update_latest_version` until the installed build reaches it. Dart builds every link
+  (`update_links.dart`); the release page is always one of them. The banner in Notifications
+  and the bell's red dot cannot be dismissed. Nothing runs on web.
 - **Announcements (kind 38387) come from the project's keys, never from a node**
   (`specs/006-announcement-channel`, `docs/ANNOUNCEMENTS.md`). Rust reads only
   `nostr/announcements.rs::ALLOWLIST` (`npub`s, checked outside this repo), verifies every

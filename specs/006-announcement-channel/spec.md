@@ -611,7 +611,8 @@ identity's: an identity change keeps them, as Rust keeps the cache and its flags
 The bell and the notifications screen change only for `critical`: an unread one turns the
 bell's dot red, and its semantic label names it, even over the backup reminder. It sorts
 above every other section on the screen. **This feature adds no new navigation and no new
-screen.**
+screen.** The red dot has a third cause since `specs/007-update-notice`: a newer release
+of the app, which keeps it until that release is installed.
 
 **What the surface settled** (step 4 of §10):
 

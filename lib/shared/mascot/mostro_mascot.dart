@@ -28,6 +28,7 @@ class MostroMascot extends StatefulWidget {
     this.interactive = false,
     this.opacity = 1,
     this.season,
+    this.enlargeHolidayBadge = false,
   });
 
   final double height;
@@ -45,6 +46,10 @@ class MostroMascot extends StatefulWidget {
   /// Overrides the date. Null reads the clock, so the anniversaries arrive on
   /// their own.
   final MostroSeason? season;
+
+  /// Draws a holiday badge [headerBadgeScale] bigger. Only the tabs' app bar
+  /// ([HeaderMascot]) asks for it; every other mascot keeps the plain size.
+  final bool enlargeHolidayBadge;
 
   static const String asset = 'assets/images/mostro_mascot.webp';
 
@@ -266,7 +271,14 @@ class _MostroMascotState extends State<MostroMascot>
               ..._flourishes(mood, t, height, width),
               // A season with its own sticker wears it instead of a badge.
               if (seasonSticker(_season) == null)
-                MascotSeasonBadge(season: _season, mascotHeight: height),
+                MascotSeasonBadge(
+                  season: _season,
+                  mascotHeight: height,
+                  scale:
+                      widget.enlargeHolidayBadge
+                          ? headerBadgeScale(_season)
+                          : 1,
+                ),
             ],
           ),
         );

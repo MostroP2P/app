@@ -1407,6 +1407,43 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigungen, ein ungelesenes Sicherheitsupdate';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Benachrichtigungen, eine neue Version der App ist verfügbar';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Neue App-Version verfügbar: $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Tippe zum Aktualisieren.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'App auf Version $version aktualisieren';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'Du hast Version $installed installiert.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'In Zapstore öffnen';
+
+  @override
+  String get updateDownloadApk => 'APK herunterladen';
+
+  @override
+  String get updateOpenReleasePage => 'Version auf GitHub ansehen';
+
+  @override
+  String get updateNotNow => 'Nicht jetzt';
+
+  @override
+  String get updateLinkFailed => 'Der Link konnte nicht geöffnet werden.';
+
+  @override
   String get searchCurrenciesHint => 'Währungen suchen…';
 
   @override
@@ -2179,6 +2216,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payWithWalletButton => 'Mit Wallet bezahlen';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Deine Wallet konnte nicht bezahlen: Guthaben reicht nicht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Deine Wallet konnte nicht bezahlen: Das Ausgabelimit dieser Verbindung ist aufgebraucht. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Deine Wallet hat diese Zahlung abgelehnt: Die Verbindung darf sie nicht ausführen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Deine Wallet hat versucht zu bezahlen, aber die Zahlung ist fehlgeschlagen. Bezahle diese Rechnung mit einer anderen Wallet oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Deine Wallet hat nicht rechtzeitig geantwortet. Prüfe die Zahlung dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Deine Wallet hat diese Zahlung nicht bestätigt. Prüfe sie dort, bevor du diese Rechnung mit einer anderen Wallet bezahlst, oder storniere den Trade.';
+
+  @override
   String get generatingInvoiceNwc => 'Rechnung wird über NWC erstellt…';
 
   @override
@@ -2674,6 +2735,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get easterEggPizzaDay =>
       '22. Mai 2010: 10.000 BTC für zwei Pizzen. Hoffentlich haben sie geschmeckt.';
+
+  @override
+  String get easterEggChristmasEve =>
+      'Heiligabend: Der Baum steht und das Orderbuch bleibt offen. Frohen Heiligabend!';
+
+  @override
+  String get easterEggChristmas =>
+      'Frohe Weihnachten! Von Peer zu Peer, von Mostro für dich.';
+
+  @override
+  String get easterEggNewYear =>
+      'Frohes neues Jahr! Ein weiteres Jahr Handel, ohne jemanden um Erlaubnis zu fragen.';
 
   @override
   String get settingsGroupApp => 'Anwendung';
@@ -5293,12 +5366,12 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$countString Trades sind nicht abgeschlossen.',
       one: '1 Trade ist nicht abgeschlossen.',
     );
-    return '$_temp0 Schließ sie hier ab, wenn du kannst. Sonst kommen sie an der neuen Adresse zurück, wenn du deine Wörter importierst.';
+    return '$_temp0 Schließ sie hier ab, wenn du kannst. Sonst kommen sie an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst.';
+      'Deine Trades konnten nicht geprüft werden. Laufende Trades kommen an der neuen Adresse zurück, wenn du deine Wörter importierst und den Node wählst, auf dem du sie gemacht hast.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5327,11 +5400,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Du hast eine Bond-Auszahlung offen oder Ecash in der Wallet dieses Browsers. Sie ziehen nicht mit deinen Wörtern um: hol sie dir oder gib sie hier zuerst aus, sonst sind sie verloren.';
+      'Du hast eine Einlage-Auszahlung offen oder Ecash in der Wallet dieses Browsers. Sie ziehen nicht mit deinen Wörtern um: hol sie dir oder gib sie hier zuerst aus, sonst sind sie verloren.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Bond-Auszahlungen oder Ecash in diesem Browser konnten nicht geprüft werden. Hol dir vorhandene hier zuerst, sonst sind sie verloren.';
+      'Einlage-Auszahlungen oder Ecash in diesem Browser konnten nicht geprüft werden. Hol dir vorhandene hier zuerst, sonst sind sie verloren.';
 
   @override
   String get moveStepFundsAcknowledge =>
@@ -5356,7 +5429,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network.';
+      'Die neue Adresse konnte nicht geöffnet werden. Geh selbst auf app.mostro.network/#/migrate.';
 
   @override
   String get moveForgetLink => 'Mein Konto in diesem Browser vergessen';
@@ -5381,4 +5454,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get moveForgetNotSaved =>
       'Dein Konto wurde aus dieser Sitzung entfernt, aber dieser Browser konnte die Änderung nicht speichern. Versuch es noch einmal.';
+
+  @override
+  String get walkthroughImportLink =>
+      'Ich nutze Mostro schon: meine Wörter importieren';
+
+  @override
+  String get migrateTitle => 'Konto importieren';
+
+  @override
+  String get migrateHeading => 'Du nutzt Mostro schon?';
+
+  @override
+  String get migrateBody =>
+      'Hol dein Konto mit den 12 geheimen Wörtern hierher, die du gesichert hast. Deine Reputation kommt mit, und der Node schickt dir deine Trades zurück.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Du kommst von der alten Webadresse, mostro.network/app? Sichere dort zuerst deine Wörter und importiere sie dann hier.';
+
+  @override
+  String get migrateImportButton => 'Meine Wörter importieren';
+
+  @override
+  String get migrateStartFresh => 'Ich bin neu bei Mostro';
+
+  @override
+  String get migrateImporting => 'Konto wird importiert…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal.';
 }

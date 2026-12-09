@@ -156,6 +156,14 @@ paths = ["rust/src/api/announcements.rs", "rust/src/nostr/announcement_reader.rs
 uncovered = "Mortsom has no announcement scenario"
 
 [[rule]]
+name = "update notice"
+paths = [
+  "rust/src/api/app_update.rs", "rust/src/nostr/app_update.rs",
+  "lib/features/app_update/**", "lib/core/install_source.dart",
+]
+uncovered = "Mortsom has no update notice scenario"
+
+[[rule]]
 name = "settings, about and onboarding screens"
 paths = [
   "lib/features/settings/**", "lib/features/about/**", "lib/features/drawer/**",

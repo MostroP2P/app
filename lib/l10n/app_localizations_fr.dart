@@ -1404,6 +1404,43 @@ class AppLocalizationsFr extends AppLocalizations {
       'Notifications, une mise à jour de sécurité non lue';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Notifications, une nouvelle version de l\'application est disponible';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Nouvelle version de l\'application disponible : $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Touchez pour mettre à jour.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'Mettre à jour l\'application vers la version $version';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'Vous avez la version $installed installée.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Ouvrir dans Zapstore';
+
+  @override
+  String get updateDownloadApk => 'Télécharger l\'APK';
+
+  @override
+  String get updateOpenReleasePage => 'Voir la version sur GitHub';
+
+  @override
+  String get updateNotNow => 'Plus tard';
+
+  @override
+  String get updateLinkFailed => 'Impossible d\'ouvrir le lien.';
+
+  @override
   String get searchCurrenciesHint => 'Rechercher des devises…';
 
   @override
@@ -2175,6 +2212,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payWithWalletButton => 'Payer avec le portefeuille';
 
   @override
+  String get nwcPayFailedInsufficientBalance =>
+      'Votre portefeuille n\'a pas pu payer : solde insuffisant. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedQuotaExceeded =>
+      'Votre portefeuille n\'a pas pu payer : la limite de dépenses de cette connexion est atteinte. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedRestricted =>
+      'Votre portefeuille a refusé ce paiement : la connexion n\'est pas autorisée à l\'effectuer. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedPaymentFailed =>
+      'Votre portefeuille a tenté de payer, mais le paiement a échoué. Payez cette facture depuis un autre portefeuille ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedTimeout =>
+      'Votre portefeuille n\'a pas répondu à temps. Vérifiez le paiement dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
+  String get nwcPayFailedOther =>
+      'Votre portefeuille n\'a pas confirmé ce paiement. Vérifiez-le dans celui-ci avant de payer cette facture depuis un autre portefeuille, ou annulez la transaction.';
+
+  @override
   String get generatingInvoiceNwc => 'Génération de la facture via NWC…';
 
   @override
@@ -2669,6 +2730,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get easterEggPizzaDay =>
       '22 mai 2010 : 10 000 BTC pour deux pizzas. On espère qu\'elles étaient bonnes.';
+
+  @override
+  String get easterEggChristmasEve =>
+      'Réveillon de Noël : le sapin est prêt et le carnet d\'ordres reste ouvert. Joyeux réveillon !';
+
+  @override
+  String get easterEggChristmas =>
+      'Joyeux Noël ! De pair à pair, de Mostro pour toi.';
+
+  @override
+  String get easterEggNewYear =>
+      'Bonne année ! Une nouvelle année d\'échanges sans la permission de personne.';
 
   @override
   String get settingsGroupApp => 'Application';
@@ -5298,12 +5371,12 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$countString transactions ne sont pas terminées.',
       one: '1 transaction n\'est pas terminée.',
     );
-    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots.';
+    return '$_temp0 Terminez-les ici si possible. Sinon, elles reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
   }
 
   @override
   String get moveStepTradesUnknown =>
-      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots.';
+      'Impossible de vérifier vos transactions. Les transactions en cours reviennent sur la nouvelle adresse quand vous importez vos mots et choisissez le nœud où vous les avez faites.';
 
   @override
   String moveStepTradesSomePrivate(int count) {
@@ -5332,11 +5405,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveStepFundsSome =>
-      'Vous avez un paiement de caution à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
+      'Vous avez un paiement de dépôt à réclamer ou de l\'ecash dans le portefeuille de ce navigateur. Ils ne suivent pas vos mots : récupérez-les ou dépensez-les ici d\'abord, sinon ils sont perdus.';
 
   @override
   String get moveStepFundsUnknown =>
-      'Impossible de vérifier les paiements de caution ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
+      'Impossible de vérifier les paiements de dépôt ou l\'ecash de ce navigateur. Récupérez ceux que vous avez ici d\'abord, sinon ils sont perdus.';
 
   @override
   String get moveStepFundsAcknowledge => 'Je comprends qu\'ils seront perdus';
@@ -5360,7 +5433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveOpenFailed =>
-      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network.';
+      'Impossible d\'ouvrir la nouvelle adresse. Allez vous-même sur app.mostro.network/#/migrate.';
 
   @override
   String get moveForgetLink => 'Oublier mon compte dans ce navigateur';
@@ -5385,4 +5458,35 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moveForgetNotSaved =>
       'Votre compte a été retiré de cette session, mais ce navigateur n\'a pas pu enregistrer le changement. Réessayez.';
+
+  @override
+  String get walkthroughImportLink =>
+      'J\'utilise déjà Mostro : importer mes mots';
+
+  @override
+  String get migrateTitle => 'Importer votre compte';
+
+  @override
+  String get migrateHeading => 'Vous utilisez déjà Mostro ?';
+
+  @override
+  String get migrateBody =>
+      'Ramenez votre compte ici avec les 12 mots secrets que vous avez sauvegardés. Votre réputation les accompagne, et le nœud vous renvoie vos échanges.';
+
+  @override
+  String get migrateOldAddressNote =>
+      'Vous venez de l\'ancienne adresse web, mostro.network/app ? Sauvegardez d\'abord vos mots là-bas, puis importez-les ici.';
+
+  @override
+  String get migrateImportButton => 'Importer mes mots';
+
+  @override
+  String get migrateStartFresh => 'Je découvre Mostro';
+
+  @override
+  String get migrateImporting => 'Importation de votre compte…';
+
+  @override
+  String get migrateFirstRunNotSaved =>
+      'Votre compte est importé, mais l\'app n\'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l\'introduction.';
 }

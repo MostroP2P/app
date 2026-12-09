@@ -60,6 +60,24 @@ void main() {
       );
     });
 
+    test('lets the account import through until the first run is complete '
+        '(#958)', () {
+      // A user moving from the old web address lands here before any
+      // walkthrough: importing is how their first run ends.
+      expect(firstRunRedirect(done: false, location: AppRoute.migrate), isNull);
+    });
+
+    test('sends a completed user who reaches the import to Account, with its '
+        'import open (#958)', () {
+      // The identity is then a real one, maybe with trades: replacing it
+      // goes through Account, which warns about what would be lost.
+      expect(
+        firstRunRedirect(done: true, location: AppRoute.migrate),
+        AppRoute.keyManagementImport,
+      );
+      expect(AppRoute.keyManagementImport, '/key_management?import=1');
+    });
+
     test('leaves every other route alone once complete', () {
       expect(firstRunRedirect(done: true, location: AppRoute.home), isNull);
       expect(

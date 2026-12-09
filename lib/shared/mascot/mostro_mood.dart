@@ -86,7 +86,8 @@ enum MostroMood {
   agreed,
 }
 
-/// A date Bitcoin remembers, and Mostro with it.
+/// A date Mostro dresses up for: the ones Bitcoin remembers, and the
+/// holidays everyone does.
 enum MostroSeason {
   none,
 
@@ -98,6 +99,16 @@ enum MostroSeason {
 
   /// 22 May. Two pizzas, ten thousand bitcoin.
   pizzaDay,
+
+  /// 24 December. Christmas Eve, the tree.
+  christmasEve,
+
+  /// 25 December. Christmas, Santa.
+  christmas,
+
+  /// 1 January. New Year, a toast. Not fireworks: 🎆 is also in FreeSerif,
+  /// which some Linux desktops pick over the colour emoji font, drawing a box.
+  newYear,
 }
 
 /// Taps in a row that make Mostro dizzy. One tap is a greeting; this many is
@@ -118,6 +129,9 @@ MostroSeason seasonOn(DateTime date) => switch ((date.month, date.day)) {
   (10, 31) => MostroSeason.whitepaper,
   (1, 3) => MostroSeason.genesis,
   (5, 22) => MostroSeason.pizzaDay,
+  (12, 24) => MostroSeason.christmasEve,
+  (12, 25) => MostroSeason.christmas,
+  (1, 1) => MostroSeason.newYear,
   _ => MostroSeason.none,
 };
 
@@ -155,6 +169,12 @@ MostroSeason? parseSeason(String value) => switch (value.trim().toLowerCase()) {
   'whitepaper' || 'halloween' => MostroSeason.whitepaper,
   'genesis' => MostroSeason.genesis,
   'pizza' || 'pizzaday' || 'pizza_day' || 'pizza-day' => MostroSeason.pizzaDay,
+  'christmaseve' ||
+  'christmas_eve' ||
+  'christmas-eve' ||
+  'nochebuena' => MostroSeason.christmasEve,
+  'christmas' || 'xmas' || 'navidad' => MostroSeason.christmas,
+  'newyear' || 'new_year' || 'new-year' => MostroSeason.newYear,
   // Worth naming: it forces an ordinary day, so the badge can be checked off
   // on a date that would otherwise put one on.
   'none' || 'ordinary' => MostroSeason.none,
@@ -180,6 +200,9 @@ String? seasonEmoji(MostroSeason season) => switch (season) {
   MostroSeason.whitepaper => '🎃',
   MostroSeason.genesis => '📰',
   MostroSeason.pizzaDay => '🍕',
+  MostroSeason.christmasEve => '🎄',
+  MostroSeason.christmas => '🎅',
+  MostroSeason.newYear => '🥂',
   MostroSeason.none => null,
 };
 
