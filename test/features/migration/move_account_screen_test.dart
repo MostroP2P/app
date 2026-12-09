@@ -6,12 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/services/identity_service.dart'
+    show IdentityNotSaved, PreviousIdentityNotReloaded;
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/migration/providers/move_banner_provider.dart';
 import 'package:mostro/features/migration/providers/move_providers.dart';
 import 'package:mostro/features/migration/screens/move_account_screen.dart';
+import 'package:mostro/features/migration/services/forget_account.dart';
 import 'package:mostro/features/migration/widgets/move_banner.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart';
@@ -26,6 +29,9 @@ FundsAtRisk _risk(FundsAtRiskReason reason) =>
 /// What the screen opened.
 final List<Uri> _opened = [];
 
+/// How many times the account was forgotten.
+var _forgotten = 0;
+
 Future<void> _pump(
   WidgetTester tester, {
   required bool backedUp,
@@ -34,12 +40,16 @@ Future<void> _pump(
   String initial = AppRoute.moveAccount,
   bool bannerShown = true,
   bool fullPrivacy = false,
+  Object? forgetError,
+  Future<void>? forgetGate,
+  bool oldOrigin = true,
   Locale? locale,
   Size size = const Size(400, 800),
   double textScale = 1,
   Stream<BondClaimUpdate>? claimUpdates,
   Future<Stream<Object?>> Function()? subscribeClaims,
 }) async {
+  _forgotten = 0;
   _opened.clear();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -86,7 +96,18 @@ Future<void> _pump(
           _opened.add(url);
           return opens;
         }),
-        onOldWebOriginProvider.overrideWithValue(true),
+        onOldWebOriginProvider.overrideWithValue(oldOrigin),
+        forgetAccountProvider.overrideWithValue(
+          (_) => ForgetAccount(
+            replaceIdentity: () async {
+              if (forgetGate != null) await forgetGate;
+              if (forgetError case final e?) throw e;
+              _forgotten++;
+            },
+            forgetPrevious: () async {},
+            silenceBackupReminder: () async {},
+          ),
+        ),
         moveBannerProvider.overrideWith((ref) => _FixedBanner(bannerShown)),
       ],
       child: MaterialApp.router(
@@ -224,6 +245,142 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_en().moveOpenFailed), findsOneWidget);
+  });
+
+  group('forget the account here', () {
+    testWidgets('is never offered on the new address', (tester) async {
+      await _pump(tester, backedUp: true, oldOrigin: false);
+
+      expect(find.text(_en().moveForgetLink), findsNothing);
+    });
+
+    testWidgets('the answer stays busy until forgetting ends, and runs once', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      await _pump(tester, backedUp: true, forgetGate: gate.future);
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pump();
+
+      // Still open, the answer a spinner: a second press cannot start again.
+      expect(find.text(l10n.moveForgetDialogTitle), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(_forgotten, 1);
+      expect(find.text(l10n.moveForgetDone), findsOneWidget);
+    });
+
+    testWidgets('a previous account that could not be loaded again is told '
+        'as such, not as nothing changed', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        forgetError: PreviousIdentityNotReloaded(Exception('reload')),
+      );
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.identitySwapPreviousNotReloadedMessage),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.moveForgetFailed), findsNothing);
+      expect(find.byType(MoveAccountScreen), findsOneWidget);
+    });
+
+    testWidgets('the confirmation lays out at 320 dp, 2x text, in German '
+        '(DS-A11Y-4)', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        locale: const Locale('de'),
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+      final de = lookupAppLocalizations(const Locale('de'));
+
+      await tester.tap(find.text(de.moveForgetLink));
+      await tester.pumpAndSettle();
+
+      expect(find.text(de.moveForgetDialogTitle), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('is offered only once the move can be made', (tester) async {
+      await _pump(tester, backedUp: false);
+
+      expect(find.text(_en().moveForgetLink), findsNothing);
+    });
+
+    testWidgets('asks first, and Cancel forgets nothing', (tester) async {
+      await _pump(tester, backedUp: true);
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.moveForgetDialogTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+
+      expect(_forgotten, 0);
+    });
+
+    testWidgets('confirmed, forgets and opens Book', (tester) async {
+      await _pump(tester, backedUp: true);
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pumpAndSettle();
+
+      expect(_forgotten, 1);
+      expect(find.text(l10n.moveForgetDone), findsOneWidget);
+      expect(find.byType(MoveAccountScreen), findsNothing);
+    });
+
+    testWidgets('a refusal stays and says nothing changed', (tester) async {
+      await _pump(tester, backedUp: true, forgetError: Exception('refused'));
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.moveForgetFailed), findsOneWidget);
+      expect(find.byType(MoveAccountScreen), findsOneWidget);
+    });
+
+    testWidgets('a replacement storage did not take is told as such, not as '
+        'nothing changed', (tester) async {
+      await _pump(
+        tester,
+        backedUp: true,
+        forgetError: IdentityNotSaved(Exception('secure storage')),
+      );
+      final l10n = _en();
+
+      await tester.tap(find.text(l10n.moveForgetLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.moveForgetConfirm).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.moveForgetNotSaved), findsOneWidget);
+      expect(find.text(l10n.moveForgetFailed), findsNothing);
+      expect(find.byType(MoveAccountScreen), findsOneWidget);
+    });
   });
 
   testWidgets('a payout claim stored while the screen is open is read '

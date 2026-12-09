@@ -5373,6 +5373,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open the new address. Go to app.mostro.network/#/migrate yourself.';
 
   @override
+  String get moveForgetLink => 'Forget my account in this browser';
+
+  @override
+  String get moveForgetDialogTitle => 'Forget your account here?';
+
+  @override
+  String get moveForgetDialogBody =>
+      'Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.';
+
+  @override
+  String get moveForgetConfirm => 'Forget my account in this browser';
+
+  @override
+  String get moveForgetDone => 'Your account is forgotten in this browser.';
+
+  @override
+  String get moveForgetFailed =>
+      'Could not forget your account here. Nothing was changed.';
+
+  @override
+  String get moveForgetNotSaved =>
+      'Your account was taken off this session, but this browser could not save the change. Try again.';
+
+  @override
   String get walkthroughImportLink => 'I already use Mostro: import my words';
 
   @override

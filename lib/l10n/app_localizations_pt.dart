@@ -5434,6 +5434,30 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir o novo endereço. Acesse app.mostro.network/#/migrate você mesmo.';
 
   @override
+  String get moveForgetLink => 'Esquecer minha conta neste navegador';
+
+  @override
+  String get moveForgetDialogTitle => 'Esquecer sua conta aqui?';
+
+  @override
+  String get moveForgetDialogBody =>
+      'Faça isso só quando sua conta funcionar em app.mostro.network: você importou suas palavras lá e suas operações voltaram. Este navegador apaga então suas palavras, operações e chats neste endereço, e começa uma conta vazia no lugar.';
+
+  @override
+  String get moveForgetConfirm => 'Esquecer minha conta neste navegador';
+
+  @override
+  String get moveForgetDone => 'Sua conta foi esquecida neste navegador.';
+
+  @override
+  String get moveForgetFailed =>
+      'Não foi possível esquecer sua conta aqui. Nada foi alterado.';
+
+  @override
+  String get moveForgetNotSaved =>
+      'Sua conta foi retirada desta sessão, mas este navegador não conseguiu salvar a alteração. Tente de novo.';
+
+  @override
   String get walkthroughImportLink =>
       'Já uso o Mostro: importar minhas palavras';
 

@@ -5635,6 +5635,34 @@
   "@moveOpenFailed": {
     "description": "Snackbar when the browser did not open the tab."
   },
+  "moveForgetLink": "Forget my account in this browser",
+  "@moveForgetLink": {
+    "description": "Link under the move screen's button: removes the account from this browser (#958)."
+  },
+  "moveForgetDialogTitle": "Forget your account here?",
+  "@moveForgetDialogTitle": {
+    "description": "Confirmation dialog title."
+  },
+  "moveForgetDialogBody": "Only do this once your account works on app.mostro.network: you imported your words there and your trades came back. This browser then deletes your words, trades and chats at this address, and starts an empty account in their place.",
+  "@moveForgetDialogBody": {
+    "description": "Confirmation dialog body; keep app.mostro.network verbatim."
+  },
+  "moveForgetConfirm": "Forget my account in this browser",
+  "@moveForgetConfirm": {
+    "description": "Destructive confirm button. Same wording as moveForgetLink, the action that opens the dialog (DS-CMP-26)."
+  },
+  "moveForgetDone": "Your account is forgotten in this browser.",
+  "@moveForgetDone": {
+    "description": "Snackbar after the account was forgotten."
+  },
+  "moveForgetFailed": "Could not forget your account here. Nothing was changed.",
+  "@moveForgetFailed": {
+    "description": "Snackbar when forgetting was refused; nothing changed."
+  },
+  "moveForgetNotSaved": "Your account was taken off this session, but this browser could not save the change. Try again.",
+  "@moveForgetNotSaved": {
+    "description": "Snackbar when the account was replaced in this session but the browser did not save it; retrying writes it again."
+  },
   "walkthroughImportLink": "I already use Mostro: import my words",
   "@walkthroughImportLink": {
     "description": "Walkthrough link under Skip (#958): leads to importing an existing account instead of starting fresh."
