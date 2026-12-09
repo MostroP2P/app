@@ -56,3 +56,6 @@ test/web/smoke/smoke-failure.png
 
 # FVM Version Cache
 .fvm/
+
+# Python bytecode from the .github/ helper scripts (mortsom)
+__pycache__/
