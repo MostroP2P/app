@@ -1405,6 +1405,43 @@ class AppLocalizationsPt extends AppLocalizations {
       'Notificações, uma atualização de segurança não lida';
 
   @override
+  String get notificationsBellUpdateAvailable =>
+      'Notificações, há uma nova versão do app';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'Nova versão do app disponível: $version';
+  }
+
+  @override
+  String get updateBannerSubtitle => 'Toque para atualizar.';
+
+  @override
+  String updateDialogTitle(String version) {
+    return 'Atualize o app para a versão $version';
+  }
+
+  @override
+  String updateDialogBody(String installed) {
+    return 'Você tem a versão $installed instalada.';
+  }
+
+  @override
+  String get updateOpenZapstore => 'Abrir no Zapstore';
+
+  @override
+  String get updateDownloadApk => 'Baixar o APK';
+
+  @override
+  String get updateOpenReleasePage => 'Ver a versão no GitHub';
+
+  @override
+  String get updateNotNow => 'Agora não';
+
+  @override
+  String get updateLinkFailed => 'Não foi possível abrir o link.';
+
+  @override
   String get searchCurrenciesHint => 'Buscar moedas…';
 
   @override

@@ -376,7 +376,8 @@ jobs:
   # Lists the release on Zapstore as zapstore.yaml describes it. zsp takes the
   # arm64-v8a APK from the latest GitHub release, so this runs after publish;
   # nothing waits for it. A release already on Zapstore is a no-op, so the job
-  # can be re-run on its own.
+  # can be re-run on its own. The release event it signs is what tells an
+  # installed app that a newer version is out (specs/007-update-notice).
   zapstore:
     name: Publish on Zapstore
     needs: [prepare, publish]
@@ -446,6 +447,30 @@ jobs:
           SIGN_WITH: ${{ secrets.ZAPSTORE_SIGN_WITH }}
           GITHUB_TOKEN: ${{ github.token }}
         run: zsp publish --quiet zapstore.yaml
+
+      # The app looks for the release event on its own relays too, and zsp
+      # writes it to Zapstore's only (specs/007-update-notice §6). The event
+      # is already signed, so these steps see no secret. A relay that refuses
+      # it, or a Node that could not be set up, is a warning, never a failed
+      # release: the app reads Zapstore's relay as well.
+      - name: Set up Node
+        id: node
+        if: steps.latest.outputs.publish == 'true'
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Warn that the release event was not copied
+        if: steps.latest.outputs.publish == 'true' && steps.node.outcome != 'success'
+        run: echo "::warning::Node could not be set up, so the release event was not copied to the default relays. The app still reads it from Zapstore's relay."
+
+      - name: Copy the release event to the default relays
+        if: steps.latest.outputs.publish == 'true' && steps.node.outcome == 'success'
+        continue-on-error: true
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: node tool/release/copy_release_event.mjs "$TAG"
 
   # main is protected, so the changelog arrives as a pull request. A PR opened
   # with GITHUB_TOKEN does not start CI: close and reopen it to run the checks.

@@ -340,7 +340,7 @@ fn is_revision_of(event: &Event, node: &PublicKey, order_id: &str) -> bool {
 
 /// What `client`'s readable relays answer for `filter` by `deadline`, each
 /// asked on its own ([`answers_from_relay`]). Empty when it has none.
-async fn answers_from(
+pub(crate) async fn answers_from(
     client: &Client,
     filter: &Filter,
     deadline: Instant,
@@ -464,7 +464,7 @@ async fn connected_by(relay: &Relay, deadline: Instant) -> bool {
 
 /// A client on `relays` alone, connecting in the background — a request sent
 /// before a relay is up waits for it. `None` when there is nothing to ask.
-async fn lookup_client(relays: &[String]) -> Option<Client> {
+pub(crate) async fn lookup_client(relays: &[String]) -> Option<Client> {
     let client = Client::new();
     let mut added = 0;
     for relay in relays {
