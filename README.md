@@ -353,13 +353,16 @@ in a re-signed build. You can also build it from source with Xcode.
 
 **Web**
 
-Open **<https://app.mostro.network/>** in a modern browser — it always serves the latest
-build of `main`. No native app is installed and nothing is uploaded: the identity is generated
+Open **<https://app.mostro.network/>** in a modern browser — it serves the latest build of
+`main`. No native app is installed and nothing is uploaded: the identity is generated
 in your browser and stays there, and the app talks to Nostr relays directly.
 The web app used to live at `https://mostro.network/app/`, which still serves the same build
 while users move ([#958](https://github.com/MostroP2P/app/issues/958)). A browser keeps each
 address's data apart, so an account opened there moves by backing up its 12 words and importing
-them on the new address: the old address guides you through it.
+them on the new address. **Start from the old address** (Settings → "Move to the new address"):
+the words bring back your identity and, through a restore, your trades, but not what only that
+browser holds — open bond payout claims, Cashu ecash, and trades made in full privacy mode.
+The guide lists them first, so you can settle them before you move.
 
 The very first visit reloads itself once while it installs the service worker that supplies
 the cross-origin isolation headers the Rust core needs; that is expected. Two requirements
@@ -489,7 +492,9 @@ order book populate from the daemon's Kind 38383 events without running anything
   deployed by the [`MostroP2P/app-web`](https://github.com/MostroP2P/app-web) repository
   (its workflow is kept in [`tool/app_web/`](tool/app_web/)), which
   [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) triggers after
-  its own deploy;
+  its own deploy when the `APP_WEB_REPOSITORY` variable is set. That run is separate and not
+  awaited: it lands a few minutes later, and if it fails the address keeps the previous build
+  until the next merge;
 - `https://mostro.network/app/`, the former address, kept during the move by
   `deploy-pages.yml` itself. (The organization serves its Pages sites from that domain, so
   this project page lives under `mostro.network/app/` rather than `mostrop2p.github.io/app/`,

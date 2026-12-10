@@ -39,8 +39,8 @@ you do not operate. Use your own instance or testnet where possible.
 ## Supported Versions
 
 Security fixes are applied to the latest released version and to the `main` branch. Older
-releases do not receive backports; the web client at <https://app.mostro.network/> always
-serves the latest build of `main`.
+releases do not receive backports; the web client at <https://app.mostro.network/> is
+rebuilt from `main` on every merge.
 
 ## Scope
 
