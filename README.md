@@ -26,7 +26,7 @@ No accounts, no KYC, and nobody ever holds your funds.
 <a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/macos.svg" alt="macOS" height="40"></a>
 <a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/linux.svg" alt="Linux" height="40"></a>
 
-<sub>Nothing to install? <a href="https://mostro.network/app/">Open it in your browser</a> · On iOS, <a href="#install-the-app">sideload the release build</a></sub>
+<sub>Nothing to install? <a href="https://app.mostro.network/">Open it in your browser</a> · On iOS, <a href="#install-the-app">sideload the release build</a></sub>
 
 <br>
 
@@ -270,7 +270,7 @@ Mostro App uses a **split-architecture** model: all cryptography, protocol logic
 |----------|---------|--------|
 | Android | 7.0 or later | [Zapstore](https://zapstore.dev/apps/foundation.mostro.app) or an APK from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | iOS | 14 or later | Unsigned `.ipa` to sideload, from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
-| Web (PWA) | A modern browser, over HTTPS | [mostro.network/app](https://mostro.network/app/) |
+| Web (PWA) | A modern browser, over HTTPS | [app.mostro.network](https://app.mostro.network/) |
 | macOS | 10.15 or later, Apple Silicon and Intel | `.zip` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Windows | 10 or later, x86-64 | `.zip` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Linux | x86-64, glibc 2.35 or later (GTK 3) | `.tar.gz` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
@@ -353,10 +353,16 @@ in a re-signed build. You can also build it from source with Xcode.
 
 **Web**
 
-Open **<https://mostro.network/app/>** in a modern browser — it always serves the latest
-build of `main`. No native app is installed and nothing is uploaded: the identity is generated
+Open **<https://app.mostro.network/>** in a modern browser — it serves the latest build of
+`main`. No native app is installed and nothing is uploaded: the identity is generated
 in your browser and stays there, and the app talks to Nostr relays directly.
-(`https://mostrop2p.github.io/app/` redirects there.)
+The web app used to live at `https://mostro.network/app/`, which still serves the same build
+while users move ([#958](https://github.com/MostroP2P/app/issues/958)). A browser keeps each
+address's data apart, so an account opened there moves by backing up its 12 words and importing
+them on the new address. **Start from the old address** (Settings → "Move to the new address"):
+the words bring back your identity and, through a restore, your trades, but not what only that
+browser holds — open bond payout claims, Cashu ecash, and trades made in full privacy mode.
+The guide lists them first, so you can settle them before you move.
 
 The very first visit reloads itself once while it installs the service worker that supplies
 the cross-origin isolation headers the Rust core needs; that is expected. Two requirements
@@ -479,11 +485,20 @@ order book populate from the daemon's Kind 38383 events without running anything
 
 ### Deploying the web client
 
-`main` is published automatically to **<https://mostro.network/app/>** by
-[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) on every merge.
-(The organization serves its Pages sites from that domain, so this project page lives under
-`mostro.network/app/` rather than `mostrop2p.github.io/app/`, which 301s to it. The sub-path
-is the same either way.)
+`main` is published automatically on every merge to two addresses, built from the same commit
+([#958](https://github.com/MostroP2P/app/issues/958)):
+
+- **<https://app.mostro.network/>**, the web app's address, built at the origin root and
+  deployed by the [`MostroP2P/app-web`](https://github.com/MostroP2P/app-web) repository
+  (its workflow is kept in [`tool/app_web/`](tool/app_web/)), which
+  [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) triggers after
+  its own deploy when the `APP_WEB_REPOSITORY` variable is set. That run is separate and not
+  awaited: it lands a few minutes later, and if it fails the address keeps the previous build
+  until the next merge;
+- `https://mostro.network/app/`, the former address, kept during the move by
+  `deploy-pages.yml` itself. (The organization serves its Pages sites from that domain, so
+  this project page lives under `mostro.network/app/` rather than `mostrop2p.github.io/app/`,
+  which 301s to it.)
 The build itself lives in the reusable
 [`.github/workflows/web-build.yml`](.github/workflows/web-build.yml), which the deploy calls
 and **CI also runs on every pull request** — so a change that breaks the web target fails
