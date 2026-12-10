@@ -2732,12 +2732,16 @@ class AppLocalizationsNl extends AppLocalizations {
       '22 mei 2010: 10.000 BTC voor twee pizza\'s. Hopelijk waren ze lekker.';
 
   @override
-  String get easterEggChristmasEve =>
-      'Kerstavond: de boom staat en het orderboek blijft open. Fijne kerstavond!';
+  String get easterEggAdvent =>
+      'De boom staat en het orderboek blijft open. Kerst komt eraan!';
 
   @override
   String get easterEggChristmas =>
       'Vrolijk kerstfeest! Van peer tot peer, van Mostro voor jou.';
+
+  @override
+  String get easterEggChristmastide =>
+      'Fijne feestdagen! Tussen Kerst en Nieuwjaar blijft het orderboek open.';
 
   @override
   String get easterEggNewYear =>

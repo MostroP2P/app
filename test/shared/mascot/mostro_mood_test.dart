@@ -19,12 +19,14 @@ void main() {
     });
 
     test('keeps the holidays, which are not Bitcoin\'s', () {
-      expect(seasonOn(DateTime(2026, 12, 24)), MostroSeason.christmasEve);
+      expect(seasonOn(DateTime(2026, 12, 14)), MostroSeason.none);
+      expect(seasonOn(DateTime(2026, 12, 15)), MostroSeason.advent);
+      expect(seasonOn(DateTime(2026, 12, 20)), MostroSeason.advent);
+      expect(seasonOn(DateTime(2026, 12, 24)), MostroSeason.advent);
       expect(seasonOn(DateTime(2026, 12, 25)), MostroSeason.christmas);
+      expect(seasonOn(DateTime(2026, 12, 26)), MostroSeason.christmastide);
+      expect(seasonOn(DateTime(2026, 12, 31)), MostroSeason.christmastide);
       expect(seasonOn(DateTime(2027, 1, 1)), MostroSeason.newYear);
-      expect(seasonOn(DateTime(2026, 12, 23)), MostroSeason.none);
-      expect(seasonOn(DateTime(2026, 12, 26)), MostroSeason.none);
-      expect(seasonOn(DateTime(2026, 12, 31)), MostroSeason.none);
       expect(seasonOn(DateTime(2027, 1, 2)), MostroSeason.none);
     });
 
@@ -50,9 +52,15 @@ void main() {
       expect(parseSeason('pizzaDay'), MostroSeason.pizzaDay);
       expect(parseSeason('pizza_day'), MostroSeason.pizzaDay);
       expect(parseSeason('pizza-day'), MostroSeason.pizzaDay);
-      expect(parseSeason('christmasEve'), MostroSeason.christmasEve);
-      expect(parseSeason('christmas-eve'), MostroSeason.christmasEve);
-      expect(parseSeason('nochebuena'), MostroSeason.christmasEve);
+      expect(parseSeason('advent'), MostroSeason.advent);
+      expect(parseSeason('adviento'), MostroSeason.advent);
+      expect(parseSeason('christmasEve'), MostroSeason.advent);
+      expect(parseSeason('christmas-eve'), MostroSeason.advent);
+      expect(parseSeason('nochebuena'), MostroSeason.advent);
+      expect(parseSeason('christmastide'), MostroSeason.christmastide);
+      expect(parseSeason('yearEnd'), MostroSeason.christmastide);
+      expect(parseSeason('year-end'), MostroSeason.christmastide);
+      expect(parseSeason('fiestas'), MostroSeason.christmastide);
       expect(parseSeason('christmas'), MostroSeason.christmas);
       expect(parseSeason('xmas'), MostroSeason.christmas);
       expect(parseSeason('navidad'), MostroSeason.christmas);
@@ -145,8 +153,9 @@ void main() {
       expect(seasonEmoji(MostroSeason.whitepaper), '🎃');
       expect(seasonEmoji(MostroSeason.genesis), '📰');
       expect(seasonEmoji(MostroSeason.pizzaDay), '🍕');
-      expect(seasonEmoji(MostroSeason.christmasEve), '🎄');
+      expect(seasonEmoji(MostroSeason.advent), '🌲');
       expect(seasonEmoji(MostroSeason.christmas), '🎅');
+      expect(seasonEmoji(MostroSeason.christmastide), '🎄');
       expect(seasonEmoji(MostroSeason.newYear), '🥂');
       expect(seasonEmoji(MostroSeason.none), isNull);
     });

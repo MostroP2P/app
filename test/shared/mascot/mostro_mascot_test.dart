@@ -269,9 +269,14 @@ void main() {
     });
 
     for (final (name, date, emoji, message) in [
-      ('Christmas Eve', DateTime(2026, 12, 24, 20), '🎄',
-          en.easterEggChristmasEve),
+      ('the run-up to Christmas', DateTime(2026, 12, 15, 9), '🌲',
+          en.easterEggAdvent),
+      ('Christmas Eve', DateTime(2026, 12, 24, 20), '🌲', en.easterEggAdvent),
       ('Christmas', DateTime(2026, 12, 25, 9), '🎅', en.easterEggChristmas),
+      ('the days after Christmas', DateTime(2026, 12, 28, 9), '🎄',
+          en.easterEggChristmastide),
+      ('New Year\'s Eve', DateTime(2026, 12, 31, 23, 50), '🎄',
+          en.easterEggChristmastide),
       ('New Year', DateTime(2027, 1, 1, 0, 5), '🥂', en.easterEggNewYear),
     ]) {
       testWidgets('wears $emoji on $name and wishes it', (tester) async {

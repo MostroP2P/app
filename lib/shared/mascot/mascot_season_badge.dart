@@ -58,8 +58,9 @@ class MascotSeasonBadge extends StatelessWidget {
 /// holiday badges are 20 % bigger there, where the mascot is small; the
 /// Bitcoin dates and the drawer's big mascot keep the plain size.
 double headerBadgeScale(MostroSeason season) => switch (season) {
-  MostroSeason.christmasEve ||
+  MostroSeason.advent ||
   MostroSeason.christmas ||
+  MostroSeason.christmastide ||
   MostroSeason.newYear => 1.2,
   MostroSeason.whitepaper ||
   MostroSeason.genesis ||
@@ -77,8 +78,9 @@ String? seasonMessage(AppLocalizations l10n, MostroSeason season) =>
       MostroSeason.whitepaper => l10n.easterEggWhitepaper,
       MostroSeason.genesis => l10n.easterEggGenesis,
       MostroSeason.pizzaDay => l10n.easterEggPizzaDay,
-      MostroSeason.christmasEve => l10n.easterEggChristmasEve,
+      MostroSeason.advent => l10n.easterEggAdvent,
       MostroSeason.christmas => l10n.easterEggChristmas,
+      MostroSeason.christmastide => l10n.easterEggChristmastide,
       MostroSeason.newYear => l10n.easterEggNewYear,
       MostroSeason.none => null,
     };

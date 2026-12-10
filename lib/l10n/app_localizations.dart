@@ -4572,17 +4572,23 @@ abstract class AppLocalizations {
   /// **'22 May 2010: 10,000 BTC for two pizzas. Hope they were good.'**
   String get easterEggPizzaDay;
 
-  /// Easter egg shown when the mascot is tapped on 24 December, Christmas Eve, when it wears a Christmas tree
+  /// Easter egg shown when the mascot is tapped from 15 to 24 December, the run-up to Christmas, when it wears an evergreen tree
   ///
   /// In en, this message translates to:
-  /// **'Christmas Eve: the tree is up and the order book stays open. Happy Christmas Eve!'**
-  String get easterEggChristmasEve;
+  /// **'The tree is up and the order book stays open. Christmas is on its way!'**
+  String get easterEggAdvent;
 
   /// Easter egg shown when the mascot is tapped on 25 December, Christmas, when it wears Santa
   ///
   /// In en, this message translates to:
   /// **'Merry Christmas! Peer to peer, from Mostro to you.'**
   String get easterEggChristmas;
+
+  /// Easter egg shown when the mascot is tapped from 26 to 31 December, between Christmas and New Year, when it wears a decorated Christmas tree
+  ///
+  /// In en, this message translates to:
+  /// **'Happy holidays! Between Christmas and New Year, the order book stays open.'**
+  String get easterEggChristmastide;
 
   /// Easter egg shown when the mascot is tapped on 1 January, New Year's Day, when it raises a glass
   ///
