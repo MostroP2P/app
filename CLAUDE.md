@@ -46,7 +46,8 @@ cd rust && cargo run --bin announce -- --template   # announcement validator (do
 - The page must be **cross-origin isolated** (`SharedArrayBuffer`). Locally that comes from
   `flutter run -d chrome --web-header ...`; in production from the vendored
   `web/coi-serviceworker.min.js`, which must stay the first script in `web/index.html`.
-- `main` deploys to <https://mostro.network/app/> via `.github/workflows/deploy-pages.yml`
+- `main` deploys to <https://mostro.network/app/> (the former address, see #958 below) via
+  `.github/workflows/deploy-pages.yml`
   (`--base-href` for the sub-path, `--pwa-strategy=none` so Flutter's service worker does not
   take the isolation shim's scope). Every one of these, when wrong, yields a **blank page** —
   `test/web/pages_bundle_test.dart` guards them statically.
@@ -65,9 +66,10 @@ cd rust && cargo run --bin announce -- --template   # announcement validator (do
 - The build itself lives in the reusable **`.github/workflows/web-build.yml`**, called by both
   `ci.yml` (every PR) and `deploy-pages.yml` — edit it there, never in a caller, or the bundle
   CI validates drifts from the one that ships.
-- **A second site, `app.mostro.network`, is on its way (#958).** The repo `MostroP2P/app-web` calls the
-  same `web-build.yml` at the origin root. Its workflow is the copy in `tool/app_web/`, and
-  `deploy-pages.yml` dispatches it once `APP_WEB_REPOSITORY` is set. The base path is
+- **The web app's address is `app.mostro.network` (#958)**; `mostro.network/app/` stays during the
+  move. Point users and docs at the new one. The repo `MostroP2P/app-web` calls the same
+  `web-build.yml` at the origin root. Its workflow is the copy in `tool/app_web/`, and
+  `deploy-pages.yml` dispatches it after each deploy (`APP_WEB_REPOSITORY` set). The base path is
   therefore an input (`base-href`), never the repository name. A PR also smoke-tests the bundle at
   `/`. Keep `actions/upload-pages-artifact` on v3, or pass `include-hidden-files` on v5+:
   v4 drops `.well-known/`, which #951 needs.

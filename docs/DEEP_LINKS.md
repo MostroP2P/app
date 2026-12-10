@@ -110,8 +110,11 @@ A link can also name a node alone, so a community can share "open Mostro on our
 node" (#949):
 
 ```text
-https://mostro.network/app/#/node?mostro=<npub | 64-hex pubkey>
+https://app.mostro.network/#/node?mostro=<npub | 64-hex pubkey>
 ```
+
+The same path works on the former address, `https://mostro.network/app/#/node?…`,
+so links already shared keep working while it serves the app (#958).
 
 The path is a go_router route (`AppRoute.nodeLink`, nested under Book like
 every screen), so it is a plain URL on web; native platforms have no
