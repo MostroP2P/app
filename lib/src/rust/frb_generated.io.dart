@@ -8,6 +8,7 @@ import 'api/announcements.dart';
 import 'api/app_update.dart';
 import 'api/bond.dart';
 import 'api/cashu.dart';
+import 'api/device_clock.dart';
 import 'api/disputes.dart';
 import 'api/escrow.dart';
 import 'api/escrow_deadline.dart';
@@ -878,6 +879,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CooperativeCancelState dco_decode_cooperative_cancel_state(dynamic raw);
+
+  @protected
+  DeviceClock dco_decode_device_clock(dynamic raw);
 
   @protected
   Dispute dco_decode_dispute(dynamic raw);
@@ -2055,6 +2059,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CooperativeCancelState sse_decode_cooperative_cancel_state(
     SseDeserializer deserializer,
   );
+
+  @protected
+  DeviceClock sse_decode_device_clock(SseDeserializer deserializer);
 
   @protected
   Dispute sse_decode_dispute(SseDeserializer deserializer);
@@ -3521,6 +3528,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     CooperativeCancelState self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_device_clock(DeviceClock self, SseSerializer serializer);
 
   @protected
   void sse_encode_dispute(Dispute self, SseSerializer serializer);
