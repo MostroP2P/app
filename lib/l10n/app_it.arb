@@ -1464,5 +1464,12 @@
   "migrateImportButton": "Importa le mie parole",
   "migrateStartFresh": "Sono nuovo su Mostro",
   "migrateImporting": "Importazione dell'account…",
-  "migrateFirstRunNotSaved": "Il tuo account è importato, ma l'app non ha potuto salvare la fine della configurazione. Potresti rivedere l'introduzione."
+  "migrateFirstRunNotSaved": "Il tuo account è importato, ma l'app non ha potuto salvare la fine della configurazione. Potresti rivedere l'introduzione.",
+  "deviceClockAheadTitle": "L'orologio del tuo dispositivo è avanti di {amount}",
+  "deviceClockBehindTitle": "L'orologio del tuo dispositivo è indietro di {amount}",
+  "deviceClockWrongBody": "Gli ordini, la chat e il tuo wallet potrebbero non funzionare. Attiva data e ora automatiche.",
+  "deviceClockUnverifiedTitle": "Impossibile controllare l'orologio del tuo dispositivo",
+  "deviceClockUnverifiedBody": "I relay non hanno fornito l'ora. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.",
+  "deviceClockOpenSettings": "Impostazioni data",
+  "deviceClockMinutes": "{count} min"
 }

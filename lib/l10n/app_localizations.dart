@@ -8885,6 +8885,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.'**
   String get migrateFirstRunNotSaved;
+
+  /// Order book card when the device clock runs ahead; amount is an already localized duration such as '3 min' or '6 h'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device clock is {amount} ahead'**
+  String deviceClockAheadTitle(String amount);
+
+  /// Order book card when the device clock runs behind; amount as in deviceClockAheadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device clock is {amount} behind'**
+  String deviceClockBehindTitle(String amount);
+
+  /// What a wrong clock breaks and how to fix it; 'automatic date and time' is the Android setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, chat and your wallet may not work. Turn on automatic date and time.'**
+  String get deviceClockWrongBody;
+
+  /// Order book card when no relay gave the time. Must not say that the clock is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your device clock'**
+  String get deviceClockUnverifiedTitle;
+
+  /// Why the clock matters, when it could not be checked.
+  ///
+  /// In en, this message translates to:
+  /// **'The relays did not give the time. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.'**
+  String get deviceClockUnverifiedBody;
+
+  /// Opens the system's date and time settings (Android).
+  ///
+  /// In en, this message translates to:
+  /// **'Date settings'**
+  String get deviceClockOpenSettings;
+
+  /// Minutes a device clock is off by, inside the card's title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String deviceClockMinutes(int count);
 }
 
 class _AppLocalizationsDelegate

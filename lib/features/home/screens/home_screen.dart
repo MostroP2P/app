@@ -7,6 +7,8 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/core/create_order_palette.dart';
+import 'package:mostro/features/device_clock/providers/device_clock_provider.dart';
+import 'package:mostro/features/device_clock/widgets/device_clock_card.dart';
 import 'package:mostro/features/drawer/screens/drawer_menu.dart';
 import 'package:mostro/features/home/providers/home_order_providers.dart';
 import 'package:mostro/features/home/providers/order_reason_provider.dart';
@@ -116,6 +118,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
     );
 
+    // One card at a time in the fixed header: a clock nobody can trade with
+    // comes before an offer, and does not wait for the book to load.
+    final clockNotice = ref.watch(
+      deviceClockProvider.select((clock) => clock.notice != null),
+    );
+
     // ── Main content column ───────────────────────────────────────────────────
     // The book's height bounds the move banner: it shares this fixed header
     // with the app bar, the tabs and the filter row (#958).
@@ -133,7 +141,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // installed app. On the old web address the move comes first,
               // and installing the app from there would only tie it to the
               // address being left (#958).
-              if (book.hasValue)
+              if (clockNotice)
+                DeviceClockCard(bookHeight: constraints.maxHeight)
+              else if (book.hasValue)
                 ref.watch(onOldWebOriginProvider)
                     ? MoveBanner(bookHeight: constraints.maxHeight)
                     : const PwaInstallCard(),

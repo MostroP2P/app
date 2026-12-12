@@ -5702,5 +5702,48 @@
   "migrateFirstRunNotSaved": "Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.",
   "@migrateFirstRunNotSaved": {
     "description": "Snackbar: the import worked but the first-run flag was not saved."
+  },
+  "deviceClockAheadTitle": "Your device clock is {amount} ahead",
+  "@deviceClockAheadTitle": {
+    "description": "Order book card when the device clock runs ahead; amount is an already localized duration such as '3 min' or '6 h'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceClockBehindTitle": "Your device clock is {amount} behind",
+  "@deviceClockBehindTitle": {
+    "description": "Order book card when the device clock runs behind; amount as in deviceClockAheadTitle.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceClockWrongBody": "Orders, chat and your wallet may not work. Turn on automatic date and time.",
+  "@deviceClockWrongBody": {
+    "description": "What a wrong clock breaks and how to fix it; 'automatic date and time' is the Android setting."
+  },
+  "deviceClockUnverifiedTitle": "Could not check your device clock",
+  "@deviceClockUnverifiedTitle": {
+    "description": "Order book card when no relay gave the time. Must not say that the clock is wrong."
+  },
+  "deviceClockUnverifiedBody": "The relays did not give the time. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.",
+  "@deviceClockUnverifiedBody": {
+    "description": "Why the clock matters, when it could not be checked."
+  },
+  "deviceClockOpenSettings": "Date settings",
+  "@deviceClockOpenSettings": {
+    "description": "Opens the system's date and time settings (Android)."
+  },
+  "deviceClockMinutes": "{count} min",
+  "@deviceClockMinutes": {
+    "description": "Minutes a device clock is off by, inside the card's title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

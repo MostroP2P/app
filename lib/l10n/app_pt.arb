@@ -1464,5 +1464,12 @@
   "migrateImportButton": "Importar minhas palavras",
   "migrateStartFresh": "Sou novo no Mostro",
   "migrateImporting": "Importando sua conta…",
-  "migrateFirstRunNotSaved": "Sua conta foi importada, mas o app não conseguiu salvar que a configuração terminou. Talvez você veja a introdução de novo."
+  "migrateFirstRunNotSaved": "Sua conta foi importada, mas o app não conseguiu salvar que a configuração terminou. Talvez você veja a introdução de novo.",
+  "deviceClockAheadTitle": "O relógio do seu dispositivo está {amount} adiantado",
+  "deviceClockBehindTitle": "O relógio do seu dispositivo está {amount} atrasado",
+  "deviceClockWrongBody": "As ordens, o chat e sua carteira podem não funcionar. Ative a data e hora automáticas.",
+  "deviceClockUnverifiedTitle": "Não foi possível verificar o relógio do seu dispositivo",
+  "deviceClockUnverifiedBody": "Os relays não informaram a hora. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.",
+  "deviceClockOpenSettings": "Ajustes de data",
+  "deviceClockMinutes": "{count} min"
 }
