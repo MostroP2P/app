@@ -164,6 +164,14 @@ paths = [
 uncovered = "Mortsom has no update notice scenario"
 
 [[rule]]
+name = "device clock notice"
+paths = [
+  "rust/src/api/device_clock.rs", "lib/features/device_clock/**",
+  "lib/core/date_settings.dart",
+]
+uncovered = "Mortsom relays are ws://, so the clock check does not run there"
+
+[[rule]]
 name = "settings, about and onboarding screens"
 paths = [
   "lib/features/settings/**", "lib/features/about/**", "lib/features/drawer/**",
