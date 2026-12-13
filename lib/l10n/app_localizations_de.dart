@@ -5510,7 +5510,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'Die Relays haben keine Uhrzeit geliefert. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.';
+      'Von den Relays war keine zuverlässige Uhrzeit zu erhalten. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.';
 
   @override
   String get deviceClockOpenSettings => 'Datumseinstellungen';

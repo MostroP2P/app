@@ -57,6 +57,10 @@ mod native {
 
     const RETRY_DELAY: Duration = Duration::from_secs(3);
 
+    /// How far the clock may part from the time elapsed during a pass before
+    /// it counts as set meanwhile.
+    const MAX_STEP: Duration = Duration::from_secs(1);
+
     pub(super) async fn check() -> DeviceClock {
         let found = match measure().await {
             Some(offset) => Some(offset),
@@ -92,27 +96,45 @@ mod native {
         }
     }
 
-    /// One pass over the relays, in milliseconds.
+    /// One pass over the relays, in milliseconds. A pass during which the
+    /// clock was set gives nothing: its readings are of the clock before.
     async fn measure() -> Option<i64> {
         let relays = crate::api::nostr::get_relays().await.unwrap_or_default();
+        let clock_before = wall_clock()?;
+        let started = Instant::now();
         let readings = join_all(reference_urls(&relays).into_iter().map(read_offset)).await;
+        if clock_stepped(clock_before, wall_clock()?, started.elapsed()) {
+            blog_info("clock", "device clock set during the check".into());
+            return None;
+        }
         agreed_offset(readings.into_iter().flatten().collect())
+    }
+
+    fn wall_clock() -> Option<Duration> {
+        SystemTime::now().duration_since(UNIX_EPOCH).ok()
+    }
+
+    pub(super) fn clock_stepped(before: Duration, after: Duration, elapsed: Duration) -> bool {
+        after.abs_diff(before + elapsed) > MAX_STEP
     }
 
     /// The HTTPS address of the relays to ask, connected ones first. An
     /// onion address needs Tor, and a `ws://` one has no certificate behind
-    /// its answer.
+    /// its answer. Relays that share an address are one reference, not two votes.
     pub(super) fn reference_urls(relays: &[RelayInfo]) -> Vec<String> {
         let mut usable: Vec<&RelayInfo> = relays
             .iter()
             .filter(|r| r.is_active && !r.is_blacklisted)
             .collect();
         usable.sort_by_key(|r| !matches!(r.status, RelayStatus::Connected));
-        usable
-            .into_iter()
-            .filter_map(|r| https_url(&r.url))
-            .take(MAX_RELAYS)
-            .collect()
+        let mut urls = Vec::new();
+        for url in usable.into_iter().filter_map(|r| https_url(&r.url)) {
+            if !urls.contains(&url) {
+                urls.push(url);
+            }
+        }
+        urls.truncate(MAX_RELAYS);
+        urls
     }
 
     fn https_url(relay: &str) -> Option<String> {
@@ -141,7 +163,7 @@ mod native {
             .timeout(MAX_ROUND_TRIP)
             .build()
             .ok()?;
-        let sent_at = SystemTime::now().duration_since(UNIX_EPOCH).ok()?;
+        let sent_at = wall_clock()?;
         let started = Instant::now();
         let response = match client.head(&url).send().await {
             Ok(response) => response,
@@ -197,7 +219,7 @@ mod native {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
-    use super::native::{agreed_offset, offset_from, reference_urls, verdict};
+    use super::native::{agreed_offset, clock_stepped, offset_from, reference_urls, verdict};
     use super::DeviceClock;
     use crate::api::types::{RelayInfo, RelaySource, RelayStatus};
     use std::time::Duration;
@@ -305,5 +327,32 @@ mod tests {
             .map(|n| relay(&format!("wss://r{n}.example"), RelayStatus::Connected))
             .collect();
         assert_eq!(reference_urls(&relays).len(), 3);
+    }
+
+    #[test]
+    fn two_relays_on_one_host_are_one_reference() {
+        let urls = reference_urls(&[
+            relay("wss://same.example/a", RelayStatus::Connected),
+            relay("wss://same.example/b", RelayStatus::Connected),
+            relay("wss://good.example", RelayStatus::Connected),
+            relay("wss://other.example", RelayStatus::Connected),
+        ]);
+        assert_eq!(
+            urls,
+            [
+                "https://same.example/",
+                "https://good.example/",
+                "https://other.example/"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_clock_set_during_the_pass_is_noticed_either_way() {
+        let at = Duration::from_secs;
+        assert!(!clock_stepped(at(100), at(102), at(2)));
+        assert!(!clock_stepped(at(100), at(103), at(2)), "within a second");
+        assert!(clock_stepped(at(100), at(162), at(2)), "set forward");
+        assert!(clock_stepped(at(100), at(42), at(2)), "set back");
     }
 }

@@ -5449,7 +5449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'The relays did not give the time. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.';
+      'Could not get a reliable time from the relays. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.';
 
   @override
   String get deviceClockOpenSettings => 'Date settings';

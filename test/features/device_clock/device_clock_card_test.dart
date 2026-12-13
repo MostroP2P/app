@@ -30,10 +30,12 @@ Future<void> _pump(
   Size size = const Size(400, 800),
   Locale locale = const Locale('en'),
   double textScale = 1,
+  double statusBar = 0,
   Stream<List<OrderItem>>? orders,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = FakeViewPadding(top: statusBar);
   addTearDown(tester.view.reset);
   final left = [...answers];
   final clock = DeviceClockNotifier(measure: () async => left.removeAt(0));
@@ -173,7 +175,12 @@ void main() {
   testWidgets('fits the book in landscape, with its actions in reach', (
     tester,
   ) async {
-    await _pump(tester, const [_ahead], size: const Size(800, 360));
+    await _pump(
+      tester,
+      const [_ahead],
+      size: const Size(800, 360),
+      statusBar: 24,
+    );
 
     expect(tester.takeException(), isNull);
     final action = find.text(_en.retry);
@@ -181,6 +188,27 @@ void main() {
     await tester.pump();
     expect(action.hitTestable(), findsOneWidget);
   });
+
+  for (final notice in const [_ahead, _unverified]) {
+    testWidgets('$notice stays readable in landscape at 2x text', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        [notice],
+        size: const Size(800, 360),
+        textScale: 2,
+        statusBar: 24,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('device clock').hitTestable(), findsOneWidget);
+      final action = find.text(_en.retry);
+      await tester.ensureVisible(action);
+      await tester.pump();
+      expect(action.hitTestable(), findsOneWidget);
+    });
+  }
 
   for (final notice in const [_ahead, _unverified]) {
     for (final height in const [480.0, 568.0, 640.0, 800.0]) {
@@ -193,6 +221,7 @@ void main() {
           size: Size(320, height),
           locale: const Locale('de'),
           textScale: 2,
+          statusBar: 24,
         );
 
         expect(tester.takeException(), isNull);

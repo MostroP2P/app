@@ -1469,7 +1469,7 @@
   "deviceClockBehindTitle": "De klok van je apparaat loopt {amount} achter",
   "deviceClockWrongBody": "Orders, chat en je wallet werken mogelijk niet. Zet automatische datum en tijd aan.",
   "deviceClockUnverifiedTitle": "De klok van je apparaat kon niet worden gecontroleerd",
-  "deviceClockUnverifiedBody": "De relays gaven geen tijd door. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.",
+  "deviceClockUnverifiedBody": "Er kon geen betrouwbare tijd van de relays worden verkregen. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.",
   "deviceClockOpenSettings": "Datuminstellingen",
   "deviceClockMinutes": "{count} min"
 }

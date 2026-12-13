@@ -1469,7 +1469,7 @@
   "deviceClockBehindTitle": "O relógio do seu dispositivo está {amount} atrasado",
   "deviceClockWrongBody": "As ordens, o chat e sua carteira podem não funcionar. Ative a data e hora automáticas.",
   "deviceClockUnverifiedTitle": "Não foi possível verificar o relógio do seu dispositivo",
-  "deviceClockUnverifiedBody": "Os relays não informaram a hora. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.",
+  "deviceClockUnverifiedBody": "Não foi possível obter uma hora confiável dos relays. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.",
   "deviceClockOpenSettings": "Ajustes de data",
   "deviceClockMinutes": "{count} min"
 }

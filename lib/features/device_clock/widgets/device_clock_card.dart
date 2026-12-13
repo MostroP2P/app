@@ -26,6 +26,10 @@ const double _bookHeaderHeight = 160;
 const double _pinnedLinksHeight = 190;
 const double _titleLineHeight = 20;
 
+/// The least the card is given, and the least the list keeps beside it.
+const double _minCardHeight = 96;
+const double _minListHeight = 120;
+
 /// The order book's word about the device clock (specs/008-device-clock).
 ///
 /// Two notices that must not be mistaken for each other: an amber one when
@@ -42,6 +46,16 @@ class DeviceClockCard extends ConsumerWidget {
 
   /// The height of the book the card sits in, header and list together.
   final double bookHeight;
+
+  /// The height to lay the book out in while the card shows: [available], or
+  /// more when the header leaves the card no room. The book then scrolls, so
+  /// the notice is never out of reach (DS-SPC-5).
+  static double bookHeightFor(BuildContext context, double available) {
+    final header = MediaQuery.textScalerOf(context).scale(_bookHeaderHeight);
+    return available - header >= _minCardHeight
+        ? available
+        : header + _minCardHeight + _minListHeight;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,7 +124,7 @@ class DeviceClockCard extends ConsumerWidget {
     );
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: math.max(room, 0)),
+      constraints: BoxConstraints(maxHeight: room),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           redesignSidePadding,

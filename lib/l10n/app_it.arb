@@ -1469,7 +1469,7 @@
   "deviceClockBehindTitle": "L'orologio del tuo dispositivo è indietro di {amount}",
   "deviceClockWrongBody": "Gli ordini, la chat e il tuo wallet potrebbero non funzionare. Attiva data e ora automatiche.",
   "deviceClockUnverifiedTitle": "Impossibile controllare l'orologio del tuo dispositivo",
-  "deviceClockUnverifiedBody": "I relay non hanno fornito l'ora. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.",
+  "deviceClockUnverifiedBody": "Impossibile ottenere un'ora affidabile dai relay. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.",
   "deviceClockOpenSettings": "Impostazioni data",
   "deviceClockMinutes": "{count} min"
 }

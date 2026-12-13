@@ -1469,7 +1469,7 @@
   "deviceClockBehindTitle": "L'horloge de votre appareil retarde de {amount}",
   "deviceClockWrongBody": "Les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Activez la date et l'heure automatiques.",
   "deviceClockUnverifiedTitle": "Impossible de vérifier l'horloge de votre appareil",
-  "deviceClockUnverifiedBody": "Les relais n'ont pas donné l'heure. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l'heure automatiques sont activées.",
+  "deviceClockUnverifiedBody": "Impossible d'obtenir une heure fiable auprès des relais. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l'heure automatiques sont activées.",
   "deviceClockOpenSettings": "Réglages de date",
   "deviceClockMinutes": "{count} min"
 }

@@ -5482,7 +5482,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'Los relays no dieron la hora. Si tu reloj está mal, es posible que las órdenes, el chat y tu billetera no funcionen. Asegúrate de tener activadas la fecha y hora automáticas.';
+      'No se pudo obtener una hora fiable de los relays. Si tu reloj está mal, es posible que las órdenes, el chat y tu billetera no funcionen. Asegúrate de tener activadas la fecha y hora automáticas.';
 
   @override
   String get deviceClockOpenSettings => 'Ajustes de fecha';

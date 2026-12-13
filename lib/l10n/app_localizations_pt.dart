@@ -5512,7 +5512,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'Os relays não informaram a hora. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.';
+      'Não foi possível obter uma hora confiável dos relays. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.';
 
   @override
   String get deviceClockOpenSettings => 'Ajustes de data';

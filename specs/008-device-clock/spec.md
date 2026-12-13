@@ -25,11 +25,13 @@ contacted.
 | Rule | Why |
 |---|---|
 | Up to three active `wss://` relays, connected ones first | One wrong relay is outvoted |
+| Relays that share an address are asked once | One server must not get two votes |
 | `ws://` and `.onion` relays are not asked | No certificate behind the answer; no Tor in the app |
 | Only the host is asked, and no redirect is followed | A relay URL may carry a token; a redirect leads elsewhere |
 | An answer with an `Age` other than 0 is not a reading | A cache keeps the date it stored |
 | An answer slower than 4 s is not a reading | Half of the round trip is the error it may carry |
 | The median counts when more than half of the readings are within 3 s of it | Two relays that contradict each other settle nothing |
+| A pass during which the clock was set is not a result | Its readings are of the clock before |
 
 The HTTP status does not matter. A pass without a result is repeated once after 3 s.
 
@@ -42,7 +44,7 @@ A clock months off makes the relays' certificates look invalid, so no relay answ
 |---|---|---|
 | `InSync` | Off by 5 s or less | None |
 | `Off` | Off by more than 5 s | Amber. Says the direction and the size. It cannot be closed |
-| `Unverified` | No reference | Neutral. Says the clock could not be checked and why it matters, never that it is wrong. It can be closed until the next launch |
+| `Unverified` | No reference, or relays that disagree | Neutral. Says the clock could not be checked and why it matters, never that it is wrong. It can be closed until the next launch |
 | `Unsupported` | Web: a page cannot read another origin's `Date` | None |
 
 The measured offset is logged under `clock`, so a shared log report shows it.

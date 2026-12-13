@@ -5493,7 +5493,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'De relays gaven geen tijd door. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.';
+      'Er kon geen betrouwbare tijd van de relays worden verkregen. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.';
 
   @override
   String get deviceClockOpenSettings => 'Datuminstellingen';

@@ -5499,7 +5499,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'I relay non hanno fornito l\'ora. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.';
+      'Impossibile ottenere un\'ora affidabile dai relay. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.';
 
   @override
   String get deviceClockOpenSettings => 'Impostazioni data';

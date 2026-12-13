@@ -5514,7 +5514,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deviceClockUnverifiedBody =>
-      'Les relais n\'ont pas donné l\'heure. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l\'heure automatiques sont activées.';
+      'Impossible d\'obtenir une heure fiable auprès des relais. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l\'heure automatiques sont activées.';
 
   @override
   String get deviceClockOpenSettings => 'Réglages de date';

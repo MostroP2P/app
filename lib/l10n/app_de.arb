@@ -1469,7 +1469,7 @@
   "deviceClockBehindTitle": "Die Uhr deines Geräts geht {amount} nach",
   "deviceClockWrongBody": "Orders, Chat und deine Wallet funktionieren möglicherweise nicht. Aktiviere Datum und Uhrzeit automatisch.",
   "deviceClockUnverifiedTitle": "Die Uhr deines Geräts konnte nicht geprüft werden",
-  "deviceClockUnverifiedBody": "Die Relays haben keine Uhrzeit geliefert. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.",
+  "deviceClockUnverifiedBody": "Von den Relays war keine zuverlässige Uhrzeit zu erhalten. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.",
   "deviceClockOpenSettings": "Datumseinstellungen",
   "deviceClockMinutes": "{count} Min."
 }

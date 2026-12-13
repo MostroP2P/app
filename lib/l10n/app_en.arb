@@ -5729,7 +5729,7 @@
   "@deviceClockUnverifiedTitle": {
     "description": "Order book card when no relay gave the time. Must not say that the clock is wrong."
   },
-  "deviceClockUnverifiedBody": "The relays did not give the time. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.",
+  "deviceClockUnverifiedBody": "Could not get a reliable time from the relays. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.",
   "@deviceClockUnverifiedBody": {
     "description": "Why the clock matters, when it could not be checked."
   },

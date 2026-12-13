@@ -8913,7 +8913,7 @@ abstract class AppLocalizations {
   /// Why the clock matters, when it could not be checked.
   ///
   /// In en, this message translates to:
-  /// **'The relays did not give the time. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.'**
+  /// **'Could not get a reliable time from the relays. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.'**
   String get deviceClockUnverifiedBody;
 
   /// Opens the system's date and time settings (Android).
