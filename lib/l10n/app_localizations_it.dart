@@ -5112,7 +5112,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutNotPaidLabel => 'Non pagato a';
 
   @override
-  String get payoutChosenByLabel => 'Scelto da';
+  String get payoutChosenByLabel => 'Come è stata scelta';
 
   @override
   String get payoutAmountLabel => 'Importo';
@@ -5145,14 +5145,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Il tuo indirizzo predefinito';
 
   @override
-  String get payoutSourceNwcWallet => 'Il tuo portafoglio NWC';
+  String get payoutSourceNwcWallet => 'Generata dal tuo portafoglio NWC';
 
   @override
-  String get payoutSourceEntered => 'Tu, per questa operazione';
+  String get payoutSourceEntered => 'Inserita da te';
 
   @override
-  String get payoutSourceNotRecordedHere =>
-      'Non registrata su questo dispositivo';
+  String get payoutSourceNotRecordedHere => 'Non scelta su questo dispositivo';
 
   @override
   String get payoutOutcomePaidVerified => 'Pagato (verificato)';

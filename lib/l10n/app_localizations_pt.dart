@@ -5122,7 +5122,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutNotPaidLabel => 'Não pago para';
 
   @override
-  String get payoutChosenByLabel => 'Escolhido por';
+  String get payoutChosenByLabel => 'Como foi escolhido';
 
   @override
   String get payoutAmountLabel => 'Valor';
@@ -5155,13 +5155,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Seu endereço padrão';
 
   @override
-  String get payoutSourceNwcWallet => 'Sua carteira NWC';
+  String get payoutSourceNwcWallet => 'Gerada pela sua carteira NWC';
 
   @override
-  String get payoutSourceEntered => 'Você, para esta operação';
+  String get payoutSourceEntered => 'Inserida por você';
 
   @override
-  String get payoutSourceNotRecordedHere => 'Não registrada neste dispositivo';
+  String get payoutSourceNotRecordedHere => 'Não escolhida neste dispositivo';
 
   @override
   String get payoutOutcomePaidVerified => 'Pago (verificado)';

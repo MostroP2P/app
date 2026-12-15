@@ -118,12 +118,21 @@ String destinationLabel(AppLocalizations l10n, PayoutDestination d) {
   return l10n.payoutInvoice(shortInvoice(d.destination));
 }
 
-/// The invoice the node paid to [d], once its payout proof says so (#978):
-/// the invoice itself, or the one the node got from an address. Null without
-/// a proof.
-String? provenInvoice(PayoutDestination d) {
-  if (d.preimage == null) return null;
-  return d.paidInvoice ?? (d.isLightningAddress ? null : d.destination);
+/// The invoice [d] stands for when it is one the user can copy from the
+/// destination row itself: entered by hand, or named by the node's proof.
+/// Null for an address, and for the NWC wallet's invoice, whose row names the
+/// wallet instead.
+String? invoiceDestination(PayoutDestination d) =>
+    d.isLightningAddress || d.source == PayoutSource.nwcWallet
+        ? null
+        : d.destination;
+
+/// The invoice to show in its own row, where the destination row does not
+/// already carry it: the one the node paid for an address, once its payout
+/// proof says so (#978), or the one the NWC wallet generated. Null otherwise.
+String? separateInvoice(PayoutDestination d) {
+  if (d.isLightningAddress) return d.preimage == null ? null : d.paidInvoice;
+  return d.source == PayoutSource.nwcWallet ? d.destination : null;
 }
 
 /// Who chose the destination, in words.

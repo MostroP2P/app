@@ -85,6 +85,7 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lead = leadingDestination(widget.route)!;
+    final leadInvoice = invoiceDestination(lead);
     return OrderDataCard(
       rows: [
         OrderDataRow(
@@ -99,7 +100,14 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
             PayoutOutcome.rejected ||
             PayoutOutcome.replaced => l10n.payoutNotPaidLabel,
           },
-          value: OrderDataValue(destinationLabel(l10n, lead)),
+          value:
+              leadInvoice == null
+                  ? OrderDataValue(destinationLabel(l10n, lead))
+                  : _CopyValue(text: destinationLabel(l10n, lead)),
+          onTap:
+              leadInvoice == null
+                  ? null
+                  : () => _copy(context, leadInvoice, l10n.payoutInvoiceCopied),
         ),
         if (widget.started)
           OrderDataRow(
@@ -163,11 +171,7 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
     final sats = d.amountSats?.toInt();
     final hash = d.paymentHash;
     final preimage = d.preimage;
-    final invoice =
-        provenInvoice(d) ??
-        (!d.isLightningAddress && d.source == PayoutSource.nwcWallet
-            ? d.destination
-            : null);
+    final invoice = separateInvoice(d);
     final notRecordedHere = d.source == PayoutSource.notRecordedHere;
     return [
       OrderDataRow(

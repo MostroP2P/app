@@ -282,44 +282,54 @@ void main() {
       expect(lead?.source, PayoutSource.notRecordedHere);
       expect(
         sourceLabel(en, PayoutSource.notRecordedHere),
-        'Not recorded on this device',
+        'Not chosen on this device',
       );
     });
   });
 
-  group('the invoice a payout proof names (#978)', () {
-    test('is the invoice itself, or the one paid for an address', () {
-      final preimage = '5e' * 32;
-      expect(
-        provenInvoice(
-          fakePayoutDestination(
-            destination: fakePayoutInvoice,
-            source: PayoutSource.entered,
-            outcome: PayoutOutcome.paid,
-            preimage: preimage,
-          ),
-        ),
-        fakePayoutInvoice,
+  group('where the card shows an invoice', () {
+    test('an invoice destination carries it in its own row, once', () {
+      for (final source in [
+        PayoutSource.entered,
+        PayoutSource.notRecordedHere,
+      ]) {
+        final d = fakePayoutDestination(
+          destination: fakePayoutInvoice,
+          source: source,
+          outcome: PayoutOutcome.paid,
+          preimage: '5e' * 32,
+        );
+        expect(invoiceDestination(d), fakePayoutInvoice);
+        expect(separateInvoice(d), isNull);
+      }
+    });
+
+    test('an address shows the invoice the proof says was paid for it', () {
+      final d = fakePayoutDestination(
+        outcome: PayoutOutcome.paid,
+        preimage: '5e' * 32,
+        paidInvoice: fakePayoutInvoice,
       );
-      expect(
-        provenInvoice(
-          fakePayoutDestination(
-            outcome: PayoutOutcome.paid,
-            preimage: preimage,
-            paidInvoice: fakePayoutInvoice,
-          ),
-        ),
-        fakePayoutInvoice,
+      expect(invoiceDestination(d), isNull);
+      expect(separateInvoice(d), fakePayoutInvoice);
+    });
+
+    test("the NWC wallet's invoice gets its own row, the wallet's name the "
+        'destination row', () {
+      final d = fakePayoutDestination(
+        destination: fakePayoutInvoice,
+        source: PayoutSource.nwcWallet,
       );
+      expect(invoiceDestination(d), isNull);
+      expect(separateInvoice(d), fakePayoutInvoice);
     });
 
     test('is none without a proof, and only a proof reads as verified', () {
       final unproven = fakePayoutDestination(
-        destination: fakePayoutInvoice,
-        source: PayoutSource.entered,
         outcome: PayoutOutcome.paid,
+        paidInvoice: fakePayoutInvoice,
       );
-      expect(provenInvoice(unproven), isNull);
+      expect(separateInvoice(unproven), isNull);
       expect(outcomeLabel(en, unproven), 'Paid');
       expect(
         outcomeLabel(

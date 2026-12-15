@@ -5098,7 +5098,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutNotPaidLabel => 'No se pudo pagar a';
 
   @override
-  String get payoutChosenByLabel => 'Elegido por';
+  String get payoutChosenByLabel => 'Cómo se eligió';
 
   @override
   String get payoutAmountLabel => 'Monto';
@@ -5131,13 +5131,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Tu dirección predeterminada';
 
   @override
-  String get payoutSourceNwcWallet => 'Tu billetera NWC';
+  String get payoutSourceNwcWallet => 'La generó tu billetera NWC';
 
   @override
-  String get payoutSourceEntered => 'Tú, para esta operación';
+  String get payoutSourceEntered => 'La ingresaste manualmente';
 
   @override
-  String get payoutSourceNotRecordedHere => 'No registrada en este dispositivo';
+  String get payoutSourceNotRecordedHere => 'No se eligió en este dispositivo';
 
   @override
   String get payoutOutcomePaidVerified => 'Pagado (verificado)';
