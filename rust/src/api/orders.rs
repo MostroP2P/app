@@ -4989,19 +4989,18 @@ async fn dispatch_mostro_message(
             // Map action → OrderStatus for DB sync (shared with the take
             // reply classification).
             let new_status = status_for_action(&kind.action);
-            // The node paid the destination it had (#823), before the
-            // `success` reaches a screen that shows where it went. Ahead of
-            // the status gate: the public Kind 38383 `success` can land the
-            // row in `Success` first, and the gate then refuses this message
-            // as a write, but it is still the only news of the payout. It
-            // writes no status here, and a replay finds nothing open.
+            // The node paid the destination it had (#823), or the one its
+            // proof names (#978), before the `success` reaches a screen that
+            // shows where it went. Ahead of the status gate: the public Kind
+            // 38383 `success` can land the row in `Success` first, and the
+            // gate then refuses this message as a write, but it is still the
+            // only news of the payout. It writes no status here, and a replay
+            // changes nothing.
             if kind.action == Action::PurchaseCompleted {
                 crate::mostro::payout_route::record_news(
                     &order_id,
                     trade_index,
-                    crate::mostro::payout_route::PayoutNews::Paid {
-                        amount_sats: crate::api::invoice::payout_amount_of(&order_id).await,
-                    },
+                    payout_news_of_completion(&order_id, &kind.payload).await,
                     event_ts,
                 )
                 .await;
@@ -9084,6 +9083,32 @@ async fn close_rating_step(order_id: &str, rated_at: i64) {
 /// subscription (`apply_single_order_update`), the global book feed
 /// (`note_public_success`) and the payout check (`apply_payout_completed`).
 /// None of them asks what the row reads first.
+/// What the buyer's `purchase-completed` says about the payout: which
+/// invoice was paid, when it carries a proof that checks out (#978), and
+/// otherwise only that the node paid the destination it had (#823). A proof
+/// that does not check out is logged by what failed, never with its invoice
+/// or preimage.
+async fn payout_news_of_completion(
+    order_id: &str,
+    payload: &Option<mostro_core::message::Payload>,
+) -> crate::mostro::payout_route::PayoutNews {
+    if let Some(mostro_core::message::Payload::PayoutProof(proof)) = payload {
+        match crate::mostro::payout_proof::verify(proof) {
+            Ok(verified) => return crate::mostro::payout_route::PayoutNews::Proven(verified),
+            Err(why) => crate::api::logging::blog_warn(
+                "payout",
+                format!(
+                    "payout proof refused for order={}: {why:?}",
+                    crate::api::logging::short_id(order_id),
+                ),
+            ),
+        }
+    }
+    crate::mostro::payout_route::PayoutNews::Paid {
+        amount_sats: crate::api::invoice::payout_amount_of(order_id).await,
+    }
+}
+
 async fn note_payout_paid_from_book(order_id: &str, at: Option<i64>) {
     let Some(db) = crate::db::app_db::db() else {
         return;
@@ -20317,6 +20342,141 @@ mod tests {
         // A replay, even a later-dated one, moves nothing.
         dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 6_000).await;
         assert_eq!(payout_route::destinations(&order_id).await, route);
+    }
+
+    /// A buyer's trade in `success` whose take sent `destination`, in a
+    /// store of its own; for the payout proof tests (#978).
+    async fn completed_trade_that_sent(
+        store: &str,
+        destination: crate::api::types::PayoutDestination,
+    ) -> (uuid::Uuid, String) {
+        use crate::api::types::TakePayout;
+        let path = std::env::temp_dir().join(format!("mostro_{store}_{}.db", std::process::id()));
+        let _ = crate::db::app_db::init_db(path.to_str().unwrap()).await;
+        let db = crate::db::app_db::db().expect("store initialised");
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        db.save_trade(&cancel_test_row(wire_order(
+            &order_id,
+            OrderStatus::Success,
+        )))
+        .await
+        .expect("save the trade row");
+        crate::mostro::payout_route::record_take(
+            &order_id,
+            1,
+            TakePayout::AskForInvoice,
+            Some(destination),
+        )
+        .await;
+        (order_uuid, order_id)
+    }
+
+    /// The node's proof that it paid `invoice`, signed for `preimage`.
+    fn payout_proof_payload(invoice: &str, preimage: [u8; 32]) -> mostro_core::message::Payload {
+        mostro_core::message::Payload::PayoutProof(mostro_core::message::PayoutProof {
+            payment_request: invoice.to_string(),
+            preimage: hex::encode(preimage),
+            amount: 98_500,
+        })
+    }
+
+    /// The node paid an invoice this device never sent, after the one it
+    /// did send was marked paid without a proof: the proof names the right
+    /// one, whichever order the two messages came in.
+    #[tokio::test]
+    async fn a_purchase_completed_with_a_proof_names_the_invoice_paid() {
+        use crate::api::types::{PayoutOutcome, PayoutSource};
+        use crate::mostro::payout_proof::tests::signed_invoice;
+        use crate::mostro::payout_route;
+        use mostro_core::message::Action;
+
+        let sent = signed_invoice([0x01; 32], None);
+        let (order_uuid, order_id) = completed_trade_that_sent(
+            "payout_proof_names",
+            payout_route::destination(&sent, PayoutSource::Entered, None, 1_000, None),
+        )
+        .await;
+        // A `purchase-completed` without a proof, as from an older node:
+        // the destination it had.
+        dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 5_000).await;
+        assert_eq!(
+            payout_route::destinations(&order_id).await[0].outcome,
+            PayoutOutcome::Paid
+        );
+
+        let paid = signed_invoice([0x02; 32], None);
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&paid, [0x02; 32])),
+            5_100,
+        )
+        .await;
+
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(route.len(), 2);
+        assert_eq!(
+            route[0].outcome,
+            PayoutOutcome::Replaced,
+            "the one sent here"
+        );
+        assert_eq!(route[1].destination, paid);
+        assert_eq!(route[1].source, PayoutSource::NotRecordedHere);
+        assert_eq!(route[1].outcome, PayoutOutcome::Paid);
+        assert_eq!(route[1].amount_sats, Some(98_500));
+        assert_eq!(route[1].preimage, Some(hex::encode([0x02; 32])));
+
+        // A replay of either message moves nothing.
+        dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 6_000).await;
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&paid, [0x02; 32])),
+            6_100,
+        )
+        .await;
+        assert_eq!(payout_route::destinations(&order_id).await, route);
+    }
+
+    /// A proof that does not check out is no proof: the payout is recorded
+    /// as one without, and nothing of the proof is kept.
+    #[tokio::test]
+    async fn a_proof_that_does_not_check_out_is_ignored() {
+        use crate::api::types::{PayoutOutcome, PayoutSource};
+        use crate::mostro::payout_proof::tests::signed_invoice;
+        use crate::mostro::payout_route;
+        use mostro_core::message::Action;
+
+        let (order_uuid, order_id) = completed_trade_that_sent(
+            "payout_proof_ignored",
+            payout_route::destination(
+                "alice@example.com",
+                PayoutSource::DefaultLightningAddress,
+                None,
+                1_000,
+                None,
+            ),
+        )
+        .await;
+        // The preimage of another invoice.
+        let invoice = signed_invoice([0x03; 32], None);
+
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&invoice, [0x04; 32])),
+            5_000,
+        )
+        .await;
+
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(route.len(), 1);
+        assert_eq!(route[0].outcome, PayoutOutcome::Paid);
+        assert_eq!(
+            (route[0].preimage.clone(), route[0].paid_invoice.clone()),
+            (None, None)
+        );
     }
 
     /// A maker's order goes back to the book while their invoice is with the

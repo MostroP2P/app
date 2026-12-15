@@ -55,7 +55,6 @@ pub(crate) enum ProofRejection {
 }
 
 /// `proof` once checked, or what is wrong with it.
-#[allow(dead_code)] // Read by the purchase-completed handler in a later commit.
 pub(crate) fn verify(proof: &PayoutProof) -> Result<VerifiedProof, ProofRejection> {
     let payment_request = crate::api::invoice::normalize(&proof.payment_request);
     // Parsing checks the invoice's signature too.

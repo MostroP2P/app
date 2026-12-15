@@ -74,7 +74,6 @@ pub(crate) enum PayoutNews {
     Paid { amount_sats: Option<u64> },
     /// `purchase-completed` with a payout proof that passed
     /// [`crate::mostro::payout_proof::verify`]: the node paid that invoice.
-    #[allow(dead_code)] // Sent by the purchase-completed handler in a later commit.
     Proven(crate::mostro::payout_proof::VerifiedProof),
 }
 
