@@ -3777,21 +3777,7 @@ async fn dispatch_mostro_message(
 
     let kind = msg.get_inner_message_kind();
 
-    let payload_desc = match &kind.payload {
-        Some(mostro_core::message::Payload::Order(o)) => format!(
-            "Order(status={:?}, amount={}, buyer_pk={}, seller_pk={})",
-            o.status,
-            o.amount,
-            o.buyer_trade_pubkey.as_deref().unwrap_or("-"),
-            o.seller_trade_pubkey.as_deref().unwrap_or("-"),
-        ),
-        Some(mostro_core::message::Payload::PaymentRequest(id, pr, amt)) => format!(
-            "PaymentRequest(id={id:?}, invoice_len={}, amount={amt:?})",
-            pr.len()
-        ),
-        Some(other) => format!("{other:?}"),
-        None => "None".to_string(),
-    };
+    let payload_desc = payload_for_log(&kind.payload);
     // `age` is the event's timestamp against the local clock. A live reply reads
     // ~0; the global kind-14 feed carries no `since`, so on every start it
     // replays the node's full history and those read hours or days. Relays hand
@@ -9062,27 +9048,33 @@ async fn close_rating_step(order_id: &str, rated_at: i64) {
     crate::api::trade_touch::touch_trade(order_id);
 }
 
-/// Applies the payout completion the public book reported for a trade this
-/// client still held at `SettledHoldInvoice`.
-///
-/// Re-checked under the per-order lock right before writing: a daemon
-/// message (a dispute, an admin cancel) can move the trade while the book
-/// was being fetched, and that newer status must not be overwritten.
-///
-/// `completed_at` is when the book says the trade completed: this may be the
-/// first sight of a payout that completed while the app was closed, and the
-/// chat's grace window runs from then, not from now (#642).
-/// The public book says the trade succeeded, which for the buyer means the
-/// node paid the destination it had (#823). Recorded here too, for the
-/// buyer's own trade only, because the buyer's `purchase-completed` may
-/// never reach this device (PR #824 review). Only an open destination is
-/// marked, and a paid one never changes again, so whichever of the two
-/// arrives second changes nothing.
-///
-/// The one funnel for every public `success` of an order of ours: the d-tag
-/// subscription (`apply_single_order_update`), the global book feed
-/// (`note_public_success`) and the payout check (`apply_payout_completed`).
-/// None of them asks what the row reads first.
+/// How a daemon message's payload reads in the `daemon-msg` log line. Invoices
+/// and a payout proof's preimage are never written: the line shows their
+/// length and amount only (#978).
+fn payload_for_log(payload: &Option<mostro_core::message::Payload>) -> String {
+    use mostro_core::message::Payload;
+    match payload {
+        Some(Payload::Order(o)) => format!(
+            "Order(status={:?}, amount={}, buyer_pk={}, seller_pk={})",
+            o.status,
+            o.amount,
+            o.buyer_trade_pubkey.as_deref().unwrap_or("-"),
+            o.seller_trade_pubkey.as_deref().unwrap_or("-"),
+        ),
+        Some(Payload::PaymentRequest(id, pr, amt)) => format!(
+            "PaymentRequest(id={id:?}, invoice_len={}, amount={amt:?})",
+            pr.len()
+        ),
+        Some(Payload::PayoutProof(proof)) => format!(
+            "PayoutProof(invoice_len={}, amount={})",
+            proof.payment_request.len(),
+            proof.amount
+        ),
+        Some(other) => format!("{other:?}"),
+        None => "None".to_string(),
+    }
+}
+
 /// What the buyer's `purchase-completed` says about the payout: which
 /// invoice was paid, when it carries a proof that checks out (#978), and
 /// otherwise only that the node paid the destination it had (#823). A proof
@@ -9109,6 +9101,27 @@ async fn payout_news_of_completion(
     }
 }
 
+/// Applies the payout completion the public book reported for a trade this
+/// client still held at `SettledHoldInvoice`.
+///
+/// Re-checked under the per-order lock right before writing: a daemon
+/// message (a dispute, an admin cancel) can move the trade while the book
+/// was being fetched, and that newer status must not be overwritten.
+///
+/// `completed_at` is when the book says the trade completed: this may be the
+/// first sight of a payout that completed while the app was closed, and the
+/// chat's grace window runs from then, not from now (#642).
+/// The public book says the trade succeeded, which for the buyer means the
+/// node paid the destination it had (#823). Recorded here too, for the
+/// buyer's own trade only, because the buyer's `purchase-completed` may
+/// never reach this device (PR #824 review). Only an open destination is
+/// marked, and a paid one never changes again, so whichever of the two
+/// arrives second changes nothing.
+///
+/// The one funnel for every public `success` of an order of ours: the d-tag
+/// subscription (`apply_single_order_update`), the global book feed
+/// (`note_public_success`) and the payout check (`apply_payout_completed`).
+/// None of them asks what the row reads first.
 async fn note_payout_paid_from_book(order_id: &str, at: Option<i64>) {
     let Some(db) = crate::db::app_db::db() else {
         return;
@@ -20379,6 +20392,21 @@ mod tests {
             preimage: hex::encode(preimage),
             amount: 98_500,
         })
+    }
+
+    /// The `daemon-msg` line names a payout proof by its size and amount,
+    /// never by its invoice or preimage.
+    #[test]
+    fn the_daemon_log_line_never_carries_a_payout_proof() {
+        use crate::mostro::payout_proof::tests::{signed_invoice, PREIMAGE};
+        let invoice = signed_invoice(PREIMAGE, Some(98_500));
+        let line = payload_for_log(&Some(payout_proof_payload(&invoice, PREIMAGE)));
+        assert_eq!(
+            line,
+            format!("PayoutProof(invoice_len={}, amount=98500)", invoice.len())
+        );
+        assert!(!line.contains(&hex::encode(PREIMAGE)));
+        assert!(!line.contains(&invoice));
     }
 
     /// The node paid an invoice this device never sent, after the one it
