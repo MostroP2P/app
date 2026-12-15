@@ -163,8 +163,8 @@ per-OS instructions; `test/ci/release_workflow_test.dart` holds the two sides eq
 
 **No macOS build is released** (#983): its keychain refuses the mnemonic (#982), so the identity
 lives only in memory and closing the app loses it. Releases v2.0.1 to v2.1.3 still carry a
-`macos-universal.zip`; they were left as they are. The `macos/` folder stays in the tree, but
-nothing compiles it any more.
+`macos-universal.zip`; whether to remove it is open in #983. The `macos/` folder stays in the
+tree, but nothing compiles it any more.
 
 ### Desktop and iOS builds
 
