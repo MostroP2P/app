@@ -5147,6 +5147,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get payoutSourceEntered => 'Jij, voor deze trade';
 
   @override
+  String get payoutSourceNotRecordedHere => 'Niet op dit apparaat vastgelegd';
+
+  @override
   String get payoutOutcomeSubmitted => 'In afwachting';
 
   @override

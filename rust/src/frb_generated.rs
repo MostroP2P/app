@@ -11485,6 +11485,8 @@ impl SseDecode for crate::api::types::PayoutDestination {
         let mut var_outcomeAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_attempts = <Option<u32>>::sse_decode(deserializer);
         let mut var_rejection = <Option<String>>::sse_decode(deserializer);
+        let mut var_preimage = <Option<String>>::sse_decode(deserializer);
+        let mut var_paidInvoice = <Option<String>>::sse_decode(deserializer);
         return crate::api::types::PayoutDestination {
             destination: var_destination,
             is_lightning_address: var_isLightningAddress,
@@ -11497,6 +11499,8 @@ impl SseDecode for crate::api::types::PayoutDestination {
             outcome_at: var_outcomeAt,
             attempts: var_attempts,
             rejection: var_rejection,
+            preimage: var_preimage,
+            paid_invoice: var_paidInvoice,
         };
     }
 }
@@ -11526,6 +11530,7 @@ impl SseDecode for crate::api::types::PayoutSource {
             0 => crate::api::types::PayoutSource::DefaultLightningAddress,
             1 => crate::api::types::PayoutSource::NwcWallet,
             2 => crate::api::types::PayoutSource::Entered,
+            3 => crate::api::types::PayoutSource::NotRecordedHere,
             _ => unreachable!("Invalid variant for PayoutSource: {}", inner),
         };
     }
@@ -14775,6 +14780,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutDestination {
             self.outcome_at.into_into_dart().into_dart(),
             self.attempts.into_into_dart().into_dart(),
             self.rejection.into_into_dart().into_dart(),
+            self.preimage.into_into_dart().into_dart(),
+            self.paid_invoice.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -14823,6 +14830,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutSource {
             Self::DefaultLightningAddress => 0.into_dart(),
             Self::NwcWallet => 1.into_dart(),
             Self::Entered => 2.into_dart(),
+            Self::NotRecordedHere => 3.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -17585,6 +17593,8 @@ impl SseEncode for crate::api::types::PayoutDestination {
         <Option<i64>>::sse_encode(self.outcome_at, serializer);
         <Option<u32>>::sse_encode(self.attempts, serializer);
         <Option<String>>::sse_encode(self.rejection, serializer);
+        <Option<String>>::sse_encode(self.preimage, serializer);
+        <Option<String>>::sse_encode(self.paid_invoice, serializer);
     }
 }
 
@@ -17617,6 +17627,7 @@ impl SseEncode for crate::api::types::PayoutSource {
                 crate::api::types::PayoutSource::DefaultLightningAddress => 0,
                 crate::api::types::PayoutSource::NwcWallet => 1,
                 crate::api::types::PayoutSource::Entered => 2,
+                crate::api::types::PayoutSource::NotRecordedHere => 3,
                 _ => {
                     unimplemented!("");
                 }

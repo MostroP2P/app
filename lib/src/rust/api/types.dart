@@ -1918,8 +1918,8 @@ class PaymentResult {
 /// One destination the buyer's payout was sent to, as this device submitted
 /// it (#823). Read with `orders::payout_destinations`, oldest first.
 ///
-/// Recorded locally, so a trade restored on another device has none: the
-/// node does not say where it paid.
+/// Recorded locally, so a trade restored on another device has none until
+/// the node's payout proof names the invoice it paid (#978).
 class PayoutDestination {
   /// The Lightning address or the BOLT11 invoice, as sent.
   final String destination;
@@ -1955,6 +1955,16 @@ class PayoutDestination {
   /// before #941.
   final String? rejection;
 
+  /// Hex preimage from the node's payout proof, checked against the
+  /// invoice's payment hash (#978). Set on the destination that proof
+  /// names, which is then `Paid` for certain; `None` everywhere else.
+  final String? preimage;
+
+  /// The invoice the node paid for a Lightning address, from its payout
+  /// proof (#978): the buyer never saw it. `None` for an invoice, which
+  /// is [`Self::destination`] itself.
+  final String? paidInvoice;
+
   const PayoutDestination({
     required this.destination,
     required this.isLightningAddress,
@@ -1967,6 +1977,8 @@ class PayoutDestination {
     this.outcomeAt,
     this.attempts,
     this.rejection,
+    this.preimage,
+    this.paidInvoice,
   });
 
   @override
@@ -1981,7 +1993,9 @@ class PayoutDestination {
       outcome.hashCode ^
       outcomeAt.hashCode ^
       attempts.hashCode ^
-      rejection.hashCode;
+      rejection.hashCode ^
+      preimage.hashCode ^
+      paidInvoice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1998,7 +2012,9 @@ class PayoutDestination {
           outcome == other.outcome &&
           outcomeAt == other.outcomeAt &&
           attempts == other.attempts &&
-          rejection == other.rejection;
+          rejection == other.rejection &&
+          preimage == other.preimage &&
+          paidInvoice == other.paidInvoice;
 }
 
 /// What became of one payout destination (#823).
@@ -2038,6 +2054,10 @@ enum PayoutSource {
 
   /// An invoice or Lightning address the buyer entered for this trade.
   entered,
+
+  /// The invoice the node's payout proof names, when this device never
+  /// sent it: from another device, or not recorded here (#978).
+  notRecordedHere,
 }
 
 /// The device token's platform, as the push server wants it

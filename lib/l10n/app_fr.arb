@@ -1384,6 +1384,7 @@
   "payoutSourceDefaultAddress": "Votre adresse par défaut",
   "payoutSourceNwcWallet": "Votre portefeuille NWC",
   "payoutSourceEntered": "Vous, pour cette transaction",
+  "payoutSourceNotRecordedHere": "Non enregistrée sur cet appareil",
   "payoutOutcomeSubmitted": "En attente",
   "payoutOutcomeRetrying": "Échec, nouvel essai",
   "payoutOutcomeFailed": "Échec",

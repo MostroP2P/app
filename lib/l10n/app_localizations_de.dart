@@ -5162,6 +5162,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payoutSourceEntered => 'Du, für diesen Trade';
 
   @override
+  String get payoutSourceNotRecordedHere =>
+      'Nicht auf diesem Gerät gespeichert';
+
+  @override
   String get payoutOutcomeSubmitted => 'Ausstehend';
 
   @override

@@ -5168,6 +5168,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutSourceEntered => 'Vous, pour cette transaction';
 
   @override
+  String get payoutSourceNotRecordedHere => 'Non enregistrée sur cet appareil';
+
+  @override
   String get payoutOutcomeSubmitted => 'En attente';
 
   @override

@@ -257,4 +257,33 @@ void main() {
       expect(refusalOf(route, 'lightning:Alice@Example.com'), isNotNull);
     });
   });
+
+  group('a destination the node paid but this device never sent (#978)', () {
+    test('says it was not recorded here, and leads as the one paid', () {
+      // Arrange
+      final route = [
+        fakePayoutDestination(
+          destination: fakePayoutInvoice,
+          source: PayoutSource.entered,
+          outcome: PayoutOutcome.replaced,
+        ),
+        fakePayoutDestination(
+          destination: fakePayoutInvoice,
+          source: PayoutSource.notRecordedHere,
+          outcome: PayoutOutcome.paid,
+          preimage: '5e' * 32,
+        ),
+      ];
+
+      // Act
+      final lead = leadingDestination(route);
+
+      // Assert
+      expect(lead?.source, PayoutSource.notRecordedHere);
+      expect(
+        sourceLabel(en, PayoutSource.notRecordedHere),
+        'Not recorded on this device',
+      );
+    });
+  });
 }

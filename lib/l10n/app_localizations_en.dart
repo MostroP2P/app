@@ -5107,6 +5107,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutSourceEntered => 'You, for this trade';
 
   @override
+  String get payoutSourceNotRecordedHere => 'Not recorded on this device';
+
+  @override
   String get payoutOutcomeSubmitted => 'Waiting';
 
   @override

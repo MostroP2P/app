@@ -8406,6 +8406,12 @@ abstract class AppLocalizations {
   /// **'You, for this trade'**
   String get payoutSourceEntered;
 
+  /// Trade detail payout card (#978): the node's payout proof names an invoice this device never sent, for example one sent from another device
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded on this device'**
+  String get payoutSourceNotRecordedHere;
+
   /// Trade detail payout card (#823): status of a destination sent to the node, not paid yet
   ///
   /// In en, this message translates to:

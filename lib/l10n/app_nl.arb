@@ -1384,6 +1384,7 @@
   "payoutSourceDefaultAddress": "Je standaardadres",
   "payoutSourceNwcWallet": "Je NWC-wallet",
   "payoutSourceEntered": "Jij, voor deze trade",
+  "payoutSourceNotRecordedHere": "Niet op dit apparaat vastgelegd",
   "payoutOutcomeSubmitted": "In afwachting",
   "payoutOutcomeRetrying": "Mislukt, nieuwe poging",
   "payoutOutcomeFailed": "Mislukt",

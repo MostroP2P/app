@@ -16,6 +16,8 @@ PayoutDestination fakePayoutDestination({
   PayoutOutcome outcome = PayoutOutcome.submitted,
   int? attempts,
   String? rejection,
+  String? preimage,
+  String? paidInvoice,
 }) => PayoutDestination(
   destination: destination,
   isLightningAddress: isLightningAddress ?? destination.contains('@'),
@@ -28,6 +30,8 @@ PayoutDestination fakePayoutDestination({
   outcomeAt: outcome == PayoutOutcome.submitted ? null : 2000,
   attempts: attempts,
   rejection: rejection,
+  preimage: preimage,
+  paidInvoice: paidInvoice,
 );
 
 /// The staging trade behind #823: the default address failed three times,

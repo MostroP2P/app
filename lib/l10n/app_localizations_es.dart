@@ -5137,6 +5137,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutSourceEntered => 'Tú, para esta operación';
 
   @override
+  String get payoutSourceNotRecordedHere => 'No registrada en este dispositivo';
+
+  @override
   String get payoutOutcomeSubmitted => 'En espera';
 
   @override

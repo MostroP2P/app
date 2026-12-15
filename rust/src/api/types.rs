@@ -1011,6 +1011,9 @@ pub enum PayoutSource {
     NwcWallet,
     /// An invoice or Lightning address the buyer entered for this trade.
     Entered,
+    /// The invoice the node's payout proof names, when this device never
+    /// sent it: from another device, or not recorded here (#978).
+    NotRecordedHere,
 }
 
 /// What became of one payout destination (#823).
@@ -1037,8 +1040,8 @@ pub enum PayoutOutcome {
 /// One destination the buyer's payout was sent to, as this device submitted
 /// it (#823). Read with `orders::payout_destinations`, oldest first.
 ///
-/// Recorded locally, so a trade restored on another device has none: the
-/// node does not say where it paid.
+/// Recorded locally, so a trade restored on another device has none until
+/// the node's payout proof names the invoice it paid (#978).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PayoutDestination {
     /// The Lightning address or the BOLT11 invoice, as sent.
@@ -1068,6 +1071,16 @@ pub struct PayoutDestination {
     /// before #941.
     #[serde(default)]
     pub rejection: Option<String>,
+    /// Hex preimage from the node's payout proof, checked against the
+    /// invoice's payment hash (#978). Set on the destination that proof
+    /// names, which is then `Paid` for certain; `None` everywhere else.
+    #[serde(default)]
+    pub preimage: Option<String>,
+    /// The invoice the node paid for a Lightning address, from its payout
+    /// proof (#978): the buyer never saw it. `None` for an invoice, which
+    /// is [`Self::destination`] itself.
+    #[serde(default)]
+    pub paid_invoice: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

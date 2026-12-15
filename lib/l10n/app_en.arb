@@ -5321,6 +5321,10 @@
   "@payoutSourceEntered": {
     "description": "Trade detail payout card (#823): the user entered this invoice or address for this trade"
   },
+  "payoutSourceNotRecordedHere": "Not recorded on this device",
+  "@payoutSourceNotRecordedHere": {
+    "description": "Trade detail payout card (#978): the node's payout proof names an invoice this device never sent, for example one sent from another device"
+  },
   "payoutOutcomeSubmitted": "Waiting",
   "@payoutOutcomeSubmitted": {
     "description": "Trade detail payout card (#823): status of a destination sent to the node, not paid yet"

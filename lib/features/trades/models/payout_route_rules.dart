@@ -124,6 +124,7 @@ String sourceLabel(AppLocalizations l10n, PayoutSource source) =>
       PayoutSource.defaultLightningAddress => l10n.payoutSourceDefaultAddress,
       PayoutSource.nwcWallet => l10n.payoutSourceNwcWallet,
       PayoutSource.entered => l10n.payoutSourceEntered,
+      PayoutSource.notRecordedHere => l10n.payoutSourceNotRecordedHere,
     };
 
 /// What became of a destination, in words.

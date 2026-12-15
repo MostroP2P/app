@@ -1,8 +1,7 @@
 //! Where the buyer's payout was sent, and what became of each destination
 //! (#823).
 //!
-//! The node never says where it paid: `purchase-completed` carries nothing.
-//! So this device keeps its own record of what it submitted — the Lightning
+//! This device keeps its own record of what it submitted — the Lightning
 //! address sent with the take, each invoice or address sent afterwards, with
 //! how it was chosen — and marks each one from the node's payout messages:
 //!
@@ -23,6 +22,14 @@
 //! answered leaves the earlier one open too, and then a payment cannot be
 //! told apart: every open one becomes `MaybePaid` rather than a guess
 //! (PR #824 review).
+//!
+//! A node that sends its payout proof with `purchase-completed` (#978) names
+//! the invoice it paid, and the proof settles the record for good
+//! ([`with_proof`]): the destination with that payment hash is `Paid` —
+//! for an address, the open one the invoice came from — and every other
+//! destination still a candidate is `Replaced`. An invoice this device never
+//! sent is added as `NotRecordedHere`. Nothing written afterwards can mark
+//! another destination paid. Without a proof, the rules above stand.
 //!
 //! The acknowledgement is recorded by the dispatcher that matches its nonce,
 //! also once the caller stopped waiting, and it settles a `MaybePaid` filed
@@ -55,7 +62,7 @@ pub(crate) struct PayoutRoute {
 }
 
 /// What a node message says about the payout in progress.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PayoutNews {
     /// `payment-failed`: the first payment failed and the node retries,
     /// trying `attempts` times in all when it says how many.
@@ -65,6 +72,10 @@ pub(crate) enum PayoutNews {
     /// `purchase-completed`: the node paid it. `amount_sats` fills the
     /// amount of a destination that did not carry one (an address).
     Paid { amount_sats: Option<u64> },
+    /// `purchase-completed` with a payout proof that passed
+    /// [`crate::mostro::payout_proof::verify`]: the node paid that invoice.
+    #[allow(dead_code)] // Sent by the purchase-completed handler in a later commit.
+    Proven(crate::mostro::payout_proof::VerifiedProof),
 }
 
 /// A destination as sent: what it is, how it was chosen, and what the
@@ -97,6 +108,8 @@ pub(crate) fn destination(
         outcome_at: None,
         attempts: None,
         rejection: None,
+        preimage: None,
+        paid_invoice: None,
     }
 }
 
@@ -149,7 +162,14 @@ pub(crate) fn with_news(
     news: PayoutNews,
     at: i64,
 ) -> Option<PayoutRoute> {
+    if let PayoutNews::Proven(proof) = news {
+        return with_proof(stored, trade_index, &proof, at);
+    }
     let mut route = stored.filter(|r| r.trade_index == trade_index)?;
+    // The proof already said which one was paid: nothing else is news.
+    if is_proven(&route) {
+        return None;
+    }
     let mut open: Vec<&mut PayoutDestination> = route
         .destinations
         .iter_mut()
@@ -173,6 +193,7 @@ pub(crate) fn with_news(
             }
             // Given up on whichever it had: none of them is paid.
             PayoutNews::Failed => d.outcome = PayoutOutcome::Failed,
+            PayoutNews::Proven(_) => unreachable!("handled by with_proof"),
             PayoutNews::Paid { amount_sats } => {
                 d.outcome = if alone {
                     PayoutOutcome::Paid
@@ -195,6 +216,96 @@ fn is_open(d: &PayoutDestination) -> bool {
         d.outcome,
         PayoutOutcome::Submitted | PayoutOutcome::Retrying
     )
+}
+
+/// Whether `d` may still be the destination the node paid, as far as the
+/// messages without a proof tell: open, or marked paid by them.
+fn is_candidate(d: &PayoutDestination) -> bool {
+    is_open(d) || matches!(d.outcome, PayoutOutcome::Paid | PayoutOutcome::MaybePaid)
+}
+
+/// Whether a payout proof already settled `route`.
+fn is_proven(route: &PayoutRoute) -> bool {
+    route.destinations.iter().any(|d| d.preimage.is_some())
+}
+
+/// The record after the node's payout `proof`, dated `at`, for the trade on
+/// key `trade_index`; `None` when it changes nothing: a record already
+/// settled by a proof, or one of a later take.
+///
+/// The proof wins over whatever was marked without one (#978): the
+/// destination with its payment hash is `Paid` whatever its outcome, and
+/// the newest candidate address stands for an invoice this device never saw.
+/// When neither is there, the invoice is added as `NotRecordedHere` — to a
+/// new record if there was none, as on a trade restored here. Every other
+/// candidate is `Replaced`: the node paid one invoice.
+pub(crate) fn with_proof(
+    stored: Option<PayoutRoute>,
+    trade_index: u32,
+    proof: &crate::mostro::payout_proof::VerifiedProof,
+    at: i64,
+) -> Option<PayoutRoute> {
+    let mut route = match stored {
+        Some(route) if route.trade_index > trade_index => return None,
+        Some(route) if route.trade_index == trade_index => route,
+        _ => PayoutRoute {
+            trade_index,
+            take_payout: None,
+            destinations: Vec::new(),
+        },
+    };
+    if is_proven(&route) {
+        return None;
+    }
+    let by_hash = route
+        .destinations
+        .iter()
+        .position(|d| d.payment_hash.as_deref() == Some(proof.payment_hash.as_str()));
+    let paid = match by_hash.or_else(|| {
+        route
+            .destinations
+            .iter()
+            .rposition(|d| d.is_lightning_address && is_candidate(d))
+    }) {
+        Some(index) => index,
+        None => {
+            route.destinations.push(PayoutDestination {
+                destination: proof.payment_request.clone(),
+                is_lightning_address: false,
+                source: PayoutSource::NotRecordedHere,
+                wallet_name: None,
+                // Never sent from here: the node's time of the payment.
+                submitted_at: at,
+                amount_sats: None,
+                payment_hash: Some(proof.payment_hash.clone()),
+                outcome: PayoutOutcome::Submitted,
+                outcome_at: None,
+                attempts: None,
+                rejection: None,
+                preimage: None,
+                paid_invoice: None,
+            });
+            route.destinations.len() - 1
+        }
+    };
+    for (index, d) in route.destinations.iter_mut().enumerate() {
+        if index == paid {
+            d.outcome = PayoutOutcome::Paid;
+            d.amount_sats = Some(proof.amount_sats);
+            d.preimage = Some(proof.preimage.clone());
+            d.rejection = None;
+            if d.is_lightning_address {
+                d.paid_invoice = Some(proof.payment_request.clone());
+                d.payment_hash = Some(proof.payment_hash.clone());
+            }
+        } else if is_candidate(d) {
+            d.outcome = PayoutOutcome::Replaced;
+        } else {
+            continue;
+        }
+        d.outcome_at = Some(at);
+    }
+    Some(route)
 }
 
 /// The record after the node acknowledged the destination `destination`,
@@ -1199,5 +1310,273 @@ mod tests {
             record_destination_in(&db, "order-3", 1, sent(COFFEE, PayoutSource::Entered, 1)).await
         );
         assert_eq!(load(&db, "order-3").await.unwrap().destinations.len(), 1);
+    }
+    // ── Payout proof (#978) ─────────────────────────────────────────────────
+
+    use crate::mostro::payout_proof::tests::signed_invoice;
+    use crate::mostro::payout_proof::{verify, VerifiedProof};
+
+    /// An invoice for the preimage `[byte; 32]`, and the node's proof that it
+    /// paid it `sats`.
+    fn invoice_and_proof(byte: u8, sats: u64) -> (String, VerifiedProof) {
+        let invoice = signed_invoice([byte; 32], Some(sats));
+        let proof = verify(&mostro_core::message::PayoutProof {
+            payment_request: invoice.clone(),
+            preimage: hex::encode([byte; 32]),
+            amount: sats as i64,
+        })
+        .unwrap();
+        (invoice, proof)
+    }
+
+    fn proven(route: Option<PayoutRoute>, proof: &VerifiedProof, at: i64) -> PayoutRoute {
+        with_news(route, 7, PayoutNews::Proven(proof.clone()), at).unwrap()
+    }
+
+    #[test]
+    fn the_proof_marks_the_destination_with_its_hash_and_no_other() {
+        let (paid, proof) = invoice_and_proof(0x02, 1_000);
+        let mut route = take_route(7);
+        for (input, at) in [
+            (signed_invoice([0x01; 32], Some(1_000)), 200),
+            (paid.clone(), 300),
+        ] {
+            route =
+                with_destination(Some(route), 7, sent(&input, PayoutSource::Entered, at)).unwrap();
+        }
+
+        let route = proven(Some(route), &proof, 400);
+
+        assert_eq!(
+            outcomes(&route),
+            [
+                PayoutOutcome::Replaced,
+                PayoutOutcome::Replaced,
+                PayoutOutcome::Paid
+            ]
+        );
+        let d = &route.destinations[2];
+        assert_eq!(d.destination, paid);
+        assert_eq!(
+            d.preimage.as_deref(),
+            Some(hex::encode([0x02; 32]).as_str())
+        );
+        assert_eq!(d.amount_sats, Some(1_000));
+        assert_eq!(d.outcome_at, Some(400));
+        assert_eq!(d.paid_invoice, None, "an invoice is its own destination");
+    }
+
+    /// What the messages without a proof concluded gives way: the node says
+    /// it paid this one.
+    #[test]
+    fn the_proof_wins_over_any_earlier_mark() {
+        for (earlier, reason) in [
+            (PayoutOutcome::Failed, None),
+            (PayoutOutcome::Rejected, Some("InvalidInvoice")),
+            (PayoutOutcome::Replaced, None),
+            (PayoutOutcome::MaybePaid, None),
+        ] {
+            let (invoice, proof) = invoice_and_proof(0x03, 2_000);
+            let mut route =
+                with_destination(None, 7, sent(&invoice, PayoutSource::Entered, 100)).unwrap();
+            route.destinations[0].outcome = earlier;
+            route.destinations[0].rejection = reason.map(str::to_string);
+
+            let route = proven(Some(route), &proof, 300);
+
+            assert_eq!(outcomes(&route), [PayoutOutcome::Paid], "{earlier:?}");
+            assert_eq!(route.destinations[0].rejection, None, "{earlier:?}");
+        }
+    }
+
+    /// The public `success` marks the last open destination before the proof
+    /// arrives; the proof then names the one really paid, which this device
+    /// never sent.
+    #[test]
+    fn the_proof_corrects_the_destination_the_book_marked() {
+        let (paid, proof) = invoice_and_proof(0x05, 1_000);
+        let guessed = signed_invoice([0x04; 32], Some(1_000));
+        let route = with_destination(None, 7, sent(&guessed, PayoutSource::Entered, 100)).unwrap();
+        let route = with_news(Some(route), 7, PayoutNews::Paid { amount_sats: None }, 200).unwrap();
+        assert_eq!(outcomes(&route), [PayoutOutcome::Paid]);
+
+        let route = proven(Some(route), &proof, 300);
+
+        assert_eq!(
+            outcomes(&route),
+            [PayoutOutcome::Replaced, PayoutOutcome::Paid]
+        );
+        let d = &route.destinations[1];
+        assert_eq!(d.destination, paid);
+        assert_eq!(d.source, PayoutSource::NotRecordedHere);
+        assert_eq!(d.payment_hash.as_deref(), Some(proof.payment_hash.as_str()));
+        assert_eq!(d.submitted_at, 300);
+    }
+
+    /// The trade behind #978: the first payout failed, the buyer sent many
+    /// invoices, and the node paid one this device did not record while the
+    /// one before it was still open.
+    #[test]
+    fn many_invoices_and_the_paid_one_missing_from_the_record() {
+        let mut route = take_route(7);
+        route = with_news(Some(route), 7, PayoutNews::Failed, 150).unwrap();
+        for n in 1..=15u8 {
+            let input = signed_invoice([n; 32], None);
+            route = with_destination(
+                Some(route),
+                7,
+                sent(&input, PayoutSource::Entered, 200 + i64::from(n)),
+            )
+            .unwrap();
+            if n < 15 {
+                route = with_news(Some(route), 7, PayoutNews::Failed, 300 + i64::from(n)).unwrap();
+            }
+        }
+        // The 16th went out, but not from here; the public `success` lands
+        // first and marks the 15th.
+        route = with_news(Some(route), 7, PayoutNews::Paid { amount_sats: None }, 500).unwrap();
+        assert_eq!(route.destinations[15].outcome, PayoutOutcome::Paid);
+
+        let (paid, proof) = invoice_and_proof(16, 98_500);
+        let route = proven(Some(route), &proof, 510);
+
+        assert_eq!(route.destinations.len(), 17);
+        assert!(route.destinations[..15]
+            .iter()
+            .all(|d| d.outcome == PayoutOutcome::Failed));
+        assert_eq!(route.destinations[15].outcome, PayoutOutcome::Replaced);
+        let lead = route.destinations.last().unwrap();
+        assert_eq!(
+            (lead.destination.as_str(), lead.outcome, lead.amount_sats),
+            (paid.as_str(), PayoutOutcome::Paid, Some(98_500))
+        );
+        assert_eq!(
+            route
+                .destinations
+                .iter()
+                .filter(|d| d.outcome == PayoutOutcome::Paid)
+                .count(),
+            1
+        );
+    }
+
+    /// The node turned the address into an invoice the buyer never saw: the
+    /// address is the destination paid, and keeps that invoice.
+    #[test]
+    fn an_open_address_takes_the_invoice_the_node_paid_for_it() {
+        let (paid, proof) = invoice_and_proof(0x06, 311);
+
+        let route = proven(Some(take_route(7)), &proof, 300);
+
+        assert_eq!(outcomes(&route), [PayoutOutcome::Paid]);
+        let d = &route.destinations[0];
+        assert_eq!(d.destination, ADDRESS);
+        assert_eq!(d.paid_invoice.as_deref(), Some(paid.as_str()));
+        assert_eq!(d.payment_hash.as_deref(), Some(proof.payment_hash.as_str()));
+        assert_eq!(d.amount_sats, Some(311));
+    }
+
+    /// The node gave up on the address and asked for an invoice: the one it
+    /// paid did not come from the address.
+    #[test]
+    fn a_failed_address_does_not_stand_for_the_paid_invoice() {
+        let (_, proof) = invoice_and_proof(0x07, 311);
+        let route = with_news(Some(take_route(7)), 7, PayoutNews::Failed, 200).unwrap();
+
+        let route = proven(Some(route), &proof, 300);
+
+        assert_eq!(
+            outcomes(&route),
+            [PayoutOutcome::Failed, PayoutOutcome::Paid]
+        );
+        assert_eq!(route.destinations[1].source, PayoutSource::NotRecordedHere);
+        assert_eq!(route.destinations[0].paid_invoice, None);
+    }
+
+    /// A trade restored here has no record: the proof starts one.
+    #[test]
+    fn a_proof_without_a_record_starts_one() {
+        let (paid, proof) = invoice_and_proof(0x08, 1_000);
+
+        let route = proven(None, &proof, 300);
+
+        assert_eq!(route.trade_index, 7);
+        assert_eq!(route.take_payout, None);
+        assert_eq!(outcomes(&route), [PayoutOutcome::Paid]);
+        assert_eq!(route.destinations[0].destination, paid);
+        assert_eq!(route.destinations[0].source, PayoutSource::NotRecordedHere);
+    }
+
+    #[test]
+    fn a_proof_for_another_take_follows_the_trade_key() {
+        let (_, proof) = invoice_and_proof(0x09, 1_000);
+        // An earlier take's record gives way to this one's.
+        let route = proven(Some(take_route(6)), &proof, 300);
+        assert_eq!((route.trade_index, route.destinations.len()), (7, 1));
+        // A later take's stands.
+        assert_eq!(
+            with_news(Some(take_route(8)), 7, PayoutNews::Proven(proof), 300),
+            None
+        );
+    }
+
+    /// Once proven, a replay of the proof or of any message without one, and
+    /// a later take's news, change nothing.
+    #[test]
+    fn a_proven_record_is_settled_for_good() {
+        let (invoice, proof) = invoice_and_proof(0x0a, 1_000);
+        let route = with_destination(None, 7, sent(&invoice, PayoutSource::Entered, 100)).unwrap();
+        let route = proven(Some(route), &proof, 300);
+        // A destination sent after the trade completed (the node refuses it).
+        let late = signed_invoice([0x0b; 32], None);
+        let route =
+            with_destination(Some(route), 7, sent(&late, PayoutSource::Entered, 400)).unwrap();
+
+        let (_, other) = invoice_and_proof(0x0c, 1_000);
+        for news in [
+            PayoutNews::Proven(proof),
+            PayoutNews::Proven(other),
+            PayoutNews::Retrying { attempts: Some(3) },
+            PayoutNews::Failed,
+            PayoutNews::Paid { amount_sats: None },
+        ] {
+            assert_eq!(
+                with_news(Some(route.clone()), 7, news.clone(), 500),
+                None,
+                "{news:?}"
+            );
+        }
+        assert_eq!(
+            outcomes(&route),
+            [PayoutOutcome::Paid, PayoutOutcome::Submitted]
+        );
+    }
+
+    #[test]
+    fn a_destination_stored_before_the_proof_still_reads() {
+        let stored = r#"{"destination":"alice@example.com","is_lightning_address":true,
+            "source":"DefaultLightningAddress","wallet_name":null,"submitted_at":100,
+            "amount_sats":null,"payment_hash":null,"outcome":"Submitted","outcome_at":null,
+            "attempts":null,"rejection":null}"#;
+        let d: PayoutDestination = serde_json::from_str(stored).unwrap();
+        assert_eq!((d.preimage, d.paid_invoice), (None, None));
+    }
+
+    #[tokio::test]
+    async fn a_proof_is_stored_with_the_record() {
+        let db = temp_db().await;
+        let (_, proof) = invoice_and_proof(0x0d, 1_000);
+
+        assert!(record_news_in(&db, "order-4", 7, PayoutNews::Proven(proof.clone()), 300).await);
+        assert!(
+            !record_news_in(&db, "order-4", 7, PayoutNews::Proven(proof.clone()), 310).await,
+            "a replay writes nothing"
+        );
+
+        let stored = load(&db, "order-4").await.unwrap();
+        assert_eq!(
+            stored.destinations[0].preimage.as_deref(),
+            Some(proof.preimage.as_str())
+        );
     }
 }
