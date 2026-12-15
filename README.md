@@ -251,7 +251,7 @@ Mostro App uses a **split-architecture** model: all cryptography, protocol logic
 | State Management | Riverpod | 2.6.1 |
 | Routing | GoRouter | 14.8.1 |
 | Nostr Protocol | nostr-sdk | 0.45 |
-| Mostro Types / FSM / Transport | mostro-core | 0.17.3 |
+| Mostro Types / FSM / Transport | mostro-core | 0.17.5 |
 | UI-layer Persistence | Sembast | 3.8.2 |
 | Protocol Persistence (native) | SQLite via sqlx | 0.8 |
 | Protocol Persistence (web) | IndexedDB | 0.4 |
