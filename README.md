@@ -64,7 +64,7 @@ Mostro App is the official cross-platform client for the [Mostro](https://mostro
 - **Privacy-first** — End-to-end encrypted over Nostr: NIP-44 direct messages with the Mostro daemon, and a signed kind-14 envelope for peer-to-peer and dispute chat. Optional privacy mode hides reputation data.
 - **Lightning-native** — All BTC settlements happen via Lightning invoices (BOLT 11). Supports [Nostr Wallet Connect (NWC)](https://nwc.dev) for automated invoice generation.
 - **Censorship-resistant** — Built on the Nostr network; no central server or domain to block.
-- **Multi-platform** — Single codebase targets Android, iOS, Web (PWA), Windows, and Linux. macOS is not supported (see [Supported Platforms](#supported-platforms)).
+- **Multi-platform** — Single codebase targets Android, iOS, Web (PWA), macOS, Windows, and Linux. No macOS build is released for now (see [Supported Platforms](#supported-platforms)).
 - **Open source** — AGPLv3 licensed. Fully auditable, no proprietary components.
 
 ---
@@ -273,11 +273,10 @@ Mostro App uses a **split-architecture** model: all cryptography, protocol logic
 | Windows | 10 or later, x86-64 | `.zip` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Linux | x86-64, glibc 2.35 or later (GTK 3) | `.tar.gz` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 
-**macOS is not supported.** The macOS keychain refuses to store the mnemonic, so the identity
-lives only in memory and every launch starts a new one: closing the app loses the keys of your
-open trades ([#982](https://github.com/MostroP2P/app/issues/982),
-[#981](https://github.com/MostroP2P/app/issues/981)). Releases no longer ship a macOS build, and
-a build from source has the same problem. If you installed an earlier one, finish your open trades
+**No macOS build is released for now.** The macOS keychain refuses to store the mnemonic, so the
+identity lives only in memory and every launch starts a new one: closing the app loses the keys of
+your open trades ([#982](https://github.com/MostroP2P/app/issues/982),
+[#981](https://github.com/MostroP2P/app/issues/981)). A build from source has the same problem. If you installed an earlier one, finish your open trades
 without closing the app, then stop using it.
 
 ---
