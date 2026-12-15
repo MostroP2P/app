@@ -10,16 +10,19 @@ import 'package:mostro/features/order/providers/trade_state_provider.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart';
 import 'package:mostro/features/trades/models/payout_route_rules.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/src/rust/api/types.dart'
     show PayoutDestination, PayoutOutcome, PayoutSource;
 
 /// Where the buyer's sats went (#823): the destination the node paid, or the
 /// one it is paying, how it was chosen, the amount, what became of it, the
 /// payment hash to find it in a wallet, and every destination tried before.
+/// With the node's payout proof (#978) it also shows the invoice paid and
+/// its preimage.
 ///
-/// Built from what this device sent (`payout_destinations`), so it says
-/// nothing for a trade whose destinations were sent from another device,
-/// and draws nothing then. Shown to the buyer only.
+/// Built from what this device sent (`payout_destinations`) and from the
+/// node's proof, which can name an invoice sent from another device. With
+/// neither it draws nothing. Shown to the buyer only.
 class PayoutDestinationCard extends ConsumerWidget {
   const PayoutDestinationCard({super.key, required this.orderId});
 
@@ -149,8 +152,9 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
   }
 
   /// Who chose [d], what it pays, and what identifies it in a wallet: the
-  /// invoice an NWC wallet made (its name alone does not say which one) and
-  /// the payment hash, each copied whole by its row.
+  /// invoice an NWC wallet made (its name alone does not say which one) or
+  /// the one the node's proof names (#978), the payment hash and the proof's
+  /// preimage, each copied whole by its row.
   List<Widget> _details(
     BuildContext context,
     AppLocalizations l10n,
@@ -158,13 +162,22 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
   ) {
     final sats = d.amountSats?.toInt();
     final hash = d.paymentHash;
-    final walletInvoice =
-        !d.isLightningAddress && d.source == PayoutSource.nwcWallet;
+    final preimage = d.preimage;
+    final invoice =
+        provenInvoice(d) ??
+        (!d.isLightningAddress && d.source == PayoutSource.nwcWallet
+            ? d.destination
+            : null);
+    final notRecordedHere = d.source == PayoutSource.notRecordedHere;
     return [
       OrderDataRow(
         icon: Icons.person_outline_rounded,
         label: l10n.payoutChosenByLabel,
-        value: OrderDataValue(sourceLabel(l10n, d.source)),
+        value:
+            notRecordedHere
+                ? _InfoValue(text: sourceLabel(l10n, d.source))
+                : OrderDataValue(sourceLabel(l10n, d.source)),
+        onTap: notRecordedHere ? () => _explainNotRecordedHere(context) : null,
       ),
       if (sats != null)
         OrderDataRow(
@@ -175,12 +188,12 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
             figures: true,
           ),
         ),
-      if (walletInvoice)
+      if (invoice != null)
         OrderDataRow(
           icon: Icons.receipt_long_outlined,
           label: l10n.payoutInvoiceLabel,
-          value: _CopyValue(text: shortInvoice(d.destination)),
-          onTap: () => _copy(context, d.destination, l10n.payoutInvoiceCopied),
+          value: _CopyValue(text: shortInvoice(invoice)),
+          onTap: () => _copy(context, invoice, l10n.payoutInvoiceCopied),
         ),
       if (hash != null)
         OrderDataRow(
@@ -189,13 +202,59 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
           value: _CopyValue(text: shortPaymentHash(hash)),
           onTap: () => _copy(context, hash, l10n.payoutHashCopied),
         ),
+      if (preimage != null)
+        OrderDataRow(
+          icon: Icons.key_rounded,
+          label: l10n.payoutPreimageLabel,
+          value: _CopyValue(text: shortPaymentHash(preimage)),
+          onTap: () => _copy(context, preimage, l10n.payoutPreimageCopied),
+        ),
     ];
+  }
+
+  /// Why an invoice the node paid is not on this device (#978): said so it
+  /// does not alarm, with the one check worth making.
+  static void _explainNotRecordedHere(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showMostroDialog<void>(
+      context: context,
+      builder:
+          (dialogContext) => MostroDialog(
+            title: l10n.payoutSourceNotRecordedHere,
+            body: l10n.payoutNotRecordedHereBody,
+            primary: ModalAction(
+              label: l10n.okButtonLabel,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+          ),
+    );
   }
 
   static void _copy(BuildContext context, String text, String confirmation) {
     Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.selectionClick();
     showOrderDetailSnackBar(context, confirmation);
+  }
+}
+
+/// A value whose row explains it: the text and an info icon, drawn like
+/// [_CopyValue] so the row reads as one that does something when tapped.
+class _InfoValue extends StatelessWidget {
+  const _InfoValue({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: OrderDataValue(text)),
+        const SizedBox(width: 8),
+        Icon(Icons.info_outline_rounded, size: 16, color: book.limeIcon),
+      ],
+    );
   }
 }
 

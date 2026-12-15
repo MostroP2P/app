@@ -8412,6 +8412,30 @@ abstract class AppLocalizations {
   /// **'Not recorded on this device'**
   String get payoutSourceNotRecordedHere;
 
+  /// Trade detail payout card (#978): status of the destination the node paid, with a payout proof whose preimage matches the invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Paid (verified)'**
+  String get payoutOutcomePaidVerified;
+
+  /// Trade detail payout card (#978): row label of the payment preimage from the node's payout proof; tapping the row copies it
+  ///
+  /// In en, this message translates to:
+  /// **'Preimage'**
+  String get payoutPreimageLabel;
+
+  /// Trade detail payout card (#978): confirmation after copying the payment preimage
+  ///
+  /// In en, this message translates to:
+  /// **'Preimage copied'**
+  String get payoutPreimageCopied;
+
+  /// Trade detail payout card (#978): dialog opened from 'Not recorded on this device'. Explains, without alarming, why an invoice the node paid may not be on this device
+  ///
+  /// In en, this message translates to:
+  /// **'This invoice was not sent from this device. That is not necessarily a problem: it usually happens when you started the trade or sent the invoice from another device, or when something failed while saving it here. The node\'s proof confirms it paid this invoice.\n\nIf you don\'t recognise it, make sure no one else has your secret words.'**
+  String get payoutNotRecordedHereBody;
+
   /// Trade detail payout card (#823): status of a destination sent to the node, not paid yet
   ///
   /// In en, this message translates to:

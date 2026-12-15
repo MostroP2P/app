@@ -5166,6 +5166,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht auf diesem Gerät gespeichert';
 
   @override
+  String get payoutOutcomePaidVerified => 'Bezahlt (verifiziert)';
+
+  @override
+  String get payoutPreimageLabel => 'Preimage';
+
+  @override
+  String get payoutPreimageCopied => 'Preimage kopiert';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Diese Rechnung wurde nicht von diesem Gerät gesendet. Das ist nicht unbedingt ein Problem: Es passiert, wenn du den Trade begonnen oder die Rechnung auf einem anderen Gerät gesendet hast oder wenn beim Speichern hier etwas schiefging. Der Nachweis des Nodes bestätigt, dass er diese Rechnung bezahlt hat.\n\nWenn du sie nicht erkennst, stelle sicher, dass niemand sonst deine geheimen Wörter hat.';
+
+  @override
   String get payoutOutcomeSubmitted => 'Ausstehend';
 
   @override

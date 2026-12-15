@@ -286,4 +286,51 @@ void main() {
       );
     });
   });
+
+  group('the invoice a payout proof names (#978)', () {
+    test('is the invoice itself, or the one paid for an address', () {
+      final preimage = '5e' * 32;
+      expect(
+        provenInvoice(
+          fakePayoutDestination(
+            destination: fakePayoutInvoice,
+            source: PayoutSource.entered,
+            outcome: PayoutOutcome.paid,
+            preimage: preimage,
+          ),
+        ),
+        fakePayoutInvoice,
+      );
+      expect(
+        provenInvoice(
+          fakePayoutDestination(
+            outcome: PayoutOutcome.paid,
+            preimage: preimage,
+            paidInvoice: fakePayoutInvoice,
+          ),
+        ),
+        fakePayoutInvoice,
+      );
+    });
+
+    test('is none without a proof, and only a proof reads as verified', () {
+      final unproven = fakePayoutDestination(
+        destination: fakePayoutInvoice,
+        source: PayoutSource.entered,
+        outcome: PayoutOutcome.paid,
+      );
+      expect(provenInvoice(unproven), isNull);
+      expect(outcomeLabel(en, unproven), 'Paid');
+      expect(
+        outcomeLabel(
+          en,
+          fakePayoutDestination(
+            outcome: PayoutOutcome.paid,
+            preimage: '5e' * 32,
+          ),
+        ),
+        'Paid (verified)',
+      );
+    });
+  });
 }

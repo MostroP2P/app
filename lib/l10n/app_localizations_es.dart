@@ -5140,6 +5140,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutSourceNotRecordedHere => 'No registrada en este dispositivo';
 
   @override
+  String get payoutOutcomePaidVerified => 'Pagado (verificado)';
+
+  @override
+  String get payoutPreimageLabel => 'Preimagen';
+
+  @override
+  String get payoutPreimageCopied => 'Preimagen copiada';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Esta factura no se envió desde este dispositivo. No tiene por qué ser un problema: suele pasar si empezaste la operación o enviaste la factura desde otro dispositivo, o si algo falló al guardarla aquí. La prueba del nodo confirma que pagó esta factura.\n\nSi no la reconoces, comprueba que nadie más tenga tus palabras secretas.';
+
+  @override
   String get payoutOutcomeSubmitted => 'En espera';
 
   @override

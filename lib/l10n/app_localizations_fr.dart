@@ -5171,6 +5171,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutSourceNotRecordedHere => 'Non enregistrée sur cet appareil';
 
   @override
+  String get payoutOutcomePaidVerified => 'Payé (vérifié)';
+
+  @override
+  String get payoutPreimageLabel => 'Préimage';
+
+  @override
+  String get payoutPreimageCopied => 'Préimage copiée';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Cette facture n\'a pas été envoyée depuis cet appareil. Ce n\'est pas forcément un problème : cela arrive si vous avez commencé la transaction ou envoyé la facture depuis un autre appareil, ou si son enregistrement ici a échoué. La preuve du nœud confirme qu\'il a payé cette facture.\n\nSi vous ne la reconnaissez pas, vérifiez que personne d\'autre n\'a vos mots secrets.';
+
+  @override
   String get payoutOutcomeSubmitted => 'En attente';
 
   @override

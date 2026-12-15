@@ -118,6 +118,14 @@ String destinationLabel(AppLocalizations l10n, PayoutDestination d) {
   return l10n.payoutInvoice(shortInvoice(d.destination));
 }
 
+/// The invoice the node paid to [d], once its payout proof says so (#978):
+/// the invoice itself, or the one the node got from an address. Null without
+/// a proof.
+String? provenInvoice(PayoutDestination d) {
+  if (d.preimage == null) return null;
+  return d.paidInvoice ?? (d.isLightningAddress ? null : d.destination);
+}
+
 /// Who chose the destination, in words.
 String sourceLabel(AppLocalizations l10n, PayoutSource source) =>
     switch (source) {
@@ -138,7 +146,10 @@ String outcomeLabel(AppLocalizations l10n, PayoutDestination d) => switch (d
         : l10n.payoutOutcomeFailedAttempts(d.attempts!),
   PayoutOutcome.rejected => l10n.payoutOutcomeRejected,
   PayoutOutcome.replaced => l10n.payoutOutcomeReplaced,
-  PayoutOutcome.paid => l10n.payoutOutcomePaid,
+  PayoutOutcome.paid =>
+    d.preimage == null
+        ? l10n.payoutOutcomePaid
+        : l10n.payoutOutcomePaidVerified,
   PayoutOutcome.maybePaid => l10n.payoutOutcomeMaybePaid,
 };
 

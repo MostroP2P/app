@@ -5110,6 +5110,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutSourceNotRecordedHere => 'Not recorded on this device';
 
   @override
+  String get payoutOutcomePaidVerified => 'Paid (verified)';
+
+  @override
+  String get payoutPreimageLabel => 'Preimage';
+
+  @override
+  String get payoutPreimageCopied => 'Preimage copied';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'This invoice was not sent from this device. That is not necessarily a problem: it usually happens when you started the trade or sent the invoice from another device, or when something failed while saving it here. The node\'s proof confirms it paid this invoice.\n\nIf you don\'t recognise it, make sure no one else has your secret words.';
+
+  @override
   String get payoutOutcomeSubmitted => 'Waiting';
 
   @override

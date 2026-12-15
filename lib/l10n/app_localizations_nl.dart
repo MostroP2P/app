@@ -5150,6 +5150,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get payoutSourceNotRecordedHere => 'Niet op dit apparaat vastgelegd';
 
   @override
+  String get payoutOutcomePaidVerified => 'Betaald (geverifieerd)';
+
+  @override
+  String get payoutPreimageLabel => 'Preimage';
+
+  @override
+  String get payoutPreimageCopied => 'Preimage gekopieerd';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Deze invoice is niet vanaf dit apparaat verstuurd. Dat is niet per se een probleem: het gebeurt als je de trade bent begonnen of de invoice hebt verstuurd vanaf een ander apparaat, of als het opslaan hier mislukte. Het bewijs van de node bevestigt dat hij deze invoice heeft betaald.\n\nHerken je hem niet, controleer dan dat niemand anders je geheime woorden heeft.';
+
+  @override
   String get payoutOutcomeSubmitted => 'In afwachting';
 
   @override

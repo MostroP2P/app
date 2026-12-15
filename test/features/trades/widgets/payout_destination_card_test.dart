@@ -69,6 +69,8 @@ void main() {
     // An address has no hash this device could know, and nothing came before.
     expect(find.text('Payment hash'), findsNothing);
     expect(find.text('Tried before'), findsNothing);
+    // Without the node's proof: paid, not verified, no preimage.
+    expect(find.text('Preimage'), findsNothing);
     expect(_readout(tester), 'paid');
     semantics.dispose();
   });
@@ -267,5 +269,108 @@ void main() {
     expect(find.text('Sending to'), findsNothing);
     expect(_readout(tester), isNull);
     semantics.dispose();
+  });
+
+  group('with the node\'s payout proof (#978)', () {
+    String? copied;
+    setUp(() => copied = null);
+
+    void catchClipboard(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+    }
+
+    final preimage = '5e' * 32;
+    final hash = 'ab' * 32;
+
+    testWidgets('an invoice this device never sent: paid, verified, and '
+        'explained', (tester) async {
+      final semantics = tester.ensureSemantics();
+      catchClipboard(tester);
+
+      // Arrange + Act: the one sent from here was replaced by it.
+      await _pump(tester, [
+        fakePayoutDestination(outcome: PayoutOutcome.replaced),
+        fakePayoutDestination(
+          destination: fakePayoutInvoice,
+          source: PayoutSource.notRecordedHere,
+          paymentHash: hash,
+          outcome: PayoutOutcome.paid,
+          preimage: preimage,
+        ),
+      ]);
+
+      // Assert: it leads, verified, with every value to check it by.
+      expect(find.text('Paid to'), findsOneWidget);
+      expect(find.text('Paid (verified)'), findsOneWidget);
+      expect(find.text('Not recorded on this device'), findsOneWidget);
+      expect(find.text('Tried before'), findsOneWidget);
+      expect(_readout(tester), 'paid');
+
+      await tester.tap(find.text('Invoice'));
+      await tester.pump();
+      expect(copied, fakePayoutInvoice);
+      await tester.tap(find.text('Payment hash'));
+      await tester.pump();
+      expect(copied, hash);
+      await tester.tap(find.text('Preimage'));
+      await tester.pump();
+      expect(copied, preimage);
+      expect(find.text('Preimage copied'), findsOneWidget);
+
+      // The source row explains itself.
+      await tester.tap(find.text('Not recorded on this device'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This invoice was not sent from this device'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This invoice was not sent from this device'),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('an address shows the invoice the node paid for it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      catchClipboard(tester);
+
+      await _pump(tester, [
+        fakePayoutDestination(
+          paymentHash: hash,
+          outcome: PayoutOutcome.paid,
+          preimage: preimage,
+          paidInvoice: fakePayoutInvoice,
+        ),
+      ]);
+
+      expect(find.text('alice@example.com'), findsOneWidget);
+      expect(find.text('Your default address'), findsOneWidget);
+      expect(find.text('Paid (verified)'), findsOneWidget);
+      await tester.tap(find.text('Invoice'));
+      await tester.pump();
+      expect(copied, fakePayoutInvoice);
+      expect(find.text('Payment hash'), findsOneWidget);
+      expect(find.text('Preimage'), findsOneWidget);
+      semantics.dispose();
+    });
   });
 }

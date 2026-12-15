@@ -5155,6 +5155,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non registrata su questo dispositivo';
 
   @override
+  String get payoutOutcomePaidVerified => 'Pagato (verificato)';
+
+  @override
+  String get payoutPreimageLabel => 'Preimmagine';
+
+  @override
+  String get payoutPreimageCopied => 'Preimmagine copiata';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Questa fattura non è stata inviata da questo dispositivo. Non è necessariamente un problema: succede se hai iniziato l\'operazione o inviato la fattura da un altro dispositivo, o se qualcosa non ha funzionato nel salvarla qui. La prova del nodo conferma che ha pagato questa fattura.\n\nSe non la riconosci, verifica che nessun altro abbia le tue parole segrete.';
+
+  @override
   String get payoutOutcomeSubmitted => 'In attesa';
 
   @override
