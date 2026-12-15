@@ -126,8 +126,9 @@ final payoutDestinationsReaderProvider =
     );
 
 /// Every destination this device sent the buyer's sats of [orderId] to,
-/// oldest first, with what became of each (#823). Empty when none was sent
-/// from here. Follows the trade: Rust rings the doorbell on every change.
+/// oldest first, with what became of each (#823), and the invoice the node's
+/// payout proof names (#978). Empty when none is known here. Follows the
+/// trade: Rust rings the doorbell on every change.
 final payoutDestinationsProvider = StreamProvider.family
     .autoDispose<List<PayoutDestination>, String>((ref, orderId) {
       final read = ref.watch(payoutDestinationsReaderProvider);
@@ -135,13 +136,10 @@ final payoutDestinationsProvider = StreamProvider.family
         ref,
         orderId,
         read: () => read(orderId),
-        // A payment is the last word on it, known or not which one.
-        isFinal:
-            (route) => route.any(
-              (d) =>
-                  d.outcome == PayoutOutcome.paid ||
-                  d.outcome == PayoutOutcome.maybePaid,
-            ),
+        // Only the node's proof is the last word: a payment marked without
+        // one (the public `success` usually lands first) can still be
+        // corrected by the proof in `purchase-completed`.
+        isFinal: (route) => route.any((d) => d.preimage != null),
       );
     });
 
