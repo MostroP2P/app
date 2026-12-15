@@ -239,8 +239,9 @@ from relay.
 Every destination this device sent the buyer's sats of the order to, oldest
 first, and what became of each (#823): the destination (address or bolt11,
 with its amount and payment hash when an invoice), how it was chosen, the
-NWC wallet's name, and its outcome. The node never says where it paid, so
-this is the only record, kept per order and trade key generation (a later
+NWC wallet's name, and its outcome. The node's messages say where it paid
+only when `purchase-completed` carries a payout proof (#978, below); without
+one this is the only record, kept per order and trade key generation (a later
 take starts over), cleared with the row and when a maker's order goes back
 to the book, and with the identity. The node's messages mark the latest
 open destination (`Submitted` or `Retrying`): its `payment-failed` →
@@ -260,9 +261,25 @@ A refusal (`CantDo` matching the submission's nonce) turns that destination
 refusal changes no status, so the add-invoice screen learns of a late one
 here. On a replacement payout (`settled-hold-invoice`) `NotAllowedByStatus`
 means the node is still paying the previous destination.
+A `purchase-completed` carrying a `PayoutProof` payload
+(MostroP2P/mostro-core#197: the invoice paid, its preimage, the sats) settles
+the record (#978), once the app has checked it: the invoice must be a valid,
+signed BOLT11 whose payment hash is the SHA-256 of a 32-byte preimage, not
+all zeros, and the amount positive. The destination with that payment hash
+turns `Paid` whatever it was marked, a public `success` included; failing
+that, the newest address still a candidate, which keeps the invoice the node
+paid for it (`paid_invoice`); failing both, the invoice is added as
+`NotRecordedHere`, in a new record when there was none, as on a trade
+restored here. Every other candidate (open, `Paid` or `MaybePaid`) turns
+`Replaced`. The paid destination carries the proof's `preimage` and amount,
+and a proven record no longer changes: a replay, a later message without a
+proof or a second proof moves nothing. A proof that does not check out is
+treated as none, and logged by what failed and the order id only, never with
+the invoice or the preimage.
 Otherwise only open destinations change, and each mark passes the status cursor
 first, so a replay moves nothing. An address shows the payout amount once
-the node has said it. Empty for a trade whose destinations were sent from another device.
+the node has said it. Empty for a trade whose destinations were sent from another device,
+until a payout proof names the invoice paid.
 
 ---
 
@@ -944,7 +961,7 @@ what rebuilds sessions after one.
 | `BuyerTookOrder` / `HoldInvoicePaymentAccepted` | `SmallOrder` with `status = active`      | `status → Active` (routed through `map_core_status` kebab-case). The peer reveal happens in the pre-dispatch capture above, not in this arm. The buyer's `HoldInvoicePaymentAccepted` carries the payout amount (`amount - fee`), recorded before the status gate; the seller's `BuyerTookOrder` carries `amount + fee` and records nothing. |
 | `FiatSentOk`                       | (status sync)                                       | `status → FiatSent`                                                              |
 | `HoldInvoicePaymentSettled` / `Released` | (status sync)                                 | `status → SettledHoldInvoice`: the seller's escrow settled, the buyer payout is still pending; shown as `payout-pending`, not as completion. The buyer may give a replacement invoice there (mostrod `pay_new_invoice`): an outlined Add invoice action, not their turn, and the payout screen draws no countdown, since mostrod times no settled escrow |
-| `PurchaseCompleted`                | (status sync)                                       | `status → Success`: the buyer payout completed; only now may either party rate |
+| `PurchaseCompleted`                | none, or `Payload::PayoutProof`                     | `status → Success`: the buyer payout completed; only now may either party rate. Before the status gate it marks the payout record: with a proof that checks out, the invoice the node paid; otherwise the destination it had (`payout_destinations`) |
 | `CooperativeCancelInitiatedByYou` / `CooperativeCancelInitiatedByPeer` | (none)     | No status change (the protocol has no cancel-requested status): `cooperative_cancel_state → RequestedByMe` / `RequestedByPeer` on the row, and a `TradeUpdate` with the row's **current** status (`Active` or `FiatSent`) and reason `CooperativeCancelRequestedByMe` / `CooperativeCancelRequestedByPeer`, so the trade screen and the Notifications cards announce the request. Gated like a status sync (terminal row, cursor). |
 | `CooperativeCancelAccepted`        | (status sync)                                       | `status → CooperativelyCanceled`                                                 |
 | `AdminSettled` / `AdminCanceled`   | (status sync)                                       | `status → SettledByAdmin` / `CanceledByAdmin`                                    |
