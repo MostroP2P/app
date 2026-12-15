@@ -23,7 +23,6 @@ No accounts, no KYC, and nobody ever holds your funds.
 
 <a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/android.svg" alt="Android" height="40"></a>
 <a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/windows.svg" alt="Windows" height="40"></a>
-<a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/macos.svg" alt="macOS" height="40"></a>
 <a href="https://github.com/MostroP2P/app/releases/latest"><img src="docs/readme/linux.svg" alt="Linux" height="40"></a>
 
 <sub>Nothing to install? <a href="https://app.mostro.network/">Open it in your browser</a> · On iOS, <a href="#install-the-app">sideload the release build</a></sub>
@@ -65,7 +64,7 @@ Mostro App is the official cross-platform client for the [Mostro](https://mostro
 - **Privacy-first** — End-to-end encrypted over Nostr: NIP-44 direct messages with the Mostro daemon, and a signed kind-14 envelope for peer-to-peer and dispute chat. Optional privacy mode hides reputation data.
 - **Lightning-native** — All BTC settlements happen via Lightning invoices (BOLT 11). Supports [Nostr Wallet Connect (NWC)](https://nwc.dev) for automated invoice generation.
 - **Censorship-resistant** — Built on the Nostr network; no central server or domain to block.
-- **Multi-platform** — Single codebase targets Android, iOS, Web (PWA), macOS, Windows, and Linux.
+- **Multi-platform** — Single codebase targets Android, iOS, Web (PWA), Windows, and Linux. macOS is not supported (see [Supported Platforms](#supported-platforms)).
 - **Open source** — AGPLv3 licensed. Fully auditable, no proprietary components.
 
 ---
@@ -117,7 +116,7 @@ Status of the client's features across the Rust core and the Flutter UI.
 - [x] Anti-abuse bond
 - [x] Multi-language (en, de, es, fr, it, nl, pt)
 - [x] Log report (Rust core logs, shared as a sanitized text report)
-- [x] Order links — a `mostro:` link opens its order, asking before a node switch (Android, iOS, macOS, Linux, Windows; see `docs/DEEP_LINKS.md`)
+- [x] Order links — a `mostro:` link opens its order, asking before a node switch (Android, iOS, Linux, Windows; see `docs/DEEP_LINKS.md`)
 - [~] Disputes — open, solver chat and evidence work; the disputes list only fills after a resume or once the dispute is opened, not at cold start nor live when the peer opens one
 - [~] Lightning address — pre-fills the add-invoice screen, but is not synced to the Rust store, so Mostro never pays it directly on take
 - [~] Push notifications — Android / iOS client complete; web push built but disabled until the push server supports it
@@ -271,9 +270,15 @@ Mostro App uses a **split-architecture** model: all cryptography, protocol logic
 | Android | 7.0 or later | [Zapstore](https://zapstore.dev/apps/foundation.mostro.app) or an APK from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | iOS | 14 or later | Unsigned `.ipa` to sideload, from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Web (PWA) | A modern browser, over HTTPS | [app.mostro.network](https://app.mostro.network/) |
-| macOS | 10.15 or later, Apple Silicon and Intel | `.zip` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Windows | 10 or later, x86-64 | `.zip` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
 | Linux | x86-64, glibc 2.35 or later (GTK 3) | `.tar.gz` from the [latest release](https://github.com/MostroP2P/app/releases/latest) |
+
+**macOS is not supported.** The macOS keychain refuses to store the mnemonic, so the identity
+lives only in memory and every launch starts a new one: closing the app loses the keys of your
+open trades ([#982](https://github.com/MostroP2P/app/issues/982),
+[#981](https://github.com/MostroP2P/app/issues/981)). Releases no longer ship a macOS build, and
+a build from source has the same problem. If you installed an earlier one, finish your open trades
+without closing the app, then stop using it.
 
 ---
 
@@ -288,10 +293,10 @@ up to date, or download an APK from the [latest release](https://github.com/Most
 `arm64-v8a` for any modern phone, `armeabi-v7a` for old or entry-level phones that run a 32-bit
 Android. If unsure, try `arm64-v8a` first.
 
-**Windows · macOS · Linux**
+**Windows · Linux**
 
 Download the build for your system from the [latest release](https://github.com/MostroP2P/app/releases/latest).
-They are not signed by Microsoft or notarized by Apple yet, so the first launch takes one extra step:
+They are not signed by Microsoft yet, so the first launch takes one extra step:
 
 <details>
 <summary><b>Windows</b> — unzip and run <code>mostro.exe</code></summary>
@@ -299,19 +304,6 @@ They are not signed by Microsoft or notarized by Apple yet, so the first launch 
 Unzip the whole folder and start `mostro.exe` from inside it; the DLLs and `data\` next to it
 are part of the app. The build carries no Authenticode signature, so **SmartScreen** shows
 *"Windows protected your PC"*: choose **More info → Run anyway**.
-
-</details>
-
-<details>
-<summary><b>macOS</b> — allow an app Apple has not notarized</summary>
-
-The app is ad-hoc signed and **not notarized**, so Gatekeeper refuses it on a double click
-(*"cannot be opened"* or *"is damaged"*). Unzip it, move `mostro.app` to Applications and clear
-the quarantine flag once:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/mostro.app
-```
 
 </details>
 
@@ -335,8 +327,6 @@ that holds both:
 ```bash
 # Linux
 sha256sum -c SHA256SUMS.txt --ignore-missing
-# macOS
-grep macos-universal SHA256SUMS.txt | shasum -a 256 -c
 ```
 
 ```powershell
@@ -393,7 +383,7 @@ Make sure the following tools are installed on your system:
 | Rust nightly + `rust-src` (web only) | — | `rustup toolchain install nightly && rustup component add rust-src --toolchain nightly` |
 | flutter_rust_bridge CLI | 2.11.1 | `cargo install flutter_rust_bridge_codegen --version 2.11.1 --locked` |
 | Linux desktop toolchain (Debian/Ubuntu) | — | `sudo apt-get install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-dev lld` |
-| Xcode (macOS / iOS only) | 15+ | Mac App Store |
+| Xcode (iOS only) | 15+ | Mac App Store |
 | Android Studio / NDK (Android only) | latest | [developer.android.com](https://developer.android.com/studio) |
 
 ### Clone & Setup
@@ -429,7 +419,6 @@ flutter run
 flutter run -d android
 flutter run -d ios
 flutter run -d chrome        # Web — needs extra steps, see "Running on Web" below
-flutter run -d macos
 flutter run -d windows
 flutter run -d linux
 ```
@@ -558,9 +547,6 @@ flutter build ios --release
 # Web — compile the Rust core first (see "Running on Web"), then:
 ./scripts/build-web.sh --release
 flutter build web --release --base-href "/app/" --pwa-strategy=none
-
-# macOS
-flutter build macos --release
 
 # Windows
 flutter build windows --release

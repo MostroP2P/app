@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a tag `vX.Y.Z` publishes a GitHub release: signed Android APKs (one
-# per ABI), Linux / Windows / macOS / iOS builds (release-builds.yml), generated
+# per ABI), Linux / Windows / iOS builds (release-builds.yml), generated
 # release notes, the release on Zapstore, and a PR that records it in
 # CHANGELOG.md. Maintainer procedure, required secrets and how to recover from
 # a failed run: docs/RELEASING.md. test/ci/release_workflow_test.dart guards

@@ -11,7 +11,6 @@ Map<String, String> releaseAssetNames(String tag) => {
   'android-aab': 'mostro-$tag.aab',
   'linux': 'mostro-$tag-linux-x64.tar.gz',
   'windows': 'mostro-$tag-windows-x64.zip',
-  'macos': 'mostro-$tag-macos-universal.zip',
   'ios': 'mostro-$tag-ios-unsigned.ipa',
 };
 
@@ -21,7 +20,6 @@ const _platformLabels = {
   'android-aab': 'Android (app bundle)',
   'linux': 'Linux',
   'windows': 'Windows',
-  'macos': 'macOS',
   'ios': 'iOS',
 };
 
@@ -69,7 +67,7 @@ String renderDownloads({
     );
   }
 
-  final desktop = ['linux', 'windows', 'macos'].where(has).toList();
+  final desktop = ['linux', 'windows'].where(has).toList();
   if (desktop.isNotEmpty) {
     out.writeln('### 🖥️ Desktop\n');
     out.writeln('| File | Runs on |\n| --- | --- |');
@@ -146,7 +144,6 @@ same key, so it installs over the previous version and keeps your data.
 const _desktopTargets = {
   'linux': 'x86-64, glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36…)',
   'windows': 'Windows 10 or later, x86-64',
-  'macos': 'macOS 10.15 or later — Apple Silicon and Intel (universal binary)',
 };
 
 const _desktopNotes = {
@@ -176,21 +173,6 @@ Unzip the whole folder and start `mostro.exe` from inside it; the DLLs and
 `data\\` next to it are part of the app. The build carries no Authenticode
 signature, so **SmartScreen** shows *"Windows protected your PC"*: choose
 **More info → Run anyway**. Check the file against `SHA256SUMS.txt` first.
-
-</details>
-''',
-  'macos': '''
-<details>
-<summary><b>macOS</b> — allow an app Apple has not notarized</summary>
-
-The app is ad-hoc signed and **not notarized**, so Gatekeeper refuses it on a
-double click (*"cannot be opened"* or *"is damaged"*). After checking the zip
-against `SHA256SUMS.txt`, unzip it, move `mostro.app` to Applications and
-clear the quarantine flag once:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/mostro.app
-```
 
 </details>
 ''',

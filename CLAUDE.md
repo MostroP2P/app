@@ -228,12 +228,13 @@ bridged by flutter_rust_bridge.
   (`scripts/bump-version.sh`, never one file by hand), then — once merged — tags `origin/main`.
 - **Desktop and iOS release builds live in `release-builds.yml`**, a reusable workflow that
   `release.yml` and `release-dry-run.yml` both call — edit a build there, never in a caller.
-  The dry run is the only place a Windows, macOS or iOS build is compiled before a release
+  The dry run is the only place a Windows or iOS build is compiled before a release
   (path-filtered PRs; never a required check). `publish` requires only `android`: a failed
   desktop build leaves its asset out and the notes say so. Asset names are a contract with
   `tool/release/downloads.dart`. None of these builds is vendor-signed or notarized.
-- **The macOS app is sandboxed**: without `com.apple.security.network.client` in
-  `macos/Runner/*.entitlements` it builds, launches and reaches no relay.
+- **No macOS build is released (#983)**: its keychain refuses the mnemonic (#982), so the
+  identity would live only in memory. The `macos/` folder stays but nothing compiles it;
+  don't add a macOS job back without fixing that (`test/ci/release_workflow_test.dart`).
 - **Desktop icons come from `tool/launcher_icon/build_sources.py`**, not `flutter_launcher_icons`
   (no Linux target, single-size `.ico`). On Wayland, Linux shows the icon of the desktop entry
   `install.sh` adds, found by the app ID — `linux/packaging/` files are named after

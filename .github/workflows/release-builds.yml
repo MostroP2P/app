@@ -1,13 +1,13 @@
 name: Release builds (desktop / iOS)
 
-# The Linux, Windows, macOS and iOS artifacts of a release, as a reusable
+# The Linux, Windows and iOS artifacts of a release, as a reusable
 # workflow with two callers (docs/RELEASING.md):
 #
 #   release.yml          a pushed tag — the artifacts are attached to the release
 #   release-dry-run.yml  a PR that touches these builds — same jobs, nothing published
 #
 # Nothing here can be compiled on a contributor's Linux box except the Linux job,
-# so the dry run is the only place a broken Windows, macOS or iOS build shows
+# so the dry run is the only place a broken Windows or iOS build shows
 # before a release does. Edit the builds here, never in a caller, or the dry run
 # stops testing what ships. Asset names are a contract with
 # tool/release/downloads.dart (test/ci/release_workflow_test.dart).
@@ -142,58 +142,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: asset-windows
-          path: dist/*
-          if-no-files-found: error
-          retention-days: ${{ inputs.retention_days }}
-
-  # macos-26 for the same reason as the iOS job in ci.yml: one Xcode major per
-  # image, and workmanager_apple needs the 26 SDK.
-  macos:
-    name: macOS (universal app)
-    runs-on: macos-26
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      # A release build is universal; cargokit would add the missing target
-      # itself, inside the Xcode build phase, where a failure is hard to read.
-      - name: Install Rust macOS targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin --toolchain stable
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Resolve dependencies
-        run: flutter pub get
-
-      - name: Build
-        run: |
-          flutter build macos --release \
-            --build-name "$VERSION" --build-number "$BUILD_NUMBER" \
-            --dart-define=GIT_COMMIT="$(git rev-parse HEAD)"
-
-      # ditto, not zip: an .app is full of symlinks (Frameworks/*/Versions) and
-      # carries its ad-hoc signature in extended attributes; `zip -r` flattens
-      # the first and drops the second, and the app then fails to launch.
-      - name: Package
-        run: |
-          set -euo pipefail
-          app=build/macos/Build/Products/Release/mostro.app
-          test -d "$app"
-          lipo -archs "$app/Contents/MacOS/mostro"
-          codesign --verify --deep --strict "$app"
-          mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "$app" "dist/mostro-$TAG-macos-universal.zip"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: asset-macos
           path: dist/*
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}

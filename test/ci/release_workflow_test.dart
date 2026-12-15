@@ -136,7 +136,7 @@ void main() {
       final names = releaseAssetNames(r'$TAG');
 
       // Assert
-      for (final platform in ['linux', 'macos', 'ios']) {
+      for (final platform in ['linux', 'ios']) {
         expect(builds, contains('dist/${names[platform]}'), reason: platform);
       }
       // PowerShell reads the same variable as $env:TAG.
@@ -156,7 +156,6 @@ void main() {
       expect(job('builds'), contains(call));
       expect(dryRun, contains(call));
       expect(release, isNot(contains('flutter build linux')));
-      expect(release, isNot(contains('flutter build macos')));
     });
 
     test('the dry run cannot publish or reach a secret', () {
@@ -193,15 +192,12 @@ void main() {
       expect(pin.firstMatch(builds)?.group(1), pin.firstMatch(ci)?.group(1));
     });
 
-    test('the macOS app is packaged with ditto, not zip', () {
-      // Assert — zip flattens the framework symlinks of an .app bundle and
-      // drops the signature's extended attributes; the app no longer opens.
-      final macos = builds.substring(
-        builds.indexOf('\n  macos:\n'),
-        builds.indexOf('\n  ios:\n'),
-      );
-      expect(macos, contains('ditto -c -k --sequesterRsrc --keepParent'));
-      expect(RegExp(r'^\s+zip\s', multiLine: true).hasMatch(macos), isFalse);
+    test('no macOS app is built or released', () {
+      // Assert — the macOS build cannot keep the identity (the keychain
+      // refuses the mnemonic, #982) and is no longer released (#983).
+      expect(builds, isNot(contains('flutter build macos')));
+      expect(release, isNot(contains('flutter build macos')));
+      expect(releaseAssetNames(r'$TAG').keys, isNot(contains('macos')));
     });
   });
 
@@ -387,22 +383,6 @@ void main() {
       // Assert — the GitHub release is out either way; CHANGELOG.md records
       // it whether or not Zapstore took it.
       expect(job('changelog'), contains('needs: [prepare, publish]'));
-    });
-  });
-
-  group('macOS sandbox', () {
-    test('lets the app open outgoing connections', () {
-      // Assert — the app is sandboxed, and a sandboxed app without this
-      // entitlement cannot reach a single relay. It builds and launches fine.
-      for (final name in ['Release', 'DebugProfile']) {
-        final entitlements =
-            File('macos/Runner/$name.entitlements').readAsStringSync();
-        expect(
-          entitlements,
-          contains('<key>com.apple.security.network.client</key>'),
-          reason: name,
-        );
-      }
     });
   });
 
