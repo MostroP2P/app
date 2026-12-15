@@ -143,6 +143,9 @@ tokio = { version = "1", features = ["net", "io-util"] }
 # A relay that completes the websocket handshake and never answers
 # (nostr/publish.rs). Already in the tree through nostr-sdk's async-wsocket.
 tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+# Signs the BOLT11 invoices of the payout proof tests (mostro/payout_proof.rs).
+# Already in the tree through lightning-invoice and mostro-core.
+bitcoin = { version = "0.32", default-features = false, features = ["std", "secp-recovery"] }
 
 # Temporary: MostroP2P/mostro-core#197 (the `PayoutProof` payload of
 # `purchase-completed`) is merged but not released. Remove this block and bump

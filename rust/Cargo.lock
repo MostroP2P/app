@@ -3373,6 +3373,7 @@ dependencies = [
  "base64 0.22.1",
  "bip32",
  "bip39",
+ "bitcoin",
  "cdk",
  "cdk-sqlite",
  "chacha20poly1305",
