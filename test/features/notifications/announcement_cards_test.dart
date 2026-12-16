@@ -26,7 +26,7 @@ import 'package:sembast/sembast_memory.dart';
 /// paints its level, keeps its link out of the body; the store follows
 /// Rust's snapshots; a dismissed `critical` stays; the bell turns red.
 
-const _locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt'];
+const _locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt', 'ca'];
 
 AnnouncementInfo _info({
   String d = 'release-2-1',

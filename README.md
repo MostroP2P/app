@@ -114,7 +114,7 @@ Status of the client's features across the Rust core and the Flutter UI.
 - [x] In-app notifications (trade, dispute and chat events)
 - [x] Announcements — signed notices from the project (kind `38387`) in Notifications, with an off switch; see `docs/ANNOUNCEMENTS.md`
 - [x] Anti-abuse bond
-- [x] Multi-language (en, de, es, fr, it, nl, pt)
+- [x] Multi-language (en, de, es, fr, it, nl, pt, ca)
 - [x] Log report (Rust core logs, shared as a sanitized text report)
 - [x] Order links — a `mostro:` link opens its order, asking before a node switch (Android, iOS, Linux, Windows; see `docs/DEEP_LINKS.md`)
 - [~] Disputes — open, solver chat and evidence work; the disputes list only fills after a resume or once the dispute is opened, not at cold start nor live when the peer opens one
@@ -606,7 +606,7 @@ app/
 │   │   ├── about/              #     Mostro node info
 │   │   └── settings/           #     Relays, wallet, preferences
 │   ├── shared/                 #   Cross-feature providers, widgets, utils
-│   ├── l10n/                   #   Localization strings (EN, ES, IT, FR, DE, NL, PT)
+│   ├── l10n/                   #   Localization strings (EN, ES, IT, FR, DE, NL, PT, CA)
 │   └── src/rust/               #   Auto-generated Rust bridge (DO NOT EDIT)
 │
 ├── rust/                       # Rust core
@@ -708,6 +708,7 @@ The app is localized in:
 | German | `de` | `lib/l10n/app_de.arb` |
 | Dutch | `nl` | `lib/l10n/app_nl.arb` |
 | Portuguese (Brazil) | `pt` | `lib/l10n/app_pt.arb` |
+| Catalan | `ca` | `lib/l10n/app_ca.arb` |
 
 To add a new language:
 
