@@ -10503,7 +10503,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       attempts: dco_decode_opt_box_autoadd_u_32(arr[9]),
       rejection: dco_decode_opt_String(arr[10]),
       preimage: dco_decode_opt_String(arr[11]),
-      paidInvoice: dco_decode_opt_String(arr[12]),
+      verified: dco_decode_bool(arr[12]),
     );
   }
 
@@ -14016,7 +14016,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_attempts = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_rejection = sse_decode_opt_String(deserializer);
     var var_preimage = sse_decode_opt_String(deserializer);
-    var var_paidInvoice = sse_decode_opt_String(deserializer);
+    var var_verified = sse_decode_bool(deserializer);
     return PayoutDestination(
       destination: var_destination,
       isLightningAddress: var_isLightningAddress,
@@ -14030,7 +14030,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       attempts: var_attempts,
       rejection: var_rejection,
       preimage: var_preimage,
-      paidInvoice: var_paidInvoice,
+      verified: var_verified,
     );
   }
 
@@ -17475,7 +17475,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_u_32(self.attempts, serializer);
     sse_encode_opt_String(self.rejection, serializer);
     sse_encode_opt_String(self.preimage, serializer);
-    sse_encode_opt_String(self.paidInvoice, serializer);
+    sse_encode_bool(self.verified, serializer);
   }
 
   @protected

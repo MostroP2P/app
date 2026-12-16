@@ -2023,6 +2023,7 @@ void main() {
                   fakePayoutDestination(
                     outcome: PayoutOutcome.paid,
                     preimage: 'aa' * 32,
+                    verified: true,
                   ),
                 ],
               ),

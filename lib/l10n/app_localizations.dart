@@ -8406,35 +8406,59 @@ abstract class AppLocalizations {
   /// **'You entered it'**
   String get payoutSourceEntered;
 
-  /// Trade detail payout card (#978): the node's payout proof names an invoice this device never sent, for example one sent from another device
+  /// Trade detail payout card (#978): the node's payout proof names an invoice this device has no record of sending: made by a Lightning address's wallet, sent from another device, or not saved here
   ///
   /// In en, this message translates to:
-  /// **'Not chosen on this device'**
+  /// **'Not recorded on this device'**
   String get payoutSourceNotRecordedHere;
 
-  /// Trade detail payout card (#978): status of the destination the node paid, with a payout proof whose preimage matches the invoice
+  /// Trade detail payout card (#978): status of a destination this device sent, which the node's payout proof shows was paid (its proof of payment matches the invoice)
   ///
   /// In en, this message translates to:
   /// **'Paid (verified)'**
   String get payoutOutcomePaidVerified;
 
-  /// Trade detail payout card (#978): row label of the payment preimage from the node's payout proof; tapping the row copies it
+  /// Trade detail payout card (#978): row label of the proof of payment (the payment preimage) from the node's payout proof; tapping the row copies it
   ///
   /// In en, this message translates to:
-  /// **'Preimage'**
+  /// **'Proof of payment'**
   String get payoutPreimageLabel;
 
-  /// Trade detail payout card (#978): confirmation after copying the payment preimage
+  /// Trade detail payout card (#978): confirmation after copying the proof of payment
   ///
   /// In en, this message translates to:
-  /// **'Preimage copied'**
+  /// **'Proof of payment copied'**
   String get payoutPreimageCopied;
 
-  /// Trade detail payout card (#978): dialog opened from 'Not recorded on this device'. Explains, without alarming, why an invoice the node paid may not be on this device
+  /// Trade detail payout card (#978): dialog opened from 'Not recorded on this device'. Explains, without alarming, why an invoice the node paid may not be recorded on this device, and that its payment is then the node's word
   ///
   /// In en, this message translates to:
-  /// **'This invoice was not sent from this device. That is not necessarily a problem: it usually happens when you started the trade or sent the invoice from another device, or when something failed while saving it here. The node\'s proof confirms it paid this invoice.\n\nIf you don\'t recognise it, make sure no one else has your secret words.'**
+  /// **'This device has no record of sending this invoice. That is not necessarily a problem: when you gave a Lightning address, its wallet made this invoice; it also happens when you sent the invoice from another device, or when something failed while saving it here. As it is not recorded here, that the node paid it is the node\'s word.\n\nIf you don\'t recognise it, make sure no one else has your secret words.'**
   String get payoutNotRecordedHereBody;
+
+  /// Trade detail payout card (#978): row label before the destination the node says it paid, when no payout proof confirms it (the node's word, not a fact)
+  ///
+  /// In en, this message translates to:
+  /// **'Reported paid to'**
+  String get payoutReportedPaidToLabel;
+
+  /// Trade detail payout card (#978): row label before an invoice the node's payout proof names that this device has no record of sending; tapping it opens its details
+  ///
+  /// In en, this message translates to:
+  /// **'The node says it paid'**
+  String get payoutNodeSaysPaidLabel;
+
+  /// Trade detail payout card (#978): status of a destination sent after the one the node's payout proof shows it paid
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid: the node paid another one'**
+  String get payoutOutcomeUnpaid;
+
+  /// Trade detail payout card (#978): status when the node said it paid but the payout proof it sent did not check out; nothing confirms a payment
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: the node\'s proof did not check out'**
+  String get payoutOutcomeProofRefused;
 
   /// Trade detail payout card (#823): status of a destination sent to the node, not paid yet
   ///
@@ -8466,10 +8490,10 @@ abstract class AppLocalizations {
   /// **'Refused by the node'**
   String get payoutOutcomeRejected;
 
-  /// Trade detail payout card (#823): the node paid this destination
+  /// Trade detail payout card (#823): status of a destination the node says it paid, without a payout proof that confirms it
   ///
   /// In en, this message translates to:
-  /// **'Paid'**
+  /// **'Paid, as the node says'**
   String get payoutOutcomePaid;
 
   /// Snackbar after copying the payout's payment hash (#823)

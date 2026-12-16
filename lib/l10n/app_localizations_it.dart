@@ -5151,20 +5151,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutSourceEntered => 'Inserita da te';
 
   @override
-  String get payoutSourceNotRecordedHere => 'Non scelta su questo dispositivo';
+  String get payoutSourceNotRecordedHere =>
+      'Non registrata su questo dispositivo';
 
   @override
   String get payoutOutcomePaidVerified => 'Pagato (verificato)';
 
   @override
-  String get payoutPreimageLabel => 'Preimmagine';
+  String get payoutPreimageLabel => 'Prova di pagamento';
 
   @override
-  String get payoutPreimageCopied => 'Preimmagine copiata';
+  String get payoutPreimageCopied => 'Prova di pagamento copiata';
 
   @override
   String get payoutNotRecordedHereBody =>
-      'Questa fattura non è stata inviata da questo dispositivo. Non è necessariamente un problema: succede se hai iniziato l\'operazione o inviato la fattura da un altro dispositivo, o se qualcosa non ha funzionato nel salvarla qui. La prova del nodo conferma che ha pagato questa fattura.\n\nSe non la riconosci, verifica che nessun altro abbia le tue parole segrete.';
+      'Questo dispositivo non ha traccia dell\'invio di questa fattura. Non è necessariamente un problema: se hai indicato un indirizzo Lightning, il suo portafoglio ha creato questa fattura; succede anche se hai inviato la fattura da un altro dispositivo, o se qualcosa non ha funzionato nel salvarla qui. Poiché non è registrata qui, che il nodo l\'abbia pagata è parola del nodo.\n\nSe non la riconosci, verifica che nessun altro abbia le tue parole segrete.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Pagamento segnalato a';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'Il nodo dice di aver pagato';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Non pagato: il nodo ne ha pagato un altro';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Non confermato: la prova del nodo non è valida';
 
   @override
   String get payoutOutcomeSubmitted => 'In attesa';
@@ -5194,7 +5208,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutOutcomeRejected => 'Rifiutato dal nodo';
 
   @override
-  String get payoutOutcomePaid => 'Pagato';
+  String get payoutOutcomePaid => 'Pagato, secondo il nodo';
 
   @override
   String get payoutHashCopied => 'Hash del pagamento copiato';

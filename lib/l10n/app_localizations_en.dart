@@ -5107,20 +5107,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutSourceEntered => 'You entered it';
 
   @override
-  String get payoutSourceNotRecordedHere => 'Not chosen on this device';
+  String get payoutSourceNotRecordedHere => 'Not recorded on this device';
 
   @override
   String get payoutOutcomePaidVerified => 'Paid (verified)';
 
   @override
-  String get payoutPreimageLabel => 'Preimage';
+  String get payoutPreimageLabel => 'Proof of payment';
 
   @override
-  String get payoutPreimageCopied => 'Preimage copied';
+  String get payoutPreimageCopied => 'Proof of payment copied';
 
   @override
   String get payoutNotRecordedHereBody =>
-      'This invoice was not sent from this device. That is not necessarily a problem: it usually happens when you started the trade or sent the invoice from another device, or when something failed while saving it here. The node\'s proof confirms it paid this invoice.\n\nIf you don\'t recognise it, make sure no one else has your secret words.';
+      'This device has no record of sending this invoice. That is not necessarily a problem: when you gave a Lightning address, its wallet made this invoice; it also happens when you sent the invoice from another device, or when something failed while saving it here. As it is not recorded here, that the node paid it is the node\'s word.\n\nIf you don\'t recognise it, make sure no one else has your secret words.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Reported paid to';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'The node says it paid';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Not paid: the node paid another one';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Not confirmed: the node\'s proof did not check out';
 
   @override
   String get payoutOutcomeSubmitted => 'Waiting';
@@ -5150,7 +5163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutOutcomeRejected => 'Refused by the node';
 
   @override
-  String get payoutOutcomePaid => 'Paid';
+  String get payoutOutcomePaid => 'Paid, as the node says';
 
   @override
   String get payoutHashCopied => 'Payment hash copied';

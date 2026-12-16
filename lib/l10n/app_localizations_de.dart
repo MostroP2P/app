@@ -5162,20 +5162,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payoutSourceEntered => 'Von dir eingegeben';
 
   @override
-  String get payoutSourceNotRecordedHere => 'Nicht auf diesem Gerät gewählt';
+  String get payoutSourceNotRecordedHere => 'Auf diesem Gerät nicht erfasst';
 
   @override
   String get payoutOutcomePaidVerified => 'Bezahlt (verifiziert)';
 
   @override
-  String get payoutPreimageLabel => 'Preimage';
+  String get payoutPreimageLabel => 'Zahlungsnachweis';
 
   @override
-  String get payoutPreimageCopied => 'Preimage kopiert';
+  String get payoutPreimageCopied => 'Zahlungsnachweis kopiert';
 
   @override
   String get payoutNotRecordedHereBody =>
-      'Diese Rechnung wurde nicht von diesem Gerät gesendet. Das ist nicht unbedingt ein Problem: Es passiert, wenn du den Trade begonnen oder die Rechnung auf einem anderen Gerät gesendet hast oder wenn beim Speichern hier etwas schiefging. Der Nachweis des Nodes bestätigt, dass er diese Rechnung bezahlt hat.\n\nWenn du sie nicht erkennst, stelle sicher, dass niemand sonst deine geheimen Wörter hat.';
+      'Dieses Gerät hat nicht erfasst, dass es diese Rechnung gesendet hat. Das ist nicht unbedingt ein Problem: Hast du eine Lightning-Adresse angegeben, hat deren Wallet diese Rechnung erstellt; es passiert auch, wenn du die Rechnung auf einem anderen Gerät gesendet hast oder wenn beim Speichern hier etwas schiefging. Da sie hier nicht erfasst ist, beruht die Zahlung auf dem Wort des Nodes.\n\nWenn du sie nicht erkennst, stelle sicher, dass niemand sonst deine geheimen Wörter hat.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Gemeldet an';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'Der Node sagt, er hat bezahlt';
+
+  @override
+  String get payoutOutcomeUnpaid =>
+      'Nicht bezahlt: Der Node hat eine andere bezahlt';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Nicht bestätigt: Der Nachweis des Nodes stimmt nicht';
 
   @override
   String get payoutOutcomeSubmitted => 'Ausstehend';
@@ -5205,7 +5219,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payoutOutcomeRejected => 'Vom Node abgelehnt';
 
   @override
-  String get payoutOutcomePaid => 'Bezahlt';
+  String get payoutOutcomePaid => 'Bezahlt, laut Node';
 
   @override
   String get payoutHashCopied => 'Zahlungs-Hash kopiert';

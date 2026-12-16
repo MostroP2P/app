@@ -5137,20 +5137,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutSourceEntered => 'La ingresaste manualmente';
 
   @override
-  String get payoutSourceNotRecordedHere => 'No se eligió en este dispositivo';
+  String get payoutSourceNotRecordedHere => 'No registrada en este dispositivo';
 
   @override
   String get payoutOutcomePaidVerified => 'Pagado (verificado)';
 
   @override
-  String get payoutPreimageLabel => 'Preimagen';
+  String get payoutPreimageLabel => 'Prueba de pago';
 
   @override
-  String get payoutPreimageCopied => 'Preimagen copiada';
+  String get payoutPreimageCopied => 'Prueba de pago copiada';
 
   @override
   String get payoutNotRecordedHereBody =>
-      'Esta factura no se envió desde este dispositivo. No tiene por qué ser un problema: suele pasar si empezaste la operación o enviaste la factura desde otro dispositivo, o si algo falló al guardarla aquí. La prueba del nodo confirma que pagó esta factura.\n\nSi no la reconoces, comprueba que nadie más tenga tus palabras secretas.';
+      'Este dispositivo no tiene registro de haber enviado esta factura. No tiene por qué ser un problema: si diste una dirección Lightning, su billetera creó esta factura; también pasa si enviaste la factura desde otro dispositivo, o si algo falló al guardarla aquí. Como no está registrada aquí, que el nodo la pagó es palabra del nodo.\n\nSi no la reconoces, comprueba que nadie más tenga tus palabras secretas.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Pago informado a';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'El nodo dice que pagó';
+
+  @override
+  String get payoutOutcomeUnpaid => 'No pagado: el nodo pagó otro';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Sin confirmar: la prueba del nodo no es válida';
 
   @override
   String get payoutOutcomeSubmitted => 'En espera';
@@ -5180,7 +5193,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutOutcomeRejected => 'Rechazado por el nodo';
 
   @override
-  String get payoutOutcomePaid => 'Pagado';
+  String get payoutOutcomePaid => 'Pagado, según el nodo';
 
   @override
   String get payoutHashCopied => 'Hash del pago copiado';

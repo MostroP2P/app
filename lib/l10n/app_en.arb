@@ -5321,25 +5321,41 @@
   "@payoutSourceEntered": {
     "description": "Trade detail payout card (#823): the user entered this invoice or address for this trade"
   },
-  "payoutSourceNotRecordedHere": "Not chosen on this device",
+  "payoutSourceNotRecordedHere": "Not recorded on this device",
   "@payoutSourceNotRecordedHere": {
-    "description": "Trade detail payout card (#978): the node's payout proof names an invoice this device never sent, for example one sent from another device"
+    "description": "Trade detail payout card (#978): the node's payout proof names an invoice this device has no record of sending: made by a Lightning address's wallet, sent from another device, or not saved here"
   },
   "payoutOutcomePaidVerified": "Paid (verified)",
   "@payoutOutcomePaidVerified": {
-    "description": "Trade detail payout card (#978): status of the destination the node paid, with a payout proof whose preimage matches the invoice"
+    "description": "Trade detail payout card (#978): status of a destination this device sent, which the node's payout proof shows was paid (its proof of payment matches the invoice)"
   },
-  "payoutPreimageLabel": "Preimage",
+  "payoutPreimageLabel": "Proof of payment",
   "@payoutPreimageLabel": {
-    "description": "Trade detail payout card (#978): row label of the payment preimage from the node's payout proof; tapping the row copies it"
+    "description": "Trade detail payout card (#978): row label of the proof of payment (the payment preimage) from the node's payout proof; tapping the row copies it"
   },
-  "payoutPreimageCopied": "Preimage copied",
+  "payoutPreimageCopied": "Proof of payment copied",
   "@payoutPreimageCopied": {
-    "description": "Trade detail payout card (#978): confirmation after copying the payment preimage"
+    "description": "Trade detail payout card (#978): confirmation after copying the proof of payment"
   },
-  "payoutNotRecordedHereBody": "This invoice was not sent from this device. That is not necessarily a problem: it usually happens when you started the trade or sent the invoice from another device, or when something failed while saving it here. The node's proof confirms it paid this invoice.\n\nIf you don't recognise it, make sure no one else has your secret words.",
+  "payoutNotRecordedHereBody": "This device has no record of sending this invoice. That is not necessarily a problem: when you gave a Lightning address, its wallet made this invoice; it also happens when you sent the invoice from another device, or when something failed while saving it here. As it is not recorded here, that the node paid it is the node's word.\n\nIf you don't recognise it, make sure no one else has your secret words.",
   "@payoutNotRecordedHereBody": {
-    "description": "Trade detail payout card (#978): dialog opened from 'Not recorded on this device'. Explains, without alarming, why an invoice the node paid may not be on this device"
+    "description": "Trade detail payout card (#978): dialog opened from 'Not recorded on this device'. Explains, without alarming, why an invoice the node paid may not be recorded on this device, and that its payment is then the node's word"
+  },
+  "payoutReportedPaidToLabel": "Reported paid to",
+  "@payoutReportedPaidToLabel": {
+    "description": "Trade detail payout card (#978): row label before the destination the node says it paid, when no payout proof confirms it (the node's word, not a fact)"
+  },
+  "payoutNodeSaysPaidLabel": "The node says it paid",
+  "@payoutNodeSaysPaidLabel": {
+    "description": "Trade detail payout card (#978): row label before an invoice the node's payout proof names that this device has no record of sending; tapping it opens its details"
+  },
+  "payoutOutcomeUnpaid": "Not paid: the node paid another one",
+  "@payoutOutcomeUnpaid": {
+    "description": "Trade detail payout card (#978): status of a destination sent after the one the node's payout proof shows it paid"
+  },
+  "payoutOutcomeProofRefused": "Not confirmed: the node's proof did not check out",
+  "@payoutOutcomeProofRefused": {
+    "description": "Trade detail payout card (#978): status when the node said it paid but the payout proof it sent did not check out; nothing confirms a payment"
   },
   "payoutOutcomeSubmitted": "Waiting",
   "@payoutOutcomeSubmitted": {
@@ -5367,9 +5383,9 @@
   "@payoutOutcomeRejected": {
     "description": "Trade detail payout card (#823): the node refused this invoice or address when it was sent"
   },
-  "payoutOutcomePaid": "Paid",
+  "payoutOutcomePaid": "Paid, as the node says",
   "@payoutOutcomePaid": {
-    "description": "Trade detail payout card (#823): the node paid this destination"
+    "description": "Trade detail payout card (#823): status of a destination the node says it paid, without a payout proof that confirms it"
   },
   "payoutHashCopied": "Payment hash copied",
   "@payoutHashCopied": {

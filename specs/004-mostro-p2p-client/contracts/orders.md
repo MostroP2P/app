@@ -262,24 +262,38 @@ refusal changes no status, so the add-invoice screen learns of a late one
 here. On a replacement payout (`settled-hold-invoice`) `NotAllowedByStatus`
 means the node is still paying the previous destination.
 A `purchase-completed` carrying a `PayoutProof` payload
-(MostroP2P/mostro-core#197: the invoice paid, its preimage, the sats) settles
-the record (#978), once the app has checked it: the invoice must be a valid,
-signed BOLT11 whose payment hash is the SHA-256 of a 32-byte preimage, not
-all zeros, and the amount positive. The destination with that payment hash
-turns `Paid` whatever it was marked, a public `success` included; failing
-that, the newest address still a candidate, which keeps the invoice the node
-paid for it (`paid_invoice`); failing both, the invoice is added as
-`NotRecordedHere`, in a new record when there was none, as on a trade
-restored here. Every other candidate (open, `Paid` or `MaybePaid`) turns
-`Replaced`. The paid destination carries the proof's `preimage` and amount,
-and a proven record no longer changes: a replay, a later message without a
-proof or a second proof moves nothing. A proof that does not check out is
-treated as none, and logged by what failed and the order id only, never with
-the invoice or the preimage.
+(MostroP2P/mostro-core#197: the invoice paid, its preimage, the sats) is
+checked first (#978): the invoice must be a valid, signed BOLT11 (one
+`lightning:` prefix at most) whose payment hash is the SHA-256 of a 32-byte
+preimage, not all zeros, and the amount positive; the signed invoice's
+amount wins over the node's when they differ. A passing proof shows the
+preimage belongs to the invoice, which is evidence of the payment only for
+an invoice this device recorded sending: whoever signs an invoice holds its
+preimage. So:
+- The destination sent from here with that payment hash (of twins, the
+  newest still a candidate) turns `Paid` and `verified`, whatever it was
+  marked, with the proof's `preimage` and amount. Every other candidate
+  (open, `Paid`, `MaybePaid`, `ProofRefused`) turns `Replaced` when it was
+  sent before it and `Unpaid` when sent after it; a late refusal still turns
+  an `Unpaid` one `Rejected`. The record is then settled: a replay, a second
+  proof, any message without a proof and an acknowledgement change nothing.
+- Any other invoice — the one a Lightning address's server made, one sent
+  from another device — is added as a `NotRecordedHere` destination, `Paid`
+  but not `verified` (the node's word), and changes no other destination:
+  nothing ties it to an address. It starts a record only when the trade's row
+  exists, as on a trade restored here. If `send_invoice` records the same
+  invoice afterwards (the proof beat its local write), the send takes its
+  place, verified, with how it was chosen.
+- A proof that does not check out confirms nothing: every candidate turns
+  `ProofRefused`, so neither it nor the public `success` reads as paid. It is
+  logged by what failed and the order id only, never with the invoice or the
+  preimage.
+A `Paid` without `verified` (no proof, or a proof naming an invoice not
+recorded here) is shown as the node's word, never as a fact.
 Otherwise only open destinations change, and each mark passes the status cursor
 first, so a replay moves nothing. An address shows the payout amount once
 the node has said it. Empty for a trade whose destinations were sent from another device,
-until a payout proof names the invoice paid.
+until a payout proof names an invoice.
 
 ---
 

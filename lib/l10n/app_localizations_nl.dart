@@ -5147,20 +5147,33 @@ class AppLocalizationsNl extends AppLocalizations {
   String get payoutSourceEntered => 'Door jou ingevoerd';
 
   @override
-  String get payoutSourceNotRecordedHere => 'Niet op dit apparaat gekozen';
+  String get payoutSourceNotRecordedHere => 'Niet vastgelegd op dit apparaat';
 
   @override
   String get payoutOutcomePaidVerified => 'Betaald (geverifieerd)';
 
   @override
-  String get payoutPreimageLabel => 'Preimage';
+  String get payoutPreimageLabel => 'Betalingsbewijs';
 
   @override
-  String get payoutPreimageCopied => 'Preimage gekopieerd';
+  String get payoutPreimageCopied => 'Betalingsbewijs gekopieerd';
 
   @override
   String get payoutNotRecordedHereBody =>
-      'Deze invoice is niet vanaf dit apparaat verstuurd. Dat is niet per se een probleem: het gebeurt als je de trade bent begonnen of de invoice hebt verstuurd vanaf een ander apparaat, of als het opslaan hier mislukte. Het bewijs van de node bevestigt dat hij deze invoice heeft betaald.\n\nHerken je hem niet, controleer dan dat niemand anders je geheime woorden heeft.';
+      'Dit apparaat heeft niet vastgelegd dat het deze invoice heeft verstuurd. Dat is niet per se een probleem: gaf je een Lightning-adres op, dan maakte de wallet daarvan deze invoice; het gebeurt ook als je de invoice vanaf een ander apparaat hebt verstuurd, of als het opslaan hier mislukte. Omdat hij hier niet is vastgelegd, is de betaling het woord van de node.\n\nHerken je hem niet, controleer dan dat niemand anders je geheime woorden heeft.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Gemelde betaling aan';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'De node zegt te hebben betaald';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Niet betaald: de node betaalde een andere';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Niet bevestigd: het bewijs van de node klopt niet';
 
   @override
   String get payoutOutcomeSubmitted => 'In afwachting';
@@ -5190,7 +5203,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get payoutOutcomeRejected => 'Geweigerd door de node';
 
   @override
-  String get payoutOutcomePaid => 'Betaald';
+  String get payoutOutcomePaid => 'Betaald, volgens de node';
 
   @override
   String get payoutHashCopied => 'Betalingshash gekopieerd';

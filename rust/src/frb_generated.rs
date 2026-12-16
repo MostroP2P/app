@@ -11548,7 +11548,7 @@ impl SseDecode for crate::api::types::PayoutDestination {
         let mut var_attempts = <Option<u32>>::sse_decode(deserializer);
         let mut var_rejection = <Option<String>>::sse_decode(deserializer);
         let mut var_preimage = <Option<String>>::sse_decode(deserializer);
-        let mut var_paidInvoice = <Option<String>>::sse_decode(deserializer);
+        let mut var_verified = <bool>::sse_decode(deserializer);
         return crate::api::types::PayoutDestination {
             destination: var_destination,
             is_lightning_address: var_isLightningAddress,
@@ -11562,7 +11562,7 @@ impl SseDecode for crate::api::types::PayoutDestination {
             attempts: var_attempts,
             rejection: var_rejection,
             preimage: var_preimage,
-            paid_invoice: var_paidInvoice,
+            verified: var_verified,
         };
     }
 }
@@ -11579,6 +11579,8 @@ impl SseDecode for crate::api::types::PayoutOutcome {
             4 => crate::api::types::PayoutOutcome::Replaced,
             5 => crate::api::types::PayoutOutcome::Paid,
             6 => crate::api::types::PayoutOutcome::MaybePaid,
+            7 => crate::api::types::PayoutOutcome::Unpaid,
+            8 => crate::api::types::PayoutOutcome::ProofRefused,
             _ => unreachable!("Invalid variant for PayoutOutcome: {}", inner),
         };
     }
@@ -14878,7 +14880,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutDestination {
             self.attempts.into_into_dart().into_dart(),
             self.rejection.into_into_dart().into_dart(),
             self.preimage.into_into_dart().into_dart(),
-            self.paid_invoice.into_into_dart().into_dart(),
+            self.verified.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -14905,6 +14907,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutOutcome {
             Self::Replaced => 4.into_dart(),
             Self::Paid => 5.into_dart(),
             Self::MaybePaid => 6.into_dart(),
+            Self::Unpaid => 7.into_dart(),
+            Self::ProofRefused => 8.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -17715,7 +17719,7 @@ impl SseEncode for crate::api::types::PayoutDestination {
         <Option<u32>>::sse_encode(self.attempts, serializer);
         <Option<String>>::sse_encode(self.rejection, serializer);
         <Option<String>>::sse_encode(self.preimage, serializer);
-        <Option<String>>::sse_encode(self.paid_invoice, serializer);
+        <bool>::sse_encode(self.verified, serializer);
     }
 }
 
@@ -17731,6 +17735,8 @@ impl SseEncode for crate::api::types::PayoutOutcome {
                 crate::api::types::PayoutOutcome::Replaced => 4,
                 crate::api::types::PayoutOutcome::Paid => 5,
                 crate::api::types::PayoutOutcome::MaybePaid => 6,
+                crate::api::types::PayoutOutcome::Unpaid => 7,
+                crate::api::types::PayoutOutcome::ProofRefused => 8,
                 _ => {
                     unimplemented!("");
                 }
