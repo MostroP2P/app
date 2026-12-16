@@ -13,7 +13,7 @@ No accounts, no KYC, and nobody ever holds your funds.
 [![CI](https://github.com/MostroP2P/app/actions/workflows/ci.yml/badge.svg)](https://github.com/MostroP2P/app/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
-[![Rust](https://img.shields.io/badge/Rust-1.94+-orange?logo=rust)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/Rust-1.95+-orange?logo=rust)](https://www.rust-lang.org)
 
 <br>
 
@@ -246,12 +246,12 @@ Mostro App uses a **split-architecture** model: all cryptography, protocol logic
 |-------|-----------|---------|
 | UI Framework | Flutter | 3.x |
 | UI Language | Dart | 3.x |
-| Core Language | Rust | 1.94+ stable |
+| Core Language | Rust | 1.95+ stable |
 | Rust–Dart Bridge | flutter_rust_bridge | 2.11.1 |
 | State Management | Riverpod | 2.6.1 |
 | Routing | GoRouter | 14.8.1 |
 | Nostr Protocol | nostr-sdk | 0.45 |
-| Mostro Types / FSM / Transport | mostro-core | 0.17.5 |
+| Mostro Types / FSM / Transport | mostro-core | 0.18.0 |
 | UI-layer Persistence | Sembast | 3.8.2 |
 | Protocol Persistence (native) | SQLite via sqlx | 0.8 |
 | Protocol Persistence (web) | IndexedDB | 0.4 |
@@ -387,7 +387,7 @@ Make sure the following tools are installed on your system:
 | Tool | Version | Install |
 |------|---------|---------|
 | Flutter SDK | 3.x stable | [flutter.dev/docs/get-started](https://flutter.dev/docs/get-started/install) |
-| Rust toolchain | 1.94+ stable | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+| Rust toolchain | 1.95+ stable | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | WASM target | — | `rustup target add wasm32-unknown-unknown` |
 | wasm-pack | latest | `cargo install wasm-pack` |
 | Rust nightly + `rust-src` (web only) | — | `rustup toolchain install nightly && rustup component add rust-src --toolchain nightly` |

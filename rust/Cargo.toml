@@ -28,7 +28,7 @@ nostr = { version = "0.45", default-features = false, features = ["std", "nip04"
 # requires nostr 0.45. The Cashu wire form pinned by `mostro/cashu_wire.rs` and
 # documented in docs/cashu/README.md §2 was confirmed against 0.14.1 and is
 # unchanged since.
-mostro-core = "0.17.5"
+mostro-core = "0.18.0"
 
 # Serialization
 serde = { version = "1", features = ["derive"] }
@@ -146,9 +146,3 @@ tokio-tungstenite = { version = "0.28", default-features = false, features = ["h
 # Signs the BOLT11 invoices of the payout proof tests (mostro/payout_proof.rs).
 # Already in the tree through lightning-invoice and mostro-core.
 bitcoin = { version = "0.32", default-features = false, features = ["std", "secp-recovery"] }
-
-# Temporary: MostroP2P/mostro-core#197 (the `PayoutProof` payload of
-# `purchase-completed`) is merged but not released. Remove this block and bump
-# `mostro-core` above to the release that ships it.
-[patch.crates-io]
-mostro-core = { git = "https://github.com/MostroP2P/mostro-core", rev = "487cc0e71caf98c75f6a2d033d52fbd0dece15cb" }
