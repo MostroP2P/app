@@ -5472,4 +5472,34 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get migrateFirstRunNotSaved =>
       'Je account is geïmporteerd, maar de app kon niet opslaan dat de installatie klaar is. Misschien zie je de introductie nog eens.';
+
+  @override
+  String deviceClockAheadTitle(String amount) {
+    return 'De klok van je apparaat loopt $amount voor';
+  }
+
+  @override
+  String deviceClockBehindTitle(String amount) {
+    return 'De klok van je apparaat loopt $amount achter';
+  }
+
+  @override
+  String get deviceClockWrongBody =>
+      'Orders, chat en je wallet werken mogelijk niet. Zet automatische datum en tijd aan.';
+
+  @override
+  String get deviceClockUnverifiedTitle =>
+      'De klok van je apparaat kon niet worden gecontroleerd';
+
+  @override
+  String get deviceClockUnverifiedBody =>
+      'Er kon geen betrouwbare tijd van de relays worden verkregen. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.';
+
+  @override
+  String get deviceClockOpenSettings => 'Datuminstellingen';
+
+  @override
+  String deviceClockMinutes(int count) {
+    return '$count min';
+  }
 }

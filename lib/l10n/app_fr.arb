@@ -1464,5 +1464,12 @@
   "migrateImportButton": "Importer mes mots",
   "migrateStartFresh": "Je découvre Mostro",
   "migrateImporting": "Importation de votre compte…",
-  "migrateFirstRunNotSaved": "Votre compte est importé, mais l'app n'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l'introduction."
+  "migrateFirstRunNotSaved": "Votre compte est importé, mais l'app n'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l'introduction.",
+  "deviceClockAheadTitle": "L'horloge de votre appareil avance de {amount}",
+  "deviceClockBehindTitle": "L'horloge de votre appareil retarde de {amount}",
+  "deviceClockWrongBody": "Les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Activez la date et l'heure automatiques.",
+  "deviceClockUnverifiedTitle": "Impossible de vérifier l'horloge de votre appareil",
+  "deviceClockUnverifiedBody": "Impossible d'obtenir une heure fiable auprès des relais. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l'heure automatiques sont activées.",
+  "deviceClockOpenSettings": "Réglages de date",
+  "deviceClockMinutes": "{count} min"
 }

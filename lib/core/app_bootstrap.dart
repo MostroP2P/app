@@ -21,6 +21,7 @@ import 'package:mostro/core/web/attachment_probe.dart';
 import 'package:mostro/core/web/bridge_probe.dart';
 import 'package:mostro/core/web/store_probe.dart';
 import 'package:mostro/features/chat/attachments/attachment_launcher.dart';
+import 'package:mostro/features/device_clock/providers/device_clock_provider.dart';
 import 'package:mostro/features/settings/providers/mostro_nodes_provider.dart';
 import 'package:mostro/features/settings/providers/node_stats_provider.dart';
 import 'package:mostro/features/settings/providers/settings_provider.dart';
@@ -438,6 +439,10 @@ Future<void> _startup(
     ).attach();
     return container;
   });
+
+  // After the pool: the reference is the user's own relays. Never awaited —
+  // a launch does not wait for a clock.
+  watchDeviceClock(container);
 
   // Copies of attachments handed to another app ("open with…", share):
   // whatever an earlier run left behind goes now, and a resume clears those

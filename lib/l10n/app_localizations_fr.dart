@@ -5493,4 +5493,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get migrateFirstRunNotSaved =>
       'Votre compte est importé, mais l\'app n\'a pas pu enregistrer la fin de la configuration. Vous reverrez peut-être l\'introduction.';
+
+  @override
+  String deviceClockAheadTitle(String amount) {
+    return 'L\'horloge de votre appareil avance de $amount';
+  }
+
+  @override
+  String deviceClockBehindTitle(String amount) {
+    return 'L\'horloge de votre appareil retarde de $amount';
+  }
+
+  @override
+  String get deviceClockWrongBody =>
+      'Les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Activez la date et l\'heure automatiques.';
+
+  @override
+  String get deviceClockUnverifiedTitle =>
+      'Impossible de vérifier l\'horloge de votre appareil';
+
+  @override
+  String get deviceClockUnverifiedBody =>
+      'Impossible d\'obtenir une heure fiable auprès des relais. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l\'heure automatiques sont activées.';
+
+  @override
+  String get deviceClockOpenSettings => 'Réglages de date';
+
+  @override
+  String deviceClockMinutes(int count) {
+    return '$count min';
+  }
 }

@@ -93,6 +93,9 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio", "macros", "migrate"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+# Reads the `Date` header of an HTTPS answer (api/device_clock.rs). Already in
+# the native tree through cdk.
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
 # Cashu wallet (phase C2 of docs/cashu/README.md). Exact-pinned: cdk is pre-1.0
 # and its wallet API moves between minor releases — docs/cashu/cdk-spike.md
 # records what was verified against this version and how to upgrade.
