@@ -1469,5 +1469,12 @@
   "migrateImportButton": "Meine Wörter importieren",
   "migrateStartFresh": "Ich bin neu bei Mostro",
   "migrateImporting": "Konto wird importiert…",
-  "migrateFirstRunNotSaved": "Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal."
+  "migrateFirstRunNotSaved": "Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal.",
+  "deviceClockAheadTitle": "Die Uhr deines Geräts geht {amount} vor",
+  "deviceClockBehindTitle": "Die Uhr deines Geräts geht {amount} nach",
+  "deviceClockWrongBody": "Orders, Chat und deine Wallet funktionieren möglicherweise nicht. Aktiviere Datum und Uhrzeit automatisch.",
+  "deviceClockUnverifiedTitle": "Die Uhr deines Geräts konnte nicht geprüft werden",
+  "deviceClockUnverifiedBody": "Von den Relays war keine zuverlässige Uhrzeit zu erhalten. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.",
+  "deviceClockOpenSettings": "Datumseinstellungen",
+  "deviceClockMinutes": "{count} Min."
 }

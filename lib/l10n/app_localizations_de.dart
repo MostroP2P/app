@@ -5505,4 +5505,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get migrateFirstRunNotSaved =>
       'Dein Konto ist importiert, aber die App konnte nicht speichern, dass die Einrichtung fertig ist. Vielleicht siehst du die Einführung noch einmal.';
+
+  @override
+  String deviceClockAheadTitle(String amount) {
+    return 'Die Uhr deines Geräts geht $amount vor';
+  }
+
+  @override
+  String deviceClockBehindTitle(String amount) {
+    return 'Die Uhr deines Geräts geht $amount nach';
+  }
+
+  @override
+  String get deviceClockWrongBody =>
+      'Orders, Chat und deine Wallet funktionieren möglicherweise nicht. Aktiviere Datum und Uhrzeit automatisch.';
+
+  @override
+  String get deviceClockUnverifiedTitle =>
+      'Die Uhr deines Geräts konnte nicht geprüft werden';
+
+  @override
+  String get deviceClockUnverifiedBody =>
+      'Von den Relays war keine zuverlässige Uhrzeit zu erhalten. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.';
+
+  @override
+  String get deviceClockOpenSettings => 'Datumseinstellungen';
+
+  @override
+  String deviceClockMinutes(int count) {
+    return '$count Min.';
+  }
 }

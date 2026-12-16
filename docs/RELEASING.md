@@ -1,7 +1,7 @@
 # Releasing
 
 A release is cut by **pushing a tag** `vMAJOR.MINOR.PATCH`. `.github/workflows/release.yml`
-does the rest: it builds and signs the Android APKs, builds the Linux, Windows, macOS and iOS
+does the rest: it builds and signs the Android APKs, builds the Linux, Windows and iOS
 artifacts, writes the release notes, publishes the GitHub release, lists it on
 [Zapstore](https://zapstore.dev/apps/foundation.mostro.app) and opens a PR that records it in
 `CHANGELOG.md`.
@@ -154,7 +154,6 @@ the `linux-amd64` asset's: `gh release view vX.Y.Z --repo zapstore/zsp --json as
 | `mostro-vX.Y.Z.aab` | Android App Bundle for the Play Console (all ABIs, same key) — not installable on a phone |
 | `mostro-vX.Y.Z-linux-x64.tar.gz` | the Flutter bundle (`mostro`, `install.sh`, `lib/`, `data/`), built on Ubuntu 22.04 → glibc 2.35+ |
 | `mostro-vX.Y.Z-windows-x64.zip` | `mostro.exe` and its DLLs — no Authenticode signature (SmartScreen warns) |
-| `mostro-vX.Y.Z-macos-universal.zip` | `mostro.app`, arm64 + x86-64, ad-hoc signed, **not notarized** (Gatekeeper blocks a double click) |
 | `mostro-vX.Y.Z-ios-unsigned.ipa` | **unsigned**, for sideloading tools that re-sign it; push does not work in a re-signed build |
 | `SHA256SUMS.txt` | checksums of the above |
 
@@ -162,12 +161,17 @@ An Android `x86_64` APK is not shipped (an emulator ABI). The file names are a c
 the workflows and `tool/release/downloads.dart`, which writes the *Downloads* section and the
 per-OS instructions; `test/ci/release_workflow_test.dart` holds the two sides equal.
 
+**No macOS build is released** (#983): its keychain refuses the mnemonic (#982), so the identity
+lives only in memory and closing the app loses it. Releases v2.0.1 to v2.1.3 still carry a
+`macos-universal.zip`; whether to remove it is open in #983. The `macos/` folder stays in the
+tree, but nothing compiles it any more.
+
 ### Desktop and iOS builds
 
 They live in the reusable **`.github/workflows/release-builds.yml`**, called by `release.yml`
 and by **`release-dry-run.yml`**. Only the Linux one can be compiled on a contributor's Linux
-machine, so the dry run compiles all four — publishing nothing — on any PR that touches the
-release workflows, `linux/`, `windows/`, `macos/`, `rust_builder/` or a lockfile. It is
+machine, so the dry run compiles all three — publishing nothing — on any PR that touches the
+release workflows, `linux/`, `windows/`, `rust_builder/` or a lockfile. It is
 path-filtered, so **never make it a required check**. Edit a build in `release-builds.yml`,
 never in a caller, or the dry run stops testing what ships.
 
@@ -178,10 +182,8 @@ asset, publishes again and adds it to the same release.
 
 What they are not, and what closing each gap takes:
 
-- **macOS** — no Developer ID, no notarization. Needs an Apple Developer account, the
-  certificate as secrets, and a `notarytool` step after the build.
 - **Windows** — no code-signing certificate.
-- **iOS** — no TestFlight. Needs the same Apple account, a distribution certificate and
+- **iOS** — no TestFlight. Needs an Apple Developer account, a distribution certificate and
   provisioning profile as secrets, and `flutter build ipa` instead of `--no-codesign`.
 - **Linux** — a plain bundle: no `.deb`, AppImage or Flatpak.
 

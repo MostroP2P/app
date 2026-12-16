@@ -3,6 +3,7 @@ pub mod app_update;
 pub mod bond;
 pub mod bridge_handler;
 pub mod cashu;
+pub mod device_clock;
 pub mod disputes;
 pub mod escrow;
 pub mod escrow_deadline;

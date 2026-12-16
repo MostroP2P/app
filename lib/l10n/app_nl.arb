@@ -1469,5 +1469,12 @@
   "migrateImportButton": "Mijn woorden importeren",
   "migrateStartFresh": "Ik ben nieuw bij Mostro",
   "migrateImporting": "Je account wordt geïmporteerd…",
-  "migrateFirstRunNotSaved": "Je account is geïmporteerd, maar de app kon niet opslaan dat de installatie klaar is. Misschien zie je de introductie nog eens."
+  "migrateFirstRunNotSaved": "Je account is geïmporteerd, maar de app kon niet opslaan dat de installatie klaar is. Misschien zie je de introductie nog eens.",
+  "deviceClockAheadTitle": "De klok van je apparaat loopt {amount} voor",
+  "deviceClockBehindTitle": "De klok van je apparaat loopt {amount} achter",
+  "deviceClockWrongBody": "Orders, chat en je wallet werken mogelijk niet. Zet automatische datum en tijd aan.",
+  "deviceClockUnverifiedTitle": "De klok van je apparaat kon niet worden gecontroleerd",
+  "deviceClockUnverifiedBody": "Er kon geen betrouwbare tijd van de relays worden verkregen. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.",
+  "deviceClockOpenSettings": "Datuminstellingen",
+  "deviceClockMinutes": "{count} min"
 }

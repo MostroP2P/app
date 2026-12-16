@@ -1,6 +1,8 @@
 package foundation.mostro.app
 
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -19,6 +21,18 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The system's date and time page, for the notice about a wrong
+        // device clock (lib/core/date_settings.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DATE_SETTINGS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "open" ->
+                        runCatching { startActivity(Intent(Settings.ACTION_DATE_SETTINGS)) }
+                            .onSuccess { result.success(null) }
+                            .onFailure { result.error("unavailable", it.message, null) }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     private fun installerPackage(): String? = runCatching {
@@ -32,5 +46,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val INSTALL_SOURCE_CHANNEL = "foundation.mostro.app/install_source"
+        const val DATE_SETTINGS_CHANNEL = "foundation.mostro.app/date_settings"
     }
 }

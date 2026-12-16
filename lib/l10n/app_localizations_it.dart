@@ -5494,4 +5494,34 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get migrateFirstRunNotSaved =>
       'Il tuo account è importato, ma l\'app non ha potuto salvare la fine della configurazione. Potresti rivedere l\'introduzione.';
+
+  @override
+  String deviceClockAheadTitle(String amount) {
+    return 'L\'orologio del tuo dispositivo è avanti di $amount';
+  }
+
+  @override
+  String deviceClockBehindTitle(String amount) {
+    return 'L\'orologio del tuo dispositivo è indietro di $amount';
+  }
+
+  @override
+  String get deviceClockWrongBody =>
+      'Gli ordini, la chat e il tuo wallet potrebbero non funzionare. Attiva data e ora automatiche.';
+
+  @override
+  String get deviceClockUnverifiedTitle =>
+      'Impossibile controllare l\'orologio del tuo dispositivo';
+
+  @override
+  String get deviceClockUnverifiedBody =>
+      'Impossibile ottenere un\'ora affidabile dai relay. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.';
+
+  @override
+  String get deviceClockOpenSettings => 'Impostazioni data';
+
+  @override
+  String deviceClockMinutes(int count) {
+    return '$count min';
+  }
 }

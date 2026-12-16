@@ -5445,4 +5445,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get migrateFirstRunNotSaved =>
       'Your account is imported, but the app could not save that setup is done. You may see the introduction again next time.';
+
+  @override
+  String deviceClockAheadTitle(String amount) {
+    return 'Your device clock is $amount ahead';
+  }
+
+  @override
+  String deviceClockBehindTitle(String amount) {
+    return 'Your device clock is $amount behind';
+  }
+
+  @override
+  String get deviceClockWrongBody =>
+      'Orders, chat and your wallet may not work. Turn on automatic date and time.';
+
+  @override
+  String get deviceClockUnverifiedTitle => 'Could not check your device clock';
+
+  @override
+  String get deviceClockUnverifiedBody =>
+      'Could not get a reliable time from the relays. If your clock is wrong, orders, chat and your wallet may not work. Make sure automatic date and time is on.';
+
+  @override
+  String get deviceClockOpenSettings => 'Date settings';
+
+  @override
+  String deviceClockMinutes(int count) {
+    return '$count min';
+  }
 }
