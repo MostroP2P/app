@@ -8,6 +8,11 @@
 //! invoice that was paid without taking the node's word for it: the payee
 //! reveals the preimage only when it is paid.
 //!
+//! What a passing proof shows is that the preimage belongs to the invoice.
+//! It shows the payment only for an invoice this device recorded sending:
+//! whoever signs an invoice can produce its preimage, so for any other
+//! invoice it is the node's word ([`crate::mostro::payout_route::with_proof`]).
+//!
 //! A refusal says what failed and nothing else: the invoice and the preimage
 //! never reach the logs.
 
@@ -24,8 +29,8 @@ pub(crate) struct VerifiedProof {
     pub payment_hash: String,
     /// Lower-case hex, 32 bytes.
     pub preimage: String,
-    /// The sats the buyer received, routing fees excluded, as the node
-    /// says: the invoice may carry no amount.
+    /// The sats the buyer received, routing fees excluded: the signed
+    /// invoice's amount, or the node's word when the invoice carries none.
     pub amount_sats: u64,
 }
 
@@ -56,10 +61,12 @@ pub(crate) enum ProofRejection {
 
 /// `proof` once checked, or what is wrong with it.
 pub(crate) fn verify(proof: &PayoutProof) -> Result<VerifiedProof, ProofRejection> {
+    // `bolt11_facts` strips a `lightning:` prefix itself: handed the raw
+    // text, it checks the very invoice returned below, and a doubled prefix
+    // fails instead of being kept. Parsing checks the signature too.
+    let invoice = crate::api::invoice::bolt11_facts(&proof.payment_request)
+        .ok_or(ProofRejection::Invoice)?;
     let payment_request = crate::api::invoice::normalize(&proof.payment_request);
-    // Parsing checks the invoice's signature too.
-    let invoice =
-        crate::api::invoice::bolt11_facts(payment_request).ok_or(ProofRejection::Invoice)?;
     let preimage = hex::decode(proof.preimage.trim())
         .ok()
         .filter(|bytes| bytes.len() == 32 && bytes.iter().any(|&b| b != 0))
@@ -67,10 +74,22 @@ pub(crate) fn verify(proof: &PayoutProof) -> Result<VerifiedProof, ProofRejectio
     if hex::encode(Sha256::digest(&preimage)) != invoice.payment_hash {
         return Err(ProofRejection::Mismatch);
     }
-    let amount_sats = u64::try_from(proof.amount)
+    let claimed = u64::try_from(proof.amount)
         .ok()
         .filter(|&sats| sats > 0)
         .ok_or(ProofRejection::Amount)?;
+    // The signed amount wins over the node's: it is what the payee asked.
+    let amount_sats = match invoice.amount_sats {
+        Some(signed) if signed != claimed => {
+            log::warn!(
+                "[payout] proof amount {claimed} differs from its invoice's {signed}: \
+                 showing the invoice's"
+            );
+            signed
+        }
+        Some(signed) => signed,
+        None => claimed,
+    };
     Ok(VerifiedProof {
         payment_request: payment_request.to_string(),
         payment_hash: invoice.payment_hash,
@@ -145,6 +164,30 @@ pub(crate) mod tests {
         let verified = verify(&proof(sent.clone(), hex::encode_upper(PREIMAGE), 1_000)).unwrap();
         assert_eq!(verified.payment_request, invoice.to_uppercase());
         assert_eq!(verified.preimage, hex::encode(PREIMAGE));
+    }
+
+    /// A proof that says another amount than its invoice is shown with the
+    /// invoice's: the node's figure is not signed by anyone.
+    #[test]
+    fn the_invoice_amount_wins_over_the_proofs() {
+        let invoice = signed_invoice(PREIMAGE, Some(98_500));
+        let verified = verify(&proof(invoice, hex::encode(PREIMAGE), 100_000)).unwrap();
+        assert_eq!(verified.amount_sats, 98_500);
+    }
+
+    /// One `lightning:` prefix is a URI; two are not an invoice, and what is
+    /// returned is always the invoice without any.
+    #[test]
+    fn a_doubled_prefix_is_not_an_invoice() {
+        let invoice = signed_invoice(PREIMAGE, Some(1_000));
+        assert_eq!(
+            verify(&proof(
+                format!("lightning:lightning:{invoice}"),
+                hex::encode(PREIMAGE),
+                1_000
+            )),
+            Err(ProofRejection::Invoice)
+        );
     }
 
     #[test]
