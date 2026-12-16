@@ -5112,7 +5112,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutNotPaidLabel => 'Non pagato a';
 
   @override
-  String get payoutChosenByLabel => 'Scelto da';
+  String get payoutChosenByLabel => 'Come è stata scelta';
 
   @override
   String get payoutAmountLabel => 'Importo';
@@ -5145,10 +5145,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Il tuo indirizzo predefinito';
 
   @override
-  String get payoutSourceNwcWallet => 'Il tuo portafoglio NWC';
+  String get payoutSourceNwcWallet => 'Generata dal tuo portafoglio NWC';
 
   @override
-  String get payoutSourceEntered => 'Tu, per questa operazione';
+  String get payoutSourceEntered => 'Inserita da te';
+
+  @override
+  String get payoutSourceNotRecordedHere =>
+      'Non registrata su questo dispositivo';
+
+  @override
+  String get payoutOutcomePaidVerified => 'Pagato (verificato)';
+
+  @override
+  String get payoutPreimageLabel => 'Prova di pagamento';
+
+  @override
+  String get payoutPreimageCopied => 'Prova di pagamento copiata';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Questo dispositivo non ha traccia dell\'invio di questa fattura. Non è necessariamente un problema: se hai indicato un indirizzo Lightning, il suo portafoglio ha creato questa fattura; succede anche se hai inviato la fattura da un altro dispositivo, o se qualcosa non ha funzionato nel salvarla qui. Poiché non è registrata qui, che il nodo l\'abbia pagata è parola del nodo.\n\nSe non la riconosci, verifica che nessun altro abbia le tue parole segrete.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Pagamento segnalato a';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'Il nodo dice di aver pagato';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Non pagato: il nodo ne ha pagato un altro';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Non confermato: la prova del nodo non è valida';
 
   @override
   String get payoutOutcomeSubmitted => 'In attesa';
@@ -5178,7 +5208,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutOutcomeRejected => 'Rifiutato dal nodo';
 
   @override
-  String get payoutOutcomePaid => 'Pagato';
+  String get payoutOutcomePaid => 'Pagato, secondo il nodo';
 
   @override
   String get payoutHashCopied => 'Hash del pagamento copiato';

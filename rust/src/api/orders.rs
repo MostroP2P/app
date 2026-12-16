@@ -1246,8 +1246,10 @@ pub async fn payout_amount(order_id: String) -> Result<Option<u64>> {
 }
 
 /// Public API: every destination this device sent the buyer's payout of
-/// `order_id` to, oldest first, and what became of each (#823). Empty when
-/// none was sent from here, or when they belong to an earlier take.
+/// `order_id` to, oldest first, and what became of each (#823), with the
+/// invoice a node's payout proof names when it was not sent from here
+/// (#978). Empty when none of them is known here, or when they belong to an
+/// earlier take.
 pub async fn payout_destinations(
     order_id: String,
 ) -> Result<Vec<crate::api::types::PayoutDestination>> {
@@ -2364,6 +2366,15 @@ async fn note_payout_sent(
         )
         .await;
     }
+}
+
+/// Whether this device holds a trade row for `order_id`. An unreadable row
+/// is no proof of it.
+async fn trade_row_exists(order_id: &str) -> bool {
+    let Some(db) = crate::db::app_db::db() else {
+        return false;
+    };
+    matches!(db.get_trade_by_order_id(order_id).await, Ok(Some(_)))
 }
 
 /// Whether `order_id`'s row is still the trade on `trade_index` that waits
@@ -3714,7 +3725,9 @@ async fn dispatch_mostro_message(
         sender,
         identity,
         signature,
+        signed_json,
         created_at: event_created_at,
+        ..
     } = unwrapped;
 
     // Daemon authentication: who the kind-14 event author (`sender`) is to
@@ -3777,21 +3790,7 @@ async fn dispatch_mostro_message(
 
     let kind = msg.get_inner_message_kind();
 
-    let payload_desc = match &kind.payload {
-        Some(mostro_core::message::Payload::Order(o)) => format!(
-            "Order(status={:?}, amount={}, buyer_pk={}, seller_pk={})",
-            o.status,
-            o.amount,
-            o.buyer_trade_pubkey.as_deref().unwrap_or("-"),
-            o.seller_trade_pubkey.as_deref().unwrap_or("-"),
-        ),
-        Some(mostro_core::message::Payload::PaymentRequest(id, pr, amt)) => format!(
-            "PaymentRequest(id={id:?}, invoice_len={}, amount={amt:?})",
-            pr.len()
-        ),
-        Some(other) => format!("{other:?}"),
-        None => "None".to_string(),
-    };
+    let payload_desc = payload_for_log(&kind.payload);
     // `age` is the event's timestamp against the local clock. A live reply reads
     // ~0; the global kind-14 feed carries no `since`, so on every start it
     // replays the node's full history and those read hours or days. Relays hand
@@ -4218,12 +4217,17 @@ async fn dispatch_mostro_message(
     if let (Some(pending), Some(order_id)) = (late_take.take(), &kind.id) {
         let late = LateTake {
             pending,
-            original: mostro_core::transport::UnwrappedMessage {
-                message: msg.clone(),
-                signature,
-                sender,
-                identity,
-                created_at: event_created_at,
+            original: {
+                let original = mostro_core::transport::UnwrappedMessage::new(
+                    msg.clone(),
+                    sender,
+                    identity,
+                    event_created_at,
+                );
+                match (signature, signed_json) {
+                    (Some(sig), Some(json)) => original.with_signature(sig, json),
+                    _ => original,
+                }
             },
             order_id: order_id.to_string(),
             trade_pubkey_hex: trade_pubkey_hex.to_string(),
@@ -4989,19 +4993,18 @@ async fn dispatch_mostro_message(
             // Map action → OrderStatus for DB sync (shared with the take
             // reply classification).
             let new_status = status_for_action(&kind.action);
-            // The node paid the destination it had (#823), before the
-            // `success` reaches a screen that shows where it went. Ahead of
-            // the status gate: the public Kind 38383 `success` can land the
-            // row in `Success` first, and the gate then refuses this message
-            // as a write, but it is still the only news of the payout. It
-            // writes no status here, and a replay finds nothing open.
+            // The node paid the destination it had (#823), or the one its
+            // proof names (#978), before the `success` reaches a screen that
+            // shows where it went. Ahead of the status gate: the public Kind
+            // 38383 `success` can land the row in `Success` first, and the
+            // gate then refuses this message as a write, but it is still the
+            // only news of the payout. It writes no status here, and a replay
+            // changes nothing.
             if kind.action == Action::PurchaseCompleted {
                 crate::mostro::payout_route::record_news(
                     &order_id,
                     trade_index,
-                    crate::mostro::payout_route::PayoutNews::Paid {
-                        amount_sats: crate::api::invoice::payout_amount_of(&order_id).await,
-                    },
+                    payout_news_of_completion(&order_id, &kind.payload).await,
                     event_ts,
                 )
                 .await;
@@ -9063,6 +9066,71 @@ async fn close_rating_step(order_id: &str, rated_at: i64) {
     crate::api::trade_touch::touch_trade(order_id);
 }
 
+/// How a daemon message's payload reads in the `daemon-msg` log line. Invoices
+/// and a payout proof's preimage are never written: the line shows their
+/// length and amount only (#978). An order's `buyer_invoice` is left out
+/// with the rest of it, and a listing of orders shows its length.
+fn payload_for_log(payload: &Option<mostro_core::message::Payload>) -> String {
+    use mostro_core::message::Payload;
+    match payload {
+        Some(Payload::Order(o)) => format!(
+            "Order(status={:?}, amount={}, buyer_pk={}, seller_pk={})",
+            o.status,
+            o.amount,
+            o.buyer_trade_pubkey.as_deref().unwrap_or("-"),
+            o.seller_trade_pubkey.as_deref().unwrap_or("-"),
+        ),
+        Some(Payload::PaymentRequest(id, pr, amt)) => format!(
+            "PaymentRequest(id={id:?}, invoice_len={}, amount={amt:?})",
+            pr.len()
+        ),
+        Some(Payload::PayoutProof(proof)) => format!(
+            "PayoutProof(invoice_len={}, amount={})",
+            proof.payment_request.len(),
+            proof.amount
+        ),
+        Some(Payload::Orders(orders)) => format!("Orders(len={})", orders.len()),
+        Some(other) => format!("{other:?}"),
+        None => "None".to_string(),
+    }
+}
+
+/// What the buyer's `purchase-completed` says about the payout: which
+/// invoice was paid, when it carries a proof that checks out (#978); that
+/// nothing is confirmed, when it carries one that does not; and otherwise
+/// only that the node paid the destination it had (#823). A proof that does
+/// not check out is logged by what failed, never with its invoice or
+/// preimage.
+async fn payout_news_of_completion(
+    order_id: &str,
+    payload: &Option<mostro_core::message::Payload>,
+) -> crate::mostro::payout_route::PayoutNews {
+    if let Some(mostro_core::message::Payload::PayoutProof(proof)) = payload {
+        return match crate::mostro::payout_proof::verify(proof) {
+            // A record is started only for a trade this device holds: a
+            // replay for a take that never became one leaves nothing behind
+            // that a row's clear would remove.
+            Ok(verified) => crate::mostro::payout_route::PayoutNews::Proven {
+                proof: verified,
+                may_start: trade_row_exists(order_id).await,
+            },
+            Err(why) => {
+                crate::api::logging::blog_warn(
+                    "payout",
+                    format!(
+                        "payout proof refused for order={}: {why:?}",
+                        crate::api::logging::short_id(order_id),
+                    ),
+                );
+                crate::mostro::payout_route::PayoutNews::ProofRefused
+            }
+        };
+    }
+    crate::mostro::payout_route::PayoutNews::Paid {
+        amount_sats: crate::api::invoice::payout_amount_of(order_id).await,
+    }
+}
+
 /// Applies the payout completion the public book reported for a trade this
 /// client still held at `SettledHoldInvoice`.
 ///
@@ -9074,11 +9142,12 @@ async fn close_rating_step(order_id: &str, rated_at: i64) {
 /// first sight of a payout that completed while the app was closed, and the
 /// chat's grace window runs from then, not from now (#642).
 /// The public book says the trade succeeded, which for the buyer means the
-/// node paid the destination it had (#823). Recorded here too, for the
-/// buyer's own trade only, because the buyer's `purchase-completed` may
+/// node says it paid the destination it had (#823). Recorded here too, for
+/// the buyer's own trade only, because the buyer's `purchase-completed` may
 /// never reach this device (PR #824 review). Only an open destination is
-/// marked, and a paid one never changes again, so whichever of the two
-/// arrives second changes nothing.
+/// marked, so a second filing changes nothing; a payout proof in
+/// `purchase-completed`, filed before or after, can still settle which one
+/// was paid, or say that nothing confirms it (#978).
 ///
 /// The one funnel for every public `success` of an order of ours: the d-tag
 /// subscription (`apply_single_order_update`), the global book feed
@@ -15527,13 +15596,12 @@ mod tests {
         };
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        mostro_core::transport::UnwrappedMessage {
+        mostro_core::transport::UnwrappedMessage::new(
             message,
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        )
     }
 
     /// The acceptance, through the real dispatcher: its `DisputeInitiatedByYou`
@@ -18203,13 +18271,12 @@ mod tests {
         }
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let message = |order: uuid::Uuid| mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order), None, None, Action::FiatSentOk, None),
-            signature: None,
+        let message = |order: uuid::Uuid| mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order), None, None, Action::FiatSentOk, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
 
         dispatch_mostro_message(message(named), "test-adopt-named", "ff00ff07", 7).await;
         dispatch_mostro_message(message(other_index), "test-adopt-other", "ff00ff08", 8).await;
@@ -18242,19 +18309,18 @@ mod tests {
             .unwrap();
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let refusal = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let refusal = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order),
                 None,
                 None,
                 Action::CantDo,
                 Some(Payload::CantDo(Some(CantDoReason::NotFound))),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
 
         dispatch_mostro_message(refusal, "test-cant-do-adopts-nothing", "ff00ff07", 7).await;
 
@@ -18283,13 +18349,12 @@ mod tests {
 
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
-            signature: None,
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
         dispatch_mostro_message(unwrapped, "test-cancel-replay", "ff00ff00", 1).await;
 
         // The book entry keeps its terminal outcome...
@@ -18400,13 +18465,12 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(1_000u64),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(1_000u64),
+            ),
             "test-cancel-never-active",
             "ff00ff20",
             1,
@@ -18433,13 +18497,12 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(1_000u64),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(1_000u64),
+            ),
             event_id,
             "ff00ff21",
             1,
@@ -19479,19 +19542,18 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(
                     Some(order_uuid),
                     None,
                     Some(21),
                     Action::NewOrder,
                     Some(Payload::Order(ack)),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(2_000u64),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(2_000u64),
+            ),
             "test-public-wipe-ack",
             &my_hex,
             21,
@@ -19744,13 +19806,12 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, action, None),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, action, None),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(at),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(at),
+            ),
             event_id,
             "ff00ff22",
             1,
@@ -19769,13 +19830,12 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, action, payload),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, action, payload),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(at),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(at),
+            ),
             &format!("test-escrow-lock-{order_uuid}-{at}"),
             "ff00ff22",
             1,
@@ -19902,10 +19962,7 @@ mod tests {
         payout_route::record_take(&order_id, 1, TakePayout::DefaultAddress, Some(address)).await;
         let mut updates = trade_updates_tx().subscribe();
 
-        let failed = PaymentFailedInfo {
-            payment_attempts: 2,
-            payment_retries_interval: 60,
-        };
+        let failed = PaymentFailedInfo::new(2, 60);
         dispatch_daemon_message_at(
             order_uuid,
             Action::PaymentFailed,
@@ -19953,10 +20010,7 @@ mod tests {
         dispatch_daemon_message_at(
             order_uuid,
             Action::PaymentFailed,
-            Some(Payload::PaymentFailed(PaymentFailedInfo {
-                payment_attempts: 2,
-                payment_retries_interval: 60,
-            })),
+            Some(Payload::PaymentFailed(PaymentFailedInfo::new(2, 60))),
             2_000,
         )
         .await;
@@ -20012,19 +20066,18 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(
                     Some(order_uuid),
                     Some(nonce),
                     None,
                     Action::WaitingSellerToPay,
                     None,
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(2_100),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(2_100),
+            ),
             &format!("test-late-ack-{order_uuid}"),
             trade_key,
             1,
@@ -20084,17 +20137,16 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::cant_do(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::cant_do(
                     Some(order_uuid),
                     Some(nonce),
                     Some(Payload::CantDo(Some(CantDoReason::NotAllowedByStatus))),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(2_100),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(2_100),
+            ),
             &format!("test-late-refusal-{order_uuid}"),
             trade_key,
             1,
@@ -20159,17 +20211,16 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::cant_do(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::cant_do(
                     Some(order_uuid),
                     Some(nonce),
                     Some(Payload::CantDo(Some(CantDoReason::InvalidInvoice))),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(3_100),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(3_100),
+            ),
             &format!("test-fast-refusal-{order_uuid}"),
             trade_key,
             1,
@@ -20241,17 +20292,16 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::cant_do(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::cant_do(
                     Some(order_uuid),
                     Some(nonce),
                     Some(Payload::CantDo(Some(CantDoReason::InvalidInvoice))),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(4_000),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(4_000),
+            ),
             &format!("test-twin-refusal-{order_uuid}"),
             trade_key,
             1,
@@ -20317,6 +20367,183 @@ mod tests {
         // A replay, even a later-dated one, moves nothing.
         dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 6_000).await;
         assert_eq!(payout_route::destinations(&order_id).await, route);
+    }
+
+    /// A buyer's trade in `success` whose take sent `destination`, in a
+    /// store of its own; for the payout proof tests (#978).
+    async fn completed_trade_that_sent(
+        store: &str,
+        destination: crate::api::types::PayoutDestination,
+    ) -> (uuid::Uuid, String) {
+        use crate::api::types::TakePayout;
+        let path = std::env::temp_dir().join(format!("mostro_{store}_{}.db", std::process::id()));
+        let _ = crate::db::app_db::init_db(path.to_str().unwrap()).await;
+        let db = crate::db::app_db::db().expect("store initialised");
+        let order_uuid = uuid::Uuid::new_v4();
+        let order_id = order_uuid.to_string();
+        db.save_trade(&cancel_test_row(wire_order(
+            &order_id,
+            OrderStatus::Success,
+        )))
+        .await
+        .expect("save the trade row");
+        crate::mostro::payout_route::record_take(
+            &order_id,
+            1,
+            TakePayout::AskForInvoice,
+            Some(destination),
+        )
+        .await;
+        (order_uuid, order_id)
+    }
+
+    /// The node's proof that it paid `invoice`, signed for `preimage`.
+    fn payout_proof_payload(invoice: &str, preimage: [u8; 32]) -> mostro_core::message::Payload {
+        mostro_core::message::Payload::PayoutProof(mostro_core::message::PayoutProof {
+            payment_request: invoice.to_string(),
+            preimage: hex::encode(preimage),
+            amount: 98_500,
+        })
+    }
+
+    /// The `daemon-msg` line names a payout proof by its size and amount,
+    /// never by its invoice or preimage.
+    #[test]
+    fn the_daemon_log_line_never_carries_a_payout_proof() {
+        use crate::mostro::payout_proof::tests::{signed_invoice, PREIMAGE};
+        let invoice = signed_invoice(PREIMAGE, Some(98_500));
+        let line = payload_for_log(&Some(payout_proof_payload(&invoice, PREIMAGE)));
+        assert_eq!(
+            line,
+            format!("PayoutProof(invoice_len={}, amount=98500)", invoice.len())
+        );
+        assert!(!line.contains(&hex::encode(PREIMAGE)));
+        assert!(!line.contains(&invoice));
+    }
+
+    /// The proof names the invoice this device sent, after a completion
+    /// without one marked it paid on the node's word: it is now paid for
+    /// certain, and a replay of either message moves nothing.
+    #[tokio::test]
+    async fn a_purchase_completed_with_a_proof_verifies_the_invoice_sent() {
+        use crate::api::types::{PayoutOutcome, PayoutSource};
+        use crate::mostro::payout_proof::tests::signed_invoice;
+        use crate::mostro::payout_route;
+        use mostro_core::message::Action;
+
+        let sent = signed_invoice([0x01; 32], None);
+        let (order_uuid, order_id) = completed_trade_that_sent(
+            "payout_proof_verifies",
+            payout_route::destination(&sent, PayoutSource::Entered, None, 1_000, None),
+        )
+        .await;
+        // A `purchase-completed` without a proof, as from an older node.
+        dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 5_000).await;
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(
+            (route[0].outcome, route[0].verified),
+            (PayoutOutcome::Paid, false)
+        );
+
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&sent, [0x01; 32])),
+            5_100,
+        )
+        .await;
+
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(route.len(), 1);
+        assert_eq!(
+            (route[0].outcome, route[0].verified),
+            (PayoutOutcome::Paid, true)
+        );
+        assert_eq!(route[0].amount_sats, Some(98_500));
+        assert_eq!(route[0].preimage, Some(hex::encode([0x01; 32])));
+
+        dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 6_000).await;
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&sent, [0x01; 32])),
+            6_100,
+        )
+        .await;
+        assert_eq!(payout_route::destinations(&order_id).await, route);
+    }
+
+    /// The node names an invoice this device never sent: it is listed as the
+    /// node's word, and the one sent here is left as the other messages
+    /// marked it. Nothing reads as paid for certain.
+    #[tokio::test]
+    async fn a_proof_for_an_invoice_not_sent_here_is_the_nodes_word() {
+        use crate::api::types::{PayoutOutcome, PayoutSource};
+        use crate::mostro::payout_proof::tests::signed_invoice;
+        use crate::mostro::payout_route;
+        use mostro_core::message::Action;
+
+        let sent = signed_invoice([0x01; 32], None);
+        let (order_uuid, order_id) = completed_trade_that_sent(
+            "payout_proof_names",
+            payout_route::destination(&sent, PayoutSource::Entered, None, 1_000, None),
+        )
+        .await;
+        dispatch_daemon_message_at(order_uuid, Action::PurchaseCompleted, None, 5_000).await;
+        let paid = signed_invoice([0x02; 32], None);
+
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&paid, [0x02; 32])),
+            5_100,
+        )
+        .await;
+
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(route.len(), 2);
+        assert_eq!(route[0].outcome, PayoutOutcome::Paid, "the one sent here");
+        assert_eq!(route[1].destination, paid);
+        assert_eq!(route[1].source, PayoutSource::NotRecordedHere);
+        assert_eq!(route[1].amount_sats, Some(98_500));
+        assert!(route.iter().all(|d| !d.verified));
+    }
+
+    /// A proof that does not check out confirms nothing: what was sent does
+    /// not read as paid, and nothing of the proof is kept (#978).
+    #[tokio::test]
+    async fn a_proof_that_does_not_check_out_confirms_nothing() {
+        use crate::api::types::{PayoutOutcome, PayoutSource};
+        use crate::mostro::payout_proof::tests::signed_invoice;
+        use crate::mostro::payout_route;
+        use mostro_core::message::Action;
+
+        let (order_uuid, order_id) = completed_trade_that_sent(
+            "payout_proof_refused",
+            payout_route::destination(
+                "alice@example.com",
+                PayoutSource::DefaultLightningAddress,
+                None,
+                1_000,
+                None,
+            ),
+        )
+        .await;
+        // The preimage of another invoice.
+        let invoice = signed_invoice([0x03; 32], None);
+
+        dispatch_daemon_message_at(
+            order_uuid,
+            Action::PurchaseCompleted,
+            Some(payout_proof_payload(&invoice, [0x04; 32])),
+            5_000,
+        )
+        .await;
+
+        let route = payout_route::destinations(&order_id).await;
+        assert_eq!(route.len(), 1);
+        assert_eq!(route[0].outcome, PayoutOutcome::ProofRefused);
+        assert_eq!((route[0].preimage.clone(), route[0].verified), (None, false));
     }
 
     /// A maker's order goes back to the book while their invoice is with the
@@ -20764,13 +20991,12 @@ mod tests {
             (Action::WaitingBuyerInvoice, 1_000),
         ] {
             dispatch_mostro_message(
-                mostro_core::transport::UnwrappedMessage {
-                    message: Message::new_order(Some(order_uuid), None, None, action, None),
-                    signature: None,
+                mostro_core::transport::UnwrappedMessage::new(
+                    Message::new_order(Some(order_uuid), None, None, action, None),
                     sender,
-                    identity: sender,
-                    created_at: nostr_sdk::prelude::Timestamp::from(created_at),
-                },
+                    sender,
+                    nostr_sdk::prelude::Timestamp::from(created_at),
+                ),
                 &format!("test-backlog-{created_at}"),
                 "ff00ff10",
                 1,
@@ -20891,13 +21117,12 @@ mod tests {
             (Action::WaitingBuyerInvoice, oldest),
         ] {
             dispatch_mostro_message(
-                mostro_core::transport::UnwrappedMessage {
-                    message: Message::new_order(Some(order_uuid), None, None, action, None),
-                    signature: None,
+                mostro_core::transport::UnwrappedMessage::new(
+                    Message::new_order(Some(order_uuid), None, None, action, None),
                     sender,
-                    identity: sender,
-                    created_at: nostr_sdk::prelude::Timestamp::from(created_at),
-                },
+                    sender,
+                    nostr_sdk::prelude::Timestamp::from(created_at),
+                ),
                 &format!("test-skew-{created_at}"),
                 "ff00ff11",
                 1,
@@ -21022,19 +21247,18 @@ mod tests {
         );
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order_uuid),
                 None,
                 None,
                 Action::NewOrder,
                 Some(Payload::Order(republished)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::now(),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::now(),
+        );
         dispatch_mostro_message(unwrapped, "test-republish", "ff00ff07", 7).await;
 
         let row = db
@@ -21122,19 +21346,18 @@ mod tests {
     ) -> mostro_core::transport::UnwrappedMessage {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        mostro_core::transport::UnwrappedMessage {
-            message: mostro_core::message::Message::new_order(
+        mostro_core::transport::UnwrappedMessage::new(
+            mostro_core::message::Message::new_order(
                 Some(order_uuid),
                 None,
                 None,
                 action,
                 Some(payload),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::now(),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::now(),
+        )
     }
 
     /// A seller's range order is taken for 250 ARS: the pay-invoice the
@@ -21430,8 +21653,8 @@ mod tests {
         let taken_at = crate::rt::unix_now() - 30;
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let reply = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let reply = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order_uuid),
                 Some(request_id),
                 None,
@@ -21442,11 +21665,10 @@ mod tests {
                     Some(1000),
                 )),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(taken_at as u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(taken_at as u64),
+        );
 
         // Act
         dispatch_mostro_message(reply, "test-take-reply", trade_pubkey, 4).await;
@@ -21998,13 +22220,12 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         let daemon = |action: Action, payload: Option<Payload>, ts: i64| {
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, action, payload),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, action, payload),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(ts as u64),
-            }
+                sender,
+                nostr_sdk::prelude::Timestamp::from(ts as u64),
+            )
         };
 
         // Act: the taker walks away, the daemon puts the order back on the
@@ -22099,13 +22320,12 @@ mod tests {
 
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&node).expect("valid mostro pubkey");
         let daemon = |action: Action, payload: Option<Payload>, ts: i64| {
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(Some(order_uuid), None, None, action, payload),
-                signature: None,
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(Some(order_uuid), None, None, action, payload),
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(ts as u64),
-            }
+                sender,
+                nostr_sdk::prelude::Timestamp::from(ts as u64),
+            )
         };
         let order_in = |status| {
             let mut order = crate::mostro::test_fixtures::small_order_with(status, 1000);
@@ -22270,19 +22490,18 @@ mod tests {
         );
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(child_uuid),
                 None,
                 Some(9),
                 Action::NewOrder,
                 Some(Payload::Order(remainder)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::now(),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::now(),
+        );
         dispatch_mostro_message(unwrapped, "test-remainder", &next_key, 9).await;
 
         let row = db
@@ -22323,19 +22542,18 @@ mod tests {
             None,
             None,
         );
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(other_uuid),
                 None,
                 Some(3),
                 Action::NewOrder,
                 Some(Payload::Order(foreign)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::now(),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::now(),
+        );
         dispatch_mostro_message(unwrapped, "test-foreign", &next_key, 9).await;
         assert!(db
             .get_trade_by_order_id(&other_uuid.to_string())
@@ -22381,19 +22599,18 @@ mod tests {
         );
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order_uuid),
                 None,
                 None,
                 Action::BuyerTookOrder,
                 Some(Payload::Order(so)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
         dispatch_mostro_message(unwrapped, "test-take-replay", "ff00ff01", 93).await;
 
         // No session/chat state for the finished trade...
@@ -23325,19 +23542,18 @@ mod tests {
         );
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order_uuid),
                 None,
                 None,
                 Action::BuyerTookOrder,
                 Some(Payload::Order(so)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
         dispatch_mostro_message(unwrapped, "test-peer-reveal-wiring", &my_hex, trade_index).await;
 
         // The durable write: the row now holds the peer. This is the
@@ -23457,13 +23673,12 @@ mod tests {
 
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
-            signature: None,
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
 
         // The retake enters its persistence block...
         let retake = lock_order(&order_id).await;
@@ -23498,13 +23713,12 @@ mod tests {
         use mostro_core::message::{Action, Message};
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
-            signature: None,
+        mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order_uuid), None, None, Action::Canceled, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        )
     }
 
     /// Builds an `UnwrappedMessage` for `action` on `order_uuid` with a
@@ -23530,19 +23744,18 @@ mod tests {
     ) -> mostro_core::transport::UnwrappedMessage {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        mostro_core::transport::UnwrappedMessage {
-            message: mostro_core::message::Message::new_order(
+        mostro_core::transport::UnwrappedMessage::new(
+            mostro_core::message::Message::new_order(
                 Some(order_uuid),
                 request_id,
                 None,
                 action,
                 payload,
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(created_at),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(created_at),
+        )
     }
 
     /// A trade row in `status` for the #394 seam tests.
@@ -25663,19 +25876,18 @@ mod tests {
     ) -> mostro_core::transport::UnwrappedMessage {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        mostro_core::transport::UnwrappedMessage {
-            message: mostro_core::message::Message::new_order(
+        mostro_core::transport::UnwrappedMessage::new(
+            mostro_core::message::Message::new_order(
                 Some(order_uuid),
                 Some(request_id),
                 None,
                 action,
                 payload,
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(created_at),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(created_at),
+        )
     }
 
     fn pending_small_order(order_uuid: uuid::Uuid) -> mostro_core::order::SmallOrder {
@@ -26900,8 +27112,8 @@ mod tests {
         let mut order = pending_small_order(order_uuid);
         order.amount = share;
         order.status = None;
-        mostro_core::transport::UnwrappedMessage {
-            message: mostro_core::message::Message::new_order(
+        mostro_core::transport::UnwrappedMessage::new(
+            mostro_core::message::Message::new_order(
                 Some(order_uuid),
                 None,
                 None,
@@ -26910,11 +27122,10 @@ mod tests {
                     mostro_core::message::BondPayoutRequest { order, slashed_at },
                 )),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(slashed_at as u64 + 10),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(slashed_at as u64 + 10),
+        )
     }
 
     fn claim_message(
@@ -26923,13 +27134,12 @@ mod tests {
         action: Action,
     ) -> mostro_core::transport::UnwrappedMessage {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(sender_hex).expect("valid pubkey");
-        mostro_core::transport::UnwrappedMessage {
-            message: mostro_core::message::Message::new_order(Some(order_uuid), None, None, action, None),
-            signature: None,
+        mostro_core::transport::UnwrappedMessage::new(
+            mostro_core::message::Message::new_order(Some(order_uuid), None, None, action, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(5_000u64),
-        }
+            sender,
+            nostr_sdk::prelude::Timestamp::from(5_000u64),
+        )
     }
 
     fn drain_claims(
@@ -27589,19 +27799,18 @@ mod tests {
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
         dispatch_mostro_message(
-            mostro_core::transport::UnwrappedMessage {
-                message: mostro_core::message::Message::new_order(
+            mostro_core::transport::UnwrappedMessage::new(
+                mostro_core::message::Message::new_order(
                     Some(order_uuid),
                     Some(777),
                     None,
                     Action::NewOrder,
                     Some(Payload::Order(so)),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(3_000u64),
-            },
+                sender,
+                nostr_sdk::prelude::Timestamp::from(3_000u64),
+            ),
             "test-late-create",
             trade_pk,
             14,
@@ -27888,19 +28097,18 @@ mod tests {
         );
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(
                 Some(order_uuid),
                 None,
                 Some(21),
                 Action::NewOrder,
                 Some(Payload::Order(ack)),
             ),
-            signature: None,
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(2_000u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(2_000u64),
+        );
         dispatch_mostro_message(unwrapped, "test-necro-ack", &my_hex, 21).await;
 
         assert!(
@@ -27956,19 +28164,18 @@ mod tests {
             );
             let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
                 .expect("valid mostro pubkey");
-            mostro_core::transport::UnwrappedMessage {
-                message: Message::new_order(
+            mostro_core::transport::UnwrappedMessage::new(
+                Message::new_order(
                     Some(order_uuid),
                     None,
                     Some(idx),
                     Action::NewOrder,
                     Some(Payload::Order(so)),
                 ),
-                signature: None,
                 sender,
-                identity: sender,
-                created_at: nostr_sdk::prelude::Timestamp::from(ts),
-            }
+                sender,
+                nostr_sdk::prelude::Timestamp::from(ts),
+            )
         };
 
         dispatch_mostro_message(ack_at(2_000, 5), "test-adoptts-covered", &my_hex, 5).await;
@@ -28514,13 +28721,12 @@ mod tests {
 
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order_uuid), Some(91), None, Action::AddInvoice, None),
-            signature: None,
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order_uuid), Some(91), None, Action::AddInvoice, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
         dispatch_mostro_message(unwrapped, "test-handoff-live", trade_pk, 4).await;
 
         // Dispatch returned, but the lock traveled into the channel: held.
@@ -28552,13 +28758,12 @@ mod tests {
 
         let sender = nostr_sdk::prelude::PublicKey::from_hex(&active_mostro_pubkey())
             .expect("valid mostro pubkey");
-        let unwrapped = mostro_core::transport::UnwrappedMessage {
-            message: Message::new_order(Some(order_uuid), Some(92), None, Action::AddInvoice, None),
-            signature: None,
+        let unwrapped = mostro_core::transport::UnwrappedMessage::new(
+            Message::new_order(Some(order_uuid), Some(92), None, Action::AddInvoice, None),
             sender,
-            identity: sender,
-            created_at: nostr_sdk::prelude::Timestamp::from(0u64),
-        };
+            sender,
+            nostr_sdk::prelude::Timestamp::from(0u64),
+        );
         dispatch_mostro_message(unwrapped, "test-handoff-dead", trade_pk, 4).await;
 
         assert!(

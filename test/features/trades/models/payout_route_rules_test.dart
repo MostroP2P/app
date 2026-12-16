@@ -194,6 +194,8 @@ void main() {
       'replaced',
       'paid',
       'maybe-paid',
+      'unpaid',
+      'proof-refused',
     ]);
   });
 
@@ -255,6 +257,154 @@ void main() {
       ];
 
       expect(refusalOf(route, 'lightning:Alice@Example.com'), isNotNull);
+    });
+  });
+
+  group('an invoice the node names but this device never sent (#978)', () {
+    PayoutDestination claim() => fakePayoutDestination(
+      destination: fakePayoutInvoice,
+      source: PayoutSource.notRecordedHere,
+      outcome: PayoutOutcome.paid,
+      preimage: '5e' * 32,
+    );
+
+    test('says it is not recorded here, and is never "verified"', () {
+      // Arrange
+      final d = claim();
+
+      // Act
+      final label = outcomeLabel(en, d);
+
+      // Assert
+      expect(
+        sourceLabel(en, PayoutSource.notRecordedHere),
+        'Not recorded on this device',
+      );
+      expect(label, 'Paid, as the node says');
+    });
+
+    test('leads only when nothing sent from here was marked paid', () {
+      // Arrange
+      final address = fakePayoutDestination(outcome: PayoutOutcome.paid);
+      final alone = [claim()];
+      final withAddress = [address, claim()];
+
+      // Act
+      final leadAlone = leadingDestination(alone);
+      final leadWithAddress = leadingDestination(withAddress);
+
+      // Assert
+      expect(leadAlone?.source, PayoutSource.notRecordedHere);
+      expect(nodeClaims(alone), isEmpty);
+      expect(leadWithAddress, same(address));
+      expect(
+        nodeClaims(withAddress).single.source,
+        PayoutSource.notRecordedHere,
+      );
+      expect(earlierDestinations(withAddress), isEmpty);
+    });
+
+    test('is not a later destination that ends the failure prompt', () {
+      // Arrange
+      final failed = fakePayoutDestination(outcome: PayoutOutcome.failed);
+
+      // Act
+      final failure = unreplacedFailure([failed, claim()]);
+
+      // Assert
+      expect(failure, same(failed));
+    });
+
+    test('a verified destination leads over the node\'s word', () {
+      // Arrange
+      final verified = fakePayoutDestination(
+        destination: fakePayoutInvoice,
+        source: PayoutSource.entered,
+        outcome: PayoutOutcome.paid,
+        preimage: '5e' * 32,
+        verified: true,
+      );
+
+      // Act
+      final lead = leadingDestination([claim(), verified]);
+
+      // Assert
+      expect(lead, same(verified));
+    });
+  });
+
+  group('where the card shows an invoice', () {
+    test('an invoice destination carries it in its own row, once', () {
+      for (final source in [
+        PayoutSource.entered,
+        PayoutSource.notRecordedHere,
+      ]) {
+        final d = fakePayoutDestination(
+          destination: fakePayoutInvoice,
+          source: source,
+          outcome: PayoutOutcome.paid,
+          preimage: '5e' * 32,
+        );
+        expect(invoiceDestination(d), fakePayoutInvoice);
+        expect(separateInvoice(d), isNull);
+      }
+    });
+
+    test("the NWC wallet's invoice gets its own row, the wallet's name the "
+        'destination row', () {
+      final d = fakePayoutDestination(
+        destination: fakePayoutInvoice,
+        source: PayoutSource.nwcWallet,
+      );
+      expect(invoiceDestination(d), isNull);
+      expect(separateInvoice(d), fakePayoutInvoice);
+    });
+
+    test('an address has none of its own', () {
+      final d = fakePayoutDestination(outcome: PayoutOutcome.paid);
+      expect(invoiceDestination(d), isNull);
+      expect(separateInvoice(d), isNull);
+    });
+  });
+
+  group('how sure a payment reads (#978)', () {
+    test('only a verified proof reads as a fact', () {
+      // Arrange
+      final word = fakePayoutDestination(outcome: PayoutOutcome.paid);
+      final withPreimageOnly = fakePayoutDestination(
+        outcome: PayoutOutcome.paid,
+        preimage: '5e' * 32,
+      );
+      final verified = fakePayoutDestination(
+        outcome: PayoutOutcome.paid,
+        preimage: '5e' * 32,
+        verified: true,
+      );
+
+      // Act & Assert
+      expect(outcomeLabel(en, word), 'Paid, as the node says');
+      expect(outcomeLabel(en, withPreimageOnly), 'Paid, as the node says');
+      expect(outcomeLabel(en, verified), 'Paid (verified)');
+    });
+
+    test('a refused proof and a later destination say so', () {
+      expect(
+        outcomeLabel(
+          en,
+          fakePayoutDestination(outcome: PayoutOutcome.proofRefused),
+        ),
+        "Not confirmed: the node's proof did not check out",
+      );
+      expect(
+        outcomeLabel(en, fakePayoutDestination(outcome: PayoutOutcome.unpaid)),
+        'Not paid: the node paid another one',
+      );
+      expect(
+        payoutHasStarted(null, [
+          fakePayoutDestination(outcome: PayoutOutcome.proofRefused),
+        ]),
+        isTrue,
+      );
     });
   });
 }

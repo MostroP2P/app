@@ -2017,10 +2017,14 @@ void main() {
             status: OrderStatus.active,
             extraOverrides: [
               payoutDestinationsReaderProvider.overrideWithValue(
-                // A paid destination is final, so the payout stream ends
-                // instead of arming its safety poll.
+                // A destination with the node's proof is final, so the
+                // payout stream ends instead of arming its safety poll.
                 (orderId) async => [
-                  fakePayoutDestination(outcome: PayoutOutcome.paid),
+                  fakePayoutDestination(
+                    outcome: PayoutOutcome.paid,
+                    preimage: 'aa' * 32,
+                    verified: true,
+                  ),
                 ],
               ),
               tradeTouchProvider.overrideWith(

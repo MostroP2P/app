@@ -86,7 +86,8 @@ name = "payments and escrow"
 paths = [
   "rust/src/api/invoice.rs", "rust/src/api/escrow.rs", "rust/src/api/escrow_deadline.rs",
   "rust/src/api/nwc.rs", "rust/src/nwc/**",
-  "rust/src/mostro/payout_route.rs", "rust/src/mostro/node_fee.rs",
+  "rust/src/mostro/payout_route.rs", "rust/src/mostro/payout_proof.rs",
+  "rust/src/mostro/node_fee.rs",
   "rust/src/mostro/escrow_mode.rs", "rust/src/mostro/escrow_deadline.rs",
   "rust/src/mostro/funds_at_risk.rs",
 ]

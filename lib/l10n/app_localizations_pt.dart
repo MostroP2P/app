@@ -5122,7 +5122,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutNotPaidLabel => 'Não pago para';
 
   @override
-  String get payoutChosenByLabel => 'Escolhido por';
+  String get payoutChosenByLabel => 'Como foi escolhido';
 
   @override
   String get payoutAmountLabel => 'Valor';
@@ -5155,10 +5155,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Seu endereço padrão';
 
   @override
-  String get payoutSourceNwcWallet => 'Sua carteira NWC';
+  String get payoutSourceNwcWallet => 'Sua carteira NWC gerou';
 
   @override
-  String get payoutSourceEntered => 'Você, para esta operação';
+  String get payoutSourceEntered => 'Você inseriu';
+
+  @override
+  String get payoutSourceNotRecordedHere => 'Sem registro neste dispositivo';
+
+  @override
+  String get payoutOutcomePaidVerified => 'Pago (verificado)';
+
+  @override
+  String get payoutPreimageLabel => 'Comprovante de pagamento';
+
+  @override
+  String get payoutPreimageCopied => 'Comprovante de pagamento copiado';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Este dispositivo não tem registro de ter enviado esta fatura. Não é necessariamente um problema: se você informou um endereço Lightning, a carteira dele criou esta fatura; também acontece se você enviou a fatura de outro dispositivo, ou se algo falhou ao salvá-la aqui. Como ela não está registrada aqui, que o nó a pagou é palavra do nó.\n\nSe você não a reconhece, verifique se mais ninguém tem suas palavras secretas.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Pagamento informado para';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'O nó diz que pagou';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Não pago: o nó pagou outro';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Não confirmado: a prova do nó não confere';
 
   @override
   String get payoutOutcomeSubmitted => 'Aguardando';
@@ -5189,7 +5218,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutOutcomeRejected => 'Recusado pelo nó';
 
   @override
-  String get payoutOutcomePaid => 'Pago';
+  String get payoutOutcomePaid => 'Pago, segundo o nó';
 
   @override
   String get payoutHashCopied => 'Hash do pagamento copiado';

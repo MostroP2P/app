@@ -25,33 +25,59 @@ bool payoutHasStarted(OrderStatus? status, List<PayoutDestination> route) =>
           d.outcome == PayoutOutcome.retrying ||
           d.outcome == PayoutOutcome.failed ||
           d.outcome == PayoutOutcome.paid ||
-          d.outcome == PayoutOutcome.maybePaid,
+          d.outcome == PayoutOutcome.maybePaid ||
+          d.outcome == PayoutOutcome.unpaid ||
+          d.outcome == PayoutOutcome.proofRefused,
     );
 
-/// The destination the card leads with: the one the node paid, else the
-/// latest one sent.
+/// Whether [d] is an invoice the node's payout proof names that this device
+/// has no record of sending (#978): the node's word, listed apart.
+bool isNodeClaim(PayoutDestination d) =>
+    d.source == PayoutSource.notRecordedHere;
+
+/// The destination the card leads with: the one the payout proof shows was
+/// paid, else one the node says it paid (a destination sent from here before
+/// an invoice only the node names), else the latest one sent from here.
 PayoutDestination? leadingDestination(List<PayoutDestination> route) {
   for (final d in route) {
+    if (d.verified) return d;
+  }
+  final sent = route.where((d) => !isNodeClaim(d));
+  for (final d in [...sent, ...route.where(isNodeClaim)]) {
     if (d.outcome == PayoutOutcome.paid) return d;
   }
+  if (sent.isNotEmpty) return sent.last;
   return route.isEmpty ? null : route.last;
 }
 
-/// Every other destination, newest first: what was tried before.
+/// Every other destination sent from here, newest first: what was tried
+/// before.
 List<PayoutDestination> earlierDestinations(List<PayoutDestination> route) {
   final lead = leadingDestination(route);
   return [
     for (final d in route.reversed)
-      if (!identical(d, lead)) d,
+      if (!identical(d, lead) && !isNodeClaim(d)) d,
+  ];
+}
+
+/// The invoices the node says it paid that this device never recorded,
+/// other than the one the card leads with (#978).
+List<PayoutDestination> nodeClaims(List<PayoutDestination> route) {
+  final lead = leadingDestination(route);
+  return [
+    for (final d in route)
+      if (!identical(d, lead) && isNodeClaim(d)) d,
   ];
 }
 
 /// The destination the node gave up on, while no other has been sent since:
 /// the buyer is being asked for a new invoice because of it.
-PayoutDestination? unreplacedFailure(List<PayoutDestination> route) =>
-    route.isNotEmpty && route.last.outcome == PayoutOutcome.failed
-        ? route.last
-        : null;
+PayoutDestination? unreplacedFailure(List<PayoutDestination> route) {
+  final sent = route.where((d) => !isNodeClaim(d));
+  return sent.isNotEmpty && sent.last.outcome == PayoutOutcome.failed
+      ? sent.last
+      : null;
+}
 
 /// How a submission's destination was chosen: by the NWC wallet when it made
 /// the invoice, the default address when the buyer sent that one unchanged,
@@ -118,12 +144,27 @@ String destinationLabel(AppLocalizations l10n, PayoutDestination d) {
   return l10n.payoutInvoice(shortInvoice(d.destination));
 }
 
+/// The invoice [d] stands for when it is one the user can copy from the
+/// destination row itself: entered by hand, or named by the node's proof.
+/// Null for an address, and for the NWC wallet's invoice, whose row names the
+/// wallet instead.
+String? invoiceDestination(PayoutDestination d) =>
+    d.isLightningAddress || d.source == PayoutSource.nwcWallet
+        ? null
+        : d.destination;
+
+/// The invoice to show in its own row, where the destination row does not
+/// already carry it: the one the NWC wallet generated. Null otherwise.
+String? separateInvoice(PayoutDestination d) =>
+    d.source == PayoutSource.nwcWallet ? d.destination : null;
+
 /// Who chose the destination, in words.
 String sourceLabel(AppLocalizations l10n, PayoutSource source) =>
     switch (source) {
       PayoutSource.defaultLightningAddress => l10n.payoutSourceDefaultAddress,
       PayoutSource.nwcWallet => l10n.payoutSourceNwcWallet,
       PayoutSource.entered => l10n.payoutSourceEntered,
+      PayoutSource.notRecordedHere => l10n.payoutSourceNotRecordedHere,
     };
 
 /// What became of a destination, in words.
@@ -137,8 +178,12 @@ String outcomeLabel(AppLocalizations l10n, PayoutDestination d) => switch (d
         : l10n.payoutOutcomeFailedAttempts(d.attempts!),
   PayoutOutcome.rejected => l10n.payoutOutcomeRejected,
   PayoutOutcome.replaced => l10n.payoutOutcomeReplaced,
-  PayoutOutcome.paid => l10n.payoutOutcomePaid,
+  // Only a proof on an invoice sent from here makes it a fact (#978).
+  PayoutOutcome.paid =>
+    d.verified ? l10n.payoutOutcomePaidVerified : l10n.payoutOutcomePaid,
   PayoutOutcome.maybePaid => l10n.payoutOutcomeMaybePaid,
+  PayoutOutcome.unpaid => l10n.payoutOutcomeUnpaid,
+  PayoutOutcome.proofRefused => l10n.payoutOutcomeProofRefused,
 };
 
 /// The machine word of an outcome for the `trade.payout` readout.
@@ -150,4 +195,6 @@ String outcomeMachineName(PayoutOutcome outcome) => switch (outcome) {
   PayoutOutcome.replaced => 'replaced',
   PayoutOutcome.paid => 'paid',
   PayoutOutcome.maybePaid => 'maybe-paid',
+  PayoutOutcome.unpaid => 'unpaid',
+  PayoutOutcome.proofRefused => 'proof-refused',
 };

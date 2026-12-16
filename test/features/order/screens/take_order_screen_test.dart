@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mostro/features/order/widgets/explanatory_note.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
@@ -1029,6 +1030,14 @@ void main() {
     });
   });
 
+  /// The payout note sits under the order's rows: brought into view before
+  /// it is read, as the screen is a lazy list.
+  Future<void> scrollToNote(WidgetTester tester) => tester.scrollUntilVisible(
+    find.byType(ExplanatoryNote),
+    100,
+    scrollable: find.byType(Scrollable).first,
+  );
+
   // #823: a buyer with a default Lightning address is told where the sats go
   // before taking, and can change it for this trade only.
   group('where the sats go', () {
@@ -1047,6 +1056,7 @@ void main() {
 
         expect(find.text('Your sats go to'), findsOneWidget);
         expect(find.text('alice@example.com'), findsOneWidget);
+        await scrollToNote(tester);
         expect(
           find.textContaining(
             'Your sats will be sent to alice@example.com, your default '
@@ -1169,6 +1179,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('An invoice you add'), findsOneWidget);
+        await scrollToNote(tester);
         expect(
           find.textContaining('you will add the invoice your sats are paid to'),
           findsOneWidget,
@@ -1250,6 +1261,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('bob@example.org'), findsOneWidget);
+        await scrollToNote(tester);
         expect(
           find.textContaining('bob@example.org, for this trade only'),
           findsOneWidget,

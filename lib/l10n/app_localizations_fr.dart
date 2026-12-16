@@ -5129,7 +5129,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutNotPaidLabel => 'Non payé à';
 
   @override
-  String get payoutChosenByLabel => 'Choisi par';
+  String get payoutChosenByLabel => 'Choix';
 
   @override
   String get payoutAmountLabel => 'Montant';
@@ -5162,10 +5162,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutSourceDefaultAddress => 'Votre adresse par défaut';
 
   @override
-  String get payoutSourceNwcWallet => 'Votre portefeuille NWC';
+  String get payoutSourceNwcWallet => 'Générée par votre portefeuille NWC';
 
   @override
-  String get payoutSourceEntered => 'Vous, pour cette transaction';
+  String get payoutSourceEntered => 'Saisie par vous';
+
+  @override
+  String get payoutSourceNotRecordedHere => 'Non enregistrée sur cet appareil';
+
+  @override
+  String get payoutOutcomePaidVerified => 'Payé (vérifié)';
+
+  @override
+  String get payoutPreimageLabel => 'Preuve de paiement';
+
+  @override
+  String get payoutPreimageCopied => 'Preuve de paiement copiée';
+
+  @override
+  String get payoutNotRecordedHereBody =>
+      'Cet appareil n\'a aucune trace de l\'envoi de cette facture. Ce n\'est pas forcément un problème : si vous avez donné une adresse Lightning, son portefeuille a créé cette facture ; cela arrive aussi si vous avez envoyé la facture depuis un autre appareil, ou si son enregistrement ici a échoué. Comme elle n\'est pas enregistrée ici, le paiement repose sur la parole du nœud.\n\nSi vous ne la reconnaissez pas, vérifiez que personne d\'autre n\'a vos mots secrets.';
+
+  @override
+  String get payoutReportedPaidToLabel => 'Paiement annoncé à';
+
+  @override
+  String get payoutNodeSaysPaidLabel => 'Le nœud dit avoir payé';
+
+  @override
+  String get payoutOutcomeUnpaid => 'Non payé : le nœud en a payé un autre';
+
+  @override
+  String get payoutOutcomeProofRefused =>
+      'Non confirmé : la preuve du nœud n\'est pas valide';
 
   @override
   String get payoutOutcomeSubmitted => 'En attente';
@@ -5195,7 +5224,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutOutcomeRejected => 'Refusé par le nœud';
 
   @override
-  String get payoutOutcomePaid => 'Payé';
+  String get payoutOutcomePaid => 'Payé, selon le nœud';
 
   @override
   String get payoutHashCopied => 'Hash du paiement copié';

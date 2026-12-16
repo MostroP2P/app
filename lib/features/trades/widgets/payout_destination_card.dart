@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,16 +11,20 @@ import 'package:mostro/features/order/providers/trade_state_provider.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart';
 import 'package:mostro/features/trades/models/payout_route_rules.dart';
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/src/rust/api/types.dart'
     show PayoutDestination, PayoutOutcome, PayoutSource;
 
 /// Where the buyer's sats went (#823): the destination the node paid, or the
 /// one it is paying, how it was chosen, the amount, what became of it, the
 /// payment hash to find it in a wallet, and every destination tried before.
+/// With the node's payout proof (#978) it also shows the proof of payment,
+/// and says the payment is certain only when the proof names an invoice
+/// sent from here; an invoice only the node names is listed as its word.
 ///
-/// Built from what this device sent (`payout_destinations`), so it says
-/// nothing for a trade whose destinations were sent from another device,
-/// and draws nothing then. Shown to the buyer only.
+/// Built from what this device sent (`payout_destinations`) and from the
+/// node's proof, which can name an invoice not recorded here. With neither
+/// it draws nothing. Shown to the buyer only.
 class PayoutDestinationCard extends ConsumerWidget {
   const PayoutDestinationCard({super.key, required this.orderId});
 
@@ -78,25 +83,53 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
     if (!_open.remove(key)) _open.add(key);
   });
 
+  /// The proof landing while the card is on screen turns "Paid" into "Paid
+  /// (verified)": said aloud, since nothing else on screen moves
+  /// (DS-A11Y-2). A card first drawn verified says nothing.
+  @override
+  void didUpdateWidget(PayoutDestinationRows oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final was = leadingDestination(oldWidget.route);
+    final now = leadingDestination(widget.route);
+    if (now == null || !now.verified || (was?.verified ?? false)) return;
+    final l10n = AppLocalizations.of(context);
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      outcomeLabel(l10n, now),
+      Directionality.of(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lead = leadingDestination(widget.route)!;
+    final leadInvoice = invoiceDestination(lead);
     return OrderDataCard(
       rows: [
         OrderDataRow(
           icon: Icons.bolt_rounded,
           label: switch (lead.outcome) {
             _ when !widget.started => l10n.payoutWillGoToLabel,
-            PayoutOutcome.paid => l10n.payoutPaidToLabel,
-            PayoutOutcome.maybePaid => l10n.payoutMaybePaidToLabel,
+            PayoutOutcome.paid when lead.verified => l10n.payoutPaidToLabel,
+            PayoutOutcome.paid => l10n.payoutReportedPaidToLabel,
+            PayoutOutcome.maybePaid ||
+            PayoutOutcome.proofRefused => l10n.payoutMaybePaidToLabel,
             PayoutOutcome.submitted ||
             PayoutOutcome.retrying => l10n.payoutSendingToLabel,
             PayoutOutcome.failed ||
             PayoutOutcome.rejected ||
-            PayoutOutcome.replaced => l10n.payoutNotPaidLabel,
+            PayoutOutcome.replaced ||
+            PayoutOutcome.unpaid => l10n.payoutNotPaidLabel,
           },
-          value: OrderDataValue(destinationLabel(l10n, lead)),
+          value:
+              leadInvoice == null
+                  ? OrderDataValue(destinationLabel(l10n, lead))
+                  : _CopyValue(text: destinationLabel(l10n, lead)),
+          onTap:
+              leadInvoice == null
+                  ? null
+                  : () => _copy(context, leadInvoice, l10n.payoutInvoiceCopied),
         ),
         if (widget.started)
           OrderDataRow(
@@ -105,8 +138,25 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
             value: OrderDataValue(outcomeLabel(l10n, lead)),
           ),
         ..._details(context, l10n, lead),
+        for (final claim in nodeClaims(widget.route)) ...[
+          _openingRow(
+            l10n.payoutNodeSaysPaidLabel,
+            claim,
+            Icons.receipt_long_outlined,
+            destinationLabel(l10n, claim),
+          ),
+          if (_open.contains(_key(claim))) ..._details(context, l10n, claim),
+        ],
         for (final earlier in earlierDestinations(widget.route)) ...[
-          _earlierRow(l10n, earlier),
+          _openingRow(
+            l10n.payoutTriedBeforeLabel,
+            earlier,
+            Icons.history_rounded,
+            l10n.payoutTriedBeforeValue(
+              destinationLabel(l10n, earlier),
+              outcomeLabel(l10n, earlier),
+            ),
+          ),
           if (_open.contains(_key(earlier)))
             ..._details(context, l10n, earlier),
         ],
@@ -116,25 +166,23 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
 
   /// `Tried before · alice@example.com · Failed ⌄`: opens or closes the
   /// destination's details in place.
-  Widget _earlierRow(AppLocalizations l10n, PayoutDestination d) {
+  Widget _openingRow(
+    String label,
+    PayoutDestination d,
+    IconData icon,
+    String value,
+  ) {
     final open = _open.contains(_key(d));
     final book = OrderBookPalette.of(context);
     return Semantics(
       expanded: open,
       child: OrderDataRow(
-        icon: Icons.history_rounded,
-        label: l10n.payoutTriedBeforeLabel,
+        icon: icon,
+        label: label,
         value: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: OrderDataValue(
-                l10n.payoutTriedBeforeValue(
-                  destinationLabel(l10n, d),
-                  outcomeLabel(l10n, d),
-                ),
-              ),
-            ),
+            Flexible(child: OrderDataValue(value)),
             const SizedBox(width: 4),
             Icon(
               open ? Icons.expand_less : Icons.expand_more,
@@ -149,8 +197,9 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
   }
 
   /// Who chose [d], what it pays, and what identifies it in a wallet: the
-  /// invoice an NWC wallet made (its name alone does not say which one) and
-  /// the payment hash, each copied whole by its row.
+  /// invoice an NWC wallet made (its name alone does not say which one) or
+  /// the payment hash and the proof of payment from the node's payout proof
+  /// (#978), each copied whole by its row.
   List<Widget> _details(
     BuildContext context,
     AppLocalizations l10n,
@@ -158,13 +207,18 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
   ) {
     final sats = d.amountSats?.toInt();
     final hash = d.paymentHash;
-    final walletInvoice =
-        !d.isLightningAddress && d.source == PayoutSource.nwcWallet;
+    final preimage = d.preimage;
+    final invoice = separateInvoice(d);
+    final notRecordedHere = d.source == PayoutSource.notRecordedHere;
     return [
       OrderDataRow(
         icon: Icons.person_outline_rounded,
         label: l10n.payoutChosenByLabel,
-        value: OrderDataValue(sourceLabel(l10n, d.source)),
+        value:
+            notRecordedHere
+                ? _InfoValue(text: sourceLabel(l10n, d.source))
+                : OrderDataValue(sourceLabel(l10n, d.source)),
+        onTap: notRecordedHere ? () => _explainNotRecordedHere(context) : null,
       ),
       if (sats != null)
         OrderDataRow(
@@ -175,12 +229,12 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
             figures: true,
           ),
         ),
-      if (walletInvoice)
+      if (invoice != null)
         OrderDataRow(
           icon: Icons.receipt_long_outlined,
           label: l10n.payoutInvoiceLabel,
-          value: _CopyValue(text: shortInvoice(d.destination)),
-          onTap: () => _copy(context, d.destination, l10n.payoutInvoiceCopied),
+          value: _CopyValue(text: shortInvoice(invoice)),
+          onTap: () => _copy(context, invoice, l10n.payoutInvoiceCopied),
         ),
       if (hash != null)
         OrderDataRow(
@@ -189,13 +243,69 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
           value: _CopyValue(text: shortPaymentHash(hash)),
           onTap: () => _copy(context, hash, l10n.payoutHashCopied),
         ),
+      if (preimage != null)
+        OrderDataRow(
+          icon: Icons.key_rounded,
+          label: l10n.payoutPreimageLabel,
+          value: _CopyValue(text: shortPaymentHash(preimage)),
+          onTap: () => _copy(context, preimage, l10n.payoutPreimageCopied),
+        ),
     ];
+  }
+
+  /// Why an invoice the node paid is not on this device (#978): said so it
+  /// does not alarm, with the one check worth making.
+  static void _explainNotRecordedHere(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showMostroDialog<void>(
+      context: context,
+      builder:
+          (dialogContext) => MostroDialog(
+            title: l10n.payoutSourceNotRecordedHere,
+            body: l10n.payoutNotRecordedHereBody,
+            primary: ModalAction(
+              label: l10n.okButtonLabel,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+          ),
+    );
   }
 
   static void _copy(BuildContext context, String text, String confirmation) {
     Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.selectionClick();
     showOrderDetailSnackBar(context, confirmation);
+  }
+}
+
+/// A value whose row explains it: the text and an info icon, drawn like
+/// [_CopyValue] so the row reads as one that does something when tapped.
+/// The icon carries a tooltip and a semantic label (DS-CMP-7).
+class _InfoValue extends StatelessWidget {
+  const _InfoValue({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = OrderBookPalette.of(context);
+    final more = AppLocalizations.of(context).moreInformationTooltip;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: OrderDataValue(text)),
+        const SizedBox(width: 8),
+        Tooltip(
+          message: more,
+          child: Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: book.limeIcon,
+            semanticLabel: more,
+          ),
+        ),
+      ],
+    );
   }
 }
 

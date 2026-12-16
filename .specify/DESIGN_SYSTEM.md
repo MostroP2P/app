@@ -338,6 +338,7 @@ one-to-one choice in their ARB files.
 | The chain a coin travels on, named in its payment method | network | red | chain, cadena |
 | Where a coin is received | address | dirección | wallet, cuenta |
 | A coin transfer's identifier on its chain | transaction ID | ID de la transacción | txid, hash |
+| The node's evidence that it paid a payout invoice (its preimage) | proof of payment | prueba de pago | preimage, preimagen, receipt |
 
 ---
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mostro/features/order/providers/trade_state_provider.dart';
 import 'package:mostro/src/rust/api/types.dart';
 
+import '../../../support/fake_payout.dart';
 import '../../../support/fake_trades.dart';
 import '../../../support/provider_harness.dart';
 
@@ -300,6 +301,85 @@ void main() {
 
       // Assert
       expect(observed, ['lnbc1hold']);
+    });
+  });
+
+  group('payoutDestinationsProvider', () {
+    late List<PayoutDestination> current;
+    var reads = 0;
+
+    List<Override> reader() => [
+      payoutDestinationsReaderProvider.overrideWithValue((orderId) async {
+        reads++;
+        return current;
+      }),
+    ];
+
+    testWidgets('a payment without a proof is no longer polled, but the '
+        'doorbell still reads it', (tester) async {
+      // Arrange: the public `success` marked it paid; the proof may follow.
+      current = [fakePayoutDestination(outcome: PayoutOutcome.paid)];
+      await observe(tester, payoutDestinationsProvider('order-1'), reader());
+      final before = reads;
+
+      // Act + Assert: the safety interval passes without a read...
+      await tester.pump(tradeSafetyPollInterval);
+      await tester.pump();
+      expect(reads, before);
+
+      // ...and the doorbell rung when the proof lands still reads.
+      await ring(tester, 'order-1');
+      expect(reads, before + 1);
+      container.dispose();
+    });
+
+    testWidgets('keeps following a payment marked without a proof', (
+      tester,
+    ) async {
+      // Arrange: the public `success` marked the destination paid first.
+      current = [fakePayoutDestination(outcome: PayoutOutcome.paid)];
+      final observed = await observe(
+        tester,
+        payoutDestinationsProvider('order-1'),
+        reader(),
+      );
+
+      // Act: the buyer's `purchase-completed` brings the proof.
+      current = [
+        fakePayoutDestination(
+          outcome: PayoutOutcome.paid,
+          preimage: 'aa' * 32,
+          verified: true,
+        ),
+      ];
+      await ring(tester, 'order-1');
+
+      // Assert
+      expect(observed, hasLength(2));
+      expect(observed.last.single.preimage, 'aa' * 32);
+      container.dispose();
+    });
+
+    testWidgets('stops once the proof verifies a destination', (tester) async {
+      // Arrange
+      current = [
+        fakePayoutDestination(
+          outcome: PayoutOutcome.paid,
+          preimage: 'aa' * 32,
+          verified: true,
+        ),
+      ];
+      final observed = await observe(
+        tester,
+        payoutDestinationsProvider('order-1'),
+        reader(),
+      );
+
+      // Act
+      await ring(tester, 'order-1');
+
+      // Assert: a proven record never changes, so nothing is read again.
+      expect(observed, hasLength(1));
     });
   });
 

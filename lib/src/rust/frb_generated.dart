@@ -10488,8 +10488,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PayoutDestination dco_decode_payout_destination(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return PayoutDestination(
       destination: dco_decode_String(arr[0]),
       isLightningAddress: dco_decode_bool(arr[1]),
@@ -10502,6 +10502,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       outcomeAt: dco_decode_opt_box_autoadd_i_64(arr[8]),
       attempts: dco_decode_opt_box_autoadd_u_32(arr[9]),
       rejection: dco_decode_opt_String(arr[10]),
+      preimage: dco_decode_opt_String(arr[11]),
+      verified: dco_decode_bool(arr[12]),
     );
   }
 
@@ -14013,6 +14015,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_outcomeAt = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_attempts = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_rejection = sse_decode_opt_String(deserializer);
+    var var_preimage = sse_decode_opt_String(deserializer);
+    var var_verified = sse_decode_bool(deserializer);
     return PayoutDestination(
       destination: var_destination,
       isLightningAddress: var_isLightningAddress,
@@ -14025,6 +14029,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       outcomeAt: var_outcomeAt,
       attempts: var_attempts,
       rejection: var_rejection,
+      preimage: var_preimage,
+      verified: var_verified,
     );
   }
 
@@ -17468,6 +17474,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_i_64(self.outcomeAt, serializer);
     sse_encode_opt_box_autoadd_u_32(self.attempts, serializer);
     sse_encode_opt_String(self.rejection, serializer);
+    sse_encode_opt_String(self.preimage, serializer);
+    sse_encode_bool(self.verified, serializer);
   }
 
   @protected
