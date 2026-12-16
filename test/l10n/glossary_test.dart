@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Reads the ARB sources, so a new string that drifts fails here before a
 /// screen shows it.
 void main() {
-  const locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt'];
+  const locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt', 'ca'];
 
   Map<String, String> arb(String locale) {
     final raw =
@@ -25,7 +25,7 @@ void main() {
   // "gewählt": no word boundary inside it.
   final chosen = RegExp(
     r'\b(chosen|elegid[oa]s?|escolhid[oa]s?|choisie?s?|scelt[oaie]|gekozen'
-    r'|gewählt(?:e[nmrs]?)?)\b',
+    r'|triats?|triad(?:a|es)|gewählt(?:e[nmrs]?)?)\b',
     caseSensitive: false,
   );
 
@@ -34,6 +34,7 @@ void main() {
       'chosen',
       'elegido', 'elegida', 'elegidos', 'elegidas',
       'escolhido', 'escolhida', 'escolhidos', 'escolhidas',
+      'triat', 'triada', 'triats', 'triades',
       'choisi', 'choisie', 'choisis', 'choisies',
       'scelto', 'scelta', 'scelti', 'scelte',
       'gekozen',
@@ -46,6 +47,7 @@ void main() {
     for (final word in [
       'selected', 'seleccionadas', 'sélectionnées', 'selezionate',
       'geselecteerd', 'ausgewählt', 'ausgewählte', 'selecionadas',
+      'seleccionats',
     ]) {
       expect(chosen.hasMatch('2 $word'), isFalse, reason: word);
     }

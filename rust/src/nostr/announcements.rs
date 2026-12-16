@@ -44,7 +44,7 @@ const ALLOWLIST: &[&str] = &[
 /// The reader needs only [`ENGLISH`]: it notes any other one missing, and any
 /// locale not listed here, as a [`Leniency`], so adding a language does not
 /// break announcements in either direction (#999).
-pub const SUPPORTED_LOCALES: [&str; 7] = ["en", "es", "fr", "de", "it", "nl", "pt"];
+pub const SUPPORTED_LOCALES: [&str; 8] = ["en", "es", "fr", "de", "it", "nl", "pt", "ca"];
 
 /// The one locale every announcement must carry: the copy any reader whose
 /// language the event lacks is shown.
@@ -494,7 +494,7 @@ mod tests {
             "locales": {
                 "en": locale("en"), "es": locale("es"), "fr": locale("fr"),
                 "de": locale("de"), "it": locale("it"), "nl": locale("nl"),
-                "pt": locale("pt"),
+                "pt": locale("pt"), "ca": locale("ca"),
             },
             "url": "https://mostro.network/blog/2-1",
         })
@@ -914,7 +914,7 @@ mod tests {
 
         assert_eq!(body.leniencies, vec![Leniency::MissingLocale("it".into())]);
         let locales: Vec<&str> = body.texts.iter().map(|t| t.locale.as_str()).collect();
-        assert_eq!(locales, ["en", "es", "fr", "de", "nl", "pt"]);
+        assert_eq!(locales, ["en", "es", "fr", "de", "nl", "pt", "ca"]);
     }
 
     /// English is the copy every other reader falls back to.

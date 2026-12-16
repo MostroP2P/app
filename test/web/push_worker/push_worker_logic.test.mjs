@@ -127,6 +127,7 @@ test('the chat-wake notice follows the browser language', () => {
   assert.equal(noticeFor(payload, ['es-AR', 'en']).body, 'Tienes un mensaje nuevo');
   assert.equal(noticeFor(payload, ['fr-CA']).body, 'Vous avez un nouveau message');
   assert.equal(noticeFor(payload, ['pt-BR']).body, 'Você tem uma nova mensagem');
+  assert.equal(noticeFor(payload, ['ca-ES']).body, 'Tens un missatge nou');
   assert.equal(noticeFor(payload, ['ja-JP', 'de-DE']).body, 'Du hast eine neue Nachricht');
 });
 

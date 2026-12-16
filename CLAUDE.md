@@ -174,7 +174,7 @@ bridged by flutter_rust_bridge.
 - Wire status strings are **kebab-case** (`waiting-buyer-invoice`, `fiat-sent`).
 
 ## Translations
-- **All user-facing strings are Dart-level** (Flutter l10n): `lib/l10n/app_{en,es,fr,de,it,nl,pt}.arb`,
+- **All user-facing strings are Dart-level** (Flutter l10n): `lib/l10n/app_{en,es,fr,de,it,nl,pt,ca}.arb`,
   config `l10n.yaml`, generated `AppLocalizations` via `flutter gen-l10n`, used with
   `AppLocalizations.of(context)`.
 - **One exception, deliberate:** `lib/core/startup_failure.dart` hard-codes its
@@ -455,7 +455,7 @@ bridged by flutter_rust_bridge.
   stays shown. Dart renders what `api::announcements` hands it and decides nothing:
   `announcement_cards.dart` reconciles the Sembast cards to each snapshot, the copy follows
   the locale on screen, a dismissed `critical` stays listed, read. Publish with
-  `cargo run --bin announce` + `nak`, to every default relay, in all seven locales — the
+  `cargo run --bin announce` + `nak`, to every default relay, in all eight locales — the
   validator refuses a partial one, and `SUPPORTED_LOCALES` is held equal to the ARBs. The
   reader is the tolerant side (#999): it requires only `en`, shows English for a missing
   locale and ignores an unknown one, so adding an app language breaks no announcement.

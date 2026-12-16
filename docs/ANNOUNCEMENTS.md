@@ -57,7 +57,8 @@ a relay it never asks.
     "de": { "title": "…", "body": "…" },
     "it": { "title": "…", "body": "…" },
     "nl": { "title": "…", "body": "…" },
-    "pt": { "title": "…", "body": "…" }
+    "pt": { "title": "…", "body": "…" },
+    "ca": { "title": "…", "body": "…" }
   }
 }
 ```
@@ -70,7 +71,7 @@ a relay it never asks.
 | `max_version` | Show only to app versions **<** this: write the version the announcement is *about*. "2.2 is out" with `max_version: "2.2"` reaches everyone below 2.2 and nobody on it. Semver; no build metadata (`2.2.0+7`). |
 | `severity` | `info` (releases, features, events), `warning` (outages, a relay retired, anything with a deadline), `critical` (a security issue the user must act on now). The app paints the level; you never choose a colour. **`critical` is for security.** Spend it on a release and users learn that red means nothing. |
 | `url` | At most one link, `https` only. It is the only tappable thing on the card. |
-| `locales` | **All seven, no others**: `en es fr de it nl pt` — the app's locales, and the only ones it can render. Title ≤ 80 characters, body ≤ 500, plain text: no markup, no links in the body. |
+| `locales` | **All eight, no others**: `en es fr de it nl pt ca` — the app's locales, and the only ones it can render. Title ≤ 80 characters, body ≤ 500, plain text: no markup, no links in the body. |
 
 The app shows the copy of the locale the phone is in. Write the English first, translate
 the rest before publishing; the validator refuses a missing locale and an extra one. The
@@ -121,7 +122,7 @@ delete.
 ## Checklist before `nak`
 
 1. The validator printed the summary and `✓ unsigned event written`.
-2. The seven titles in the summary are the right language each.
+2. The eight titles in the summary are the right language each.
 3. The expiry and the version bounds say what you mean (`reaches …`).
 4. The `id` is new — or you mean to replace the announcement that already has it.
 5. The key you sign with is on `ALLOWLIST` of the **released** app. A key merged to `main`
