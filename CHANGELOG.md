@@ -4,6 +4,26 @@ All notable changes to Mostro are documented here, newest first. This file is
 written by the release workflow (docs/RELEASING.md) — do not edit it by hand.
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.1.5] - 2026-12-16
+
+### ✨ Features
+
+- **payout:** show the node's payout proof on the payout card ([#988](https://github.com/MostroP2P/app/pull/988)) by @Catrya
+- warn when the device clock is wrong ([#985](https://github.com/MostroP2P/app/pull/985)) by @21Mill
+- **mascot:** dress up every day from 15 December to 1 January ([#977](https://github.com/MostroP2P/app/pull/977)) by @grunch
+
+### 📚 Documentation
+
+- point the web app links at app.mostro.network (#958) ([#979](https://github.com/MostroP2P/app/pull/979)) by @grunch
+
+### 👷 Build & CI
+
+- pin actions/checkout in the pull request size workflow ([#989](https://github.com/MostroP2P/app/pull/989)) by @Catrya
+
+### 🧹 Chores
+
+- **deps:** bump mostro-core to 0.17.5 ([#987](https://github.com/MostroP2P/app/pull/987)) by @Catrya
+
 ## [2.1.4] - 2026-12-09
 
 ### ✨ Features
