@@ -97,6 +97,6 @@ void main() {
       find.text(de.invoiceYouGetLabel),
     );
     final line = label.getFullHeightForCaret(const TextPosition(offset: 0));
-    expect(label.size.height, greaterThan(line! * 1.5));
+    expect(label.size.height, greaterThan(line * 1.5));
   });
 }
