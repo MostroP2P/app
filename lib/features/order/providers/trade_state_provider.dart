@@ -49,6 +49,10 @@ final payoutAmountReaderProvider = Provider<Future<BigInt?> Function(String)>(
 /// (or a resync asks everyone to), and every [tradeSafetyPollInterval]
 /// besides — until a value [isFinal].
 ///
+/// Once a value [isSettled], only the doorbell reads again: what can still
+/// change is rare and always rings, so the safety poll stops re-reading an
+/// unchanged value every 30 s for as long as the screen is open.
+///
 /// With [keepGoingOnError] a failed read is logged and retried on the next
 /// wake-up; without it the error ends the stream, so a screen can tell a
 /// broken status subscription from a slow one.
@@ -57,6 +61,7 @@ Stream<T> _followTrade<T>(
   String orderId, {
   required Future<T> Function() read,
   required bool Function(T value) isFinal,
+  bool Function(T value)? isSettled,
   bool keepGoingOnError = false,
 }) async* {
   var wake = Completer<void>();
@@ -85,18 +90,20 @@ Stream<T> _followTrade<T>(
     // Armed before the read: a touch landing while the read is in flight
     // re-reads right after it instead of being lost.
     wake = Completer<void>();
+    var settled = false;
     try {
       final value = await read();
       if (disposed) return;
       yield value;
       if (isFinal(value)) return;
+      settled = isSettled?.call(value) ?? false;
     } catch (e, st) {
       if (!keepGoingOnError) rethrow;
       debugPrint('[trade-follow] read failed for order=$orderId: $e\n$st');
     }
-    poll = Timer(tradeSafetyPollInterval, ring);
+    poll = settled ? null : Timer(tradeSafetyPollInterval, ring);
     await wake.future;
-    poll.cancel();
+    poll?.cancel();
   }
 }
 
@@ -136,10 +143,18 @@ final payoutDestinationsProvider = StreamProvider.family
         ref,
         orderId,
         read: () => read(orderId),
-        // Only the node's proof is the last word: a payment marked without
-        // one (the public `success` usually lands first) can still be
-        // corrected by the proof in `purchase-completed`.
-        isFinal: (route) => route.any((d) => d.preimage != null),
+        // Only a proof on an invoice sent from here is the last word: a
+        // payment marked without one (the public `success` usually lands
+        // first) can still be settled by the proof in `purchase-completed`,
+        // which rings when it lands — so from then on no safety poll.
+        isFinal: (route) => route.any((d) => d.verified),
+        isSettled:
+            (route) => route.any(
+              (d) =>
+                  d.outcome == PayoutOutcome.paid ||
+                  d.outcome == PayoutOutcome.maybePaid ||
+                  d.outcome == PayoutOutcome.proofRefused,
+            ),
       );
     });
 

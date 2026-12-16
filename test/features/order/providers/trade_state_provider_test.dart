@@ -306,12 +306,32 @@ void main() {
 
   group('payoutDestinationsProvider', () {
     late List<PayoutDestination> current;
+    var reads = 0;
 
     List<Override> reader() => [
-      payoutDestinationsReaderProvider.overrideWithValue(
-        (orderId) async => current,
-      ),
+      payoutDestinationsReaderProvider.overrideWithValue((orderId) async {
+        reads++;
+        return current;
+      }),
     ];
+
+    testWidgets('a payment without a proof is no longer polled, but the '
+        'doorbell still reads it', (tester) async {
+      // Arrange: the public `success` marked it paid; the proof may follow.
+      current = [fakePayoutDestination(outcome: PayoutOutcome.paid)];
+      await observe(tester, payoutDestinationsProvider('order-1'), reader());
+      final before = reads;
+
+      // Act + Assert: the safety interval passes without a read...
+      await tester.pump(tradeSafetyPollInterval);
+      await tester.pump();
+      expect(reads, before);
+
+      // ...and the doorbell rung when the proof lands still reads.
+      await ring(tester, 'order-1');
+      expect(reads, before + 1);
+      container.dispose();
+    });
 
     testWidgets('keeps following a payment marked without a proof', (
       tester,
@@ -329,7 +349,7 @@ void main() {
         fakePayoutDestination(
           outcome: PayoutOutcome.paid,
           preimage: 'aa' * 32,
-          paidInvoice: fakePayoutInvoice,
+          verified: true,
         ),
       ];
       await ring(tester, 'order-1');
@@ -340,10 +360,14 @@ void main() {
       container.dispose();
     });
 
-    testWidgets('stops once a destination carries the proof', (tester) async {
+    testWidgets('stops once the proof verifies a destination', (tester) async {
       // Arrange
       current = [
-        fakePayoutDestination(outcome: PayoutOutcome.paid, preimage: 'aa' * 32),
+        fakePayoutDestination(
+          outcome: PayoutOutcome.paid,
+          preimage: 'aa' * 32,
+          verified: true,
+        ),
       ];
       final observed = await observe(
         tester,
