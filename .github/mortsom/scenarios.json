@@ -582,8 +582,9 @@
     },
     {
       "name": "nwc_cancel_payment",
-      "family": "recovery",
+      "family": "nwc",
       "tags": [
+        "nwc",
         "recovery",
         "wallet"
       ],
@@ -604,6 +605,165 @@
         "cancel"
       ],
       "timeout_secs": 1200
+    },
+    {
+      "name": "nwc_happy_buy",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
+    },
+    {
+      "name": "nwc_happy_sell",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
+    },
+    {
+      "name": "nwc_invoice_fails_then_manual",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "external-wallet",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
+    },
+    {
+      "name": "nwc_payment_refused_then_manual",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "external-wallet",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
+    },
+    {
+      "name": "nwc_wallet_survives_restart",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
+    },
+    {
+      "name": "nwc_wallet_unreachable_then_manual",
+      "family": "nwc",
+      "tags": [
+        "nwc"
+      ],
+      "moves_value": true,
+      "needs_solver": false,
+      "needs_app_wallet": true,
+      "needs_bonded_daemon": false,
+      "needs": [],
+      "requires": [
+        "onboarding",
+        "custom-node-selection",
+        "local-relay-configuration",
+        "nwc",
+        "external-wallet",
+        "create-order",
+        "take-order",
+        "hold-invoice-payment",
+        "buyer-invoice",
+        "fiat-sent",
+        "release",
+        "completed-observation"
+      ],
+      "timeout_secs": 1800
     },
     {
       "name": "payout_fails_then_replaced",

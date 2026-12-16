@@ -40,7 +40,7 @@ jobs:
         env:
           SHA: ${{ github.sha }}
         run: |
-          printf '{"sha": "%s", "mortsom_ref": "%s"}\n' "$SHA" "86d468c310eb896757da5e9d10fe7b7994219bd3" > meta.json
+          printf '{"sha": "%s", "mortsom_ref": "%s"}\n' "$SHA" "7ad809888cc61d430ca7ba7eb41b43fa773aa6b9" > meta.json
           cat meta.json
       - uses: actions/upload-artifact@v4
         with:
@@ -50,20 +50,20 @@ jobs:
 
   plain:
     needs: select
-    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@86d468c310eb896757da5e9d10fe7b7994219bd3
+    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
     with:
       app_ref: main
       scenarios: ${{ needs.select.outputs.plain }}
       bond: false
-      mortsom_ref: 86d468c310eb896757da5e9d10fe7b7994219bd3
+      mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
       artifact_name: mortsom-baseline-plain
 
   bond:
     needs: select
-    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@86d468c310eb896757da5e9d10fe7b7994219bd3
+    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
     with:
       app_ref: main
       scenarios: ${{ needs.select.outputs.bond }}
       bond: true
-      mortsom_ref: 86d468c310eb896757da5e9d10fe7b7994219bd3
+      mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
       artifact_name: mortsom-baseline-bond
