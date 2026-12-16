@@ -327,11 +327,11 @@ void main() {
       for (final file in [
         'mostro-v2.0.1-linux-x64.tar.gz',
         'mostro-v2.0.1-windows-x64.zip',
-        'mostro-v2.0.1-macos-universal.zip',
         'mostro-v2.0.1-ios-unsigned.ipa',
       ]) {
         expect(body, contains('/releases/download/v2.0.1/$file'));
       }
+      expect(body.toLowerCase(), isNot(contains('macos')));
     });
 
     test('offers the app bundle to Play Console, not to phones', () {
@@ -350,7 +350,6 @@ void main() {
 
       // Assert — none of the desktop or iOS builds is signed by a vendor
       // certificate, and each OS blocks that in its own way.
-      expect(body, contains('xattr -dr com.apple.quarantine'));
       expect(body, contains('SmartScreen'));
       expect(body, contains('sideload'));
     });
@@ -371,9 +370,8 @@ void main() {
       // Assert
       expect(body, contains('mostro-v2.0.1-linux-x64.tar.gz'));
       expect(body, isNot(contains('mostro-v2.0.1-windows-x64.zip')));
-      expect(body, isNot(contains('mostro-v2.0.1-macos-universal.zip')));
       expect(body, isNot(contains('SmartScreen')));
-      expect(body, contains('Windows, macOS and iOS'));
+      expect(body, contains('Windows and iOS'));
     });
 
     test('names every asset the workflows upload', () {
@@ -387,7 +385,6 @@ void main() {
         'android-aab',
         'linux',
         'windows',
-        'macos',
         'ios',
       ]);
       expect(names['linux'], 'mostro-v2.0.1-linux-x64.tar.gz');
