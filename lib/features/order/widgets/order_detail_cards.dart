@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -186,15 +188,18 @@ class OrderDataRow extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: book.textTertiary),
           const SizedBox(width: 10),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: book.textSecondary),
-          ),
-          const SizedBox(width: 10),
+          // The label keeps its own width, and the value the rest, flush
+          // right (DS-CMP-24). A bare Text cannot wrap, so a label wider
+          // than the row — German at 2× text on a 320 dp card — overflows
+          // it (#969). Only that case shares the row and lets the label wrap.
           Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: value,
+            child: _LabelValue(
+              textDirection: Directionality.of(context),
+              label: Text(
+                label,
+                style: TextStyle(fontSize: 12, color: book.textSecondary),
+              ),
+              value: value,
             ),
           ),
         ],
@@ -213,6 +218,174 @@ class OrderDataRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Label and value of a data row, after the icon. The label takes its one-line
+/// width and the value the remainder, flush with the end. When the label alone
+/// is wider than the slot, it wraps and the value keeps what is left, so the
+/// row does not overflow.
+class _LabelValue extends MultiChildRenderObjectWidget {
+  _LabelValue({
+    required this.textDirection,
+    required Widget label,
+    required Widget value,
+  }) : super(children: [label, value]);
+
+  final TextDirection textDirection;
+
+  @override
+  _RenderLabelValue createRenderObject(BuildContext context) =>
+      _RenderLabelValue(textDirection);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLabelValue renderObject,
+  ) {
+    renderObject.textDirection = textDirection;
+  }
+}
+
+class _LabelValueParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderLabelValue extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _LabelValueParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _LabelValueParentData> {
+  _RenderLabelValue(this._textDirection);
+
+  static const _gap = 10.0;
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _label => firstChild!;
+  RenderBox get _value => childAfter(firstChild!)!;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _LabelValueParentData) {
+      child.parentData = _LabelValueParentData();
+    }
+  }
+
+  bool _labelFits(double width) =>
+      _label.getMaxIntrinsicWidth(double.infinity) + _gap <= width;
+
+  Size _layoutChildren(BoxConstraints constraints, ChildLayouter layoutChild) {
+    final width = constraints.maxWidth;
+    final heightBound = constraints.maxHeight;
+    if (!width.isFinite) {
+      final labelWidth = _label.getMaxIntrinsicWidth(double.infinity);
+      final valueWidth = _value.getMaxIntrinsicWidth(double.infinity);
+      final labelSize = layoutChild(
+        _label,
+        BoxConstraints(maxWidth: labelWidth),
+      );
+      final valueSize = layoutChild(
+        _value,
+        BoxConstraints(maxWidth: valueWidth),
+      );
+      return Size(
+        labelWidth + _gap + valueWidth,
+        math.max(labelSize.height, valueSize.height),
+      );
+    }
+
+    final Size labelSize;
+    final Size valueSize;
+    if (_labelFits(width)) {
+      // Unbounded, as a non-flex child of the old row was: one line, at its
+      // own width. The value ellipsizes in whatever is left.
+      labelSize = layoutChild(_label, BoxConstraints(maxHeight: heightBound));
+      valueSize = layoutChild(
+        _value,
+        BoxConstraints(
+          maxWidth: math.max(0, width - labelSize.width - _gap),
+          maxHeight: heightBound,
+        ),
+      );
+    } else {
+      // The one-line label is wider than the slot. Keep its longest word
+      // intact and give the value the rest; the value already ellipsizes.
+      final word = _label.getMinIntrinsicWidth(double.infinity);
+      final valueMax = math.max(0.0, width - _gap - math.min(word, width));
+      valueSize = layoutChild(
+        _value,
+        BoxConstraints(maxWidth: valueMax, maxHeight: heightBound),
+      );
+      labelSize = layoutChild(
+        _label,
+        BoxConstraints(
+          maxWidth: math.max(0, width - _gap - valueSize.width),
+          maxHeight: heightBound,
+        ),
+      );
+    }
+    return Size(width, math.max(labelSize.height, valueSize.height));
+  }
+
+  void _position(Size size) {
+    final label = _label;
+    final value = _value;
+    final labelData = label.parentData! as _LabelValueParentData;
+    final valueData = value.parentData! as _LabelValueParentData;
+    final labelDy = (size.height - label.size.height) / 2;
+    final valueDy = (size.height - value.size.height) / 2;
+    final atStart = _textDirection == TextDirection.ltr;
+    labelData.offset = Offset(
+      atStart ? 0 : size.width - label.size.width,
+      labelDy,
+    );
+    valueData.offset = Offset(
+      atStart ? size.width - value.size.width : 0,
+      valueDy,
+    );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _label.getMaxIntrinsicWidth(height) +
+      _gap +
+      _value.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _layoutChildren(
+        BoxConstraints(maxWidth: width),
+        ChildLayoutHelper.dryLayoutChild,
+      ).height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layoutChildren(constraints, ChildLayoutHelper.dryLayoutChild);
+
+  @override
+  void performLayout() {
+    size = constraints.constrain(
+      _layoutChildren(constraints, ChildLayoutHelper.layoutChild),
+    );
+    _position(size);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// Plain value text of a data row (DS-CMP-24): in the figures face when
