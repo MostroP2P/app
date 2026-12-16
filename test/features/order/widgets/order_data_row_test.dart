@@ -84,6 +84,43 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a tappable data row is a 48 dp target, a plain one keeps its '
+      'height (DS-CMP-6)', (tester) async {
+    // Arrange + Act
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDarkTheme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              OrderDataRow(
+                key: const Key('tappable'),
+                icon: Icons.copy_rounded,
+                label: 'Payment hash',
+                value: const OrderDataValue('00010203…08090102'),
+                onTap: () {},
+              ),
+              const OrderDataRow(
+                key: Key('plain'),
+                icon: Icons.tag_rounded,
+                label: 'Amount',
+                value: OrderDataValue('1,677 sats'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // Assert
+    expect(
+      tester.getSize(find.byKey(const Key('tappable'))).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(tester.getSize(find.byKey(const Key('plain'))).height, lessThan(48));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
   testWidgets('a long trailing note stays inside a narrow row', (tester) async {
     tester.view.physicalSize = const Size(320, 200);
     tester.view.devicePixelRatio = 1.0;

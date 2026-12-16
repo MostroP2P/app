@@ -202,14 +202,21 @@ class OrderDataRow extends StatelessWidget {
     );
     if (onTap == null) return row;
     // A custom tappable is announced as a button (DS-A11Y-1); its label is
-    // still the row's own text, and the automation ids inside it stay.
+    // still the row's own text, and the automation ids inside it stay. Its
+    // 14 + 18 + 14 dp fall short of a tap target, so it is held to 48
+    // (DS-CMP-6); a taller row keeps its height.
     return Semantics(
       button: true,
       enabled: true,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: row,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: row,
+        ),
       ),
     );
   }
