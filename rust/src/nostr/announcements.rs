@@ -112,6 +112,11 @@ pub enum Leniency {
     UnknownSeverity(String),
     /// A `url` that is not an `https` link, dropped.
     UrlDropped(String),
+    /// A supported locale the event does not carry. Its readers see the
+    /// English copy.
+    MissingLocale(String),
+    /// A locale this build does not have, ignored with its text unchecked.
+    UnknownLocale(String),
 }
 
 /// What an announcement says, from its tags and content (§3).

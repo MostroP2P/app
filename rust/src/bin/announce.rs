@@ -228,6 +228,14 @@ mod tool {
                 Leniency::UrlDropped(url) => format!(
                     "url `{url}` is not an https link the app accepts: it would be dropped"
                 ),
+                Leniency::MissingLocale(locale) => format!(
+                    "locale `{locale}` is missing: every announcement carries all of {}",
+                    SUPPORTED_LOCALES.join(", ")
+                ),
+                Leniency::UnknownLocale(locale) => format!(
+                    "locale `{locale}` is not one the app has: send exactly {}",
+                    SUPPORTED_LOCALES.join(", ")
+                ),
             });
         }
         if let (Some(min), Some(max)) = (&body.min_version, &body.max_version) {
