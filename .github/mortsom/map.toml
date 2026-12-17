@@ -173,9 +173,10 @@ paths = [
 uncovered = "Mortsom relays are ws://, so the clock check does not run there"
 
 [[rule]]
-name = "settings, about and onboarding screens"
+name = "settings, about, support and onboarding screens"
 paths = [
   "lib/features/settings/**", "lib/features/about/**", "lib/features/drawer/**",
+  "lib/features/support/**", "rust/src/api/support.rs",
   "lib/features/walkthrough/**", "lib/features/install/**", "lib/features/deep_links/**",
   "rust/src/api/settings.rs", "rust/src/api/logging.rs", "rust/src/api/node_stats.rs",
   "rust/src/node_pictures.rs", "rust/src/bin/**",
