@@ -23,7 +23,9 @@ CATALOG = {"schema": 1, "mortsom_version": "0", "scenarios": [
     entry("dispute_settled", ["dispute"]),
     entry("maker_bond_abandoned", ["bond"], bond=True),
     entry("background_at_taken", ["recovery"], needs=["background"]),
-    entry("nwc_cancel_payment", ["recovery"], wallet=True),
+    entry("nwc_cancel_payment", ["recovery", "nwc"], wallet=True),
+    entry("nwc_happy_buy", ["nwc"], wallet=True),
+    entry("nwc_bonded", ["nwc"], bond=True, wallet=True),
     entry("restart_at_taken", ["recovery"]),
 ]}
 
@@ -34,6 +36,7 @@ MAP = {"settings": {"always_tags": ["smoke"], "max_scenarios": 16}, "rule": [
     {"name": "disputes", "paths": ["lib/features/disputes/**"], "tags": ["dispute"]},
     {"name": "bond", "paths": ["rust/src/api/bond.rs"], "tags": ["bond"]},
     {"name": "account", "paths": ["lib/features/account/**"], "tags": ["recovery"]},
+    {"name": "nwc", "paths": ["rust/src/nwc/**"], "tags": ["nwc"]},
     {"name": "chat", "paths": ["lib/features/chat/**"], "uncovered": "no chat scenario"},
 ]}
 
@@ -58,12 +61,25 @@ class TestSelect(unittest.TestCase):
     def test_scenarios_linux_cannot_run_are_recorded_not_run(self):
         sel = s.select(["lib/features/account/a.dart"], MAP, CATALOG)
         self.assertIn("restart_at_taken", sel["plain"])
-        self.assertEqual(sel["not_runnable"], ["background_at_taken", "nwc_cancel_payment"])
+        self.assertEqual(sel["not_runnable"], ["background_at_taken"])
+
+    def test_connected_wallet_scenarios_get_a_run_of_their_own(self):
+        sel = s.select(["rust/src/nwc/client.rs"], MAP, CATALOG)
+        self.assertEqual(sel["wallet"], ["nwc_cancel_payment", "nwc_happy_buy"])
+        self.assertEqual(sel["plain"], ["cancel_before_taken", "happy_sell"])
+        self.assertNotIn("nwc_happy_buy", sel["plain"] + sel["bond"])
+
+    def test_a_connected_wallet_on_a_bonded_daemon_is_not_runnable(self):
+        sel = s.select(["rust/src/nwc/client.rs"], MAP, CATALOG)
+        self.assertEqual(sel["not_runnable"], ["nwc_bonded"])
+        self.assertEqual(sel["bond"], [])
 
     def test_full_rule_selects_every_runnable_scenario(self):
         sel = s.select(["rust/src/db/mod.rs"], MAP, CATALOG)
         self.assertEqual(sel["mode"], "full")
-        self.assertEqual(len(sel["plain"]) + len(sel["bond"]) + len(sel["not_runnable"]), 8)
+        lists = [sel[stack] for stack in s.STACKS] + [sel["not_runnable"]]
+        self.assertEqual(sum(map(len, lists)), len(CATALOG["scenarios"]))
+        self.assertEqual(sel["wallet"], ["nwc_cancel_payment", "nwc_happy_buy"])
 
     def test_uncovered_and_unmapped_files_are_reported_and_run_smoke(self):
         sel = s.select(["lib/features/chat/a.dart", "lib/new/x.dart"], MAP, CATALOG)
@@ -104,7 +120,10 @@ class TestSelect(unittest.TestCase):
                         "--files", str(d / "f.txt"), "--out", str(d / "sel.json")])
             finally:
                 del os.environ["GITHUB_OUTPUT"]
-            self.assertIn("plain=cancel_before_taken happy_sell range_order", out.read_text())
+            written = out.read_text()
+            self.assertIn("plain=cancel_before_taken happy_sell range_order", written)
+            self.assertIn("bond=\n", written)
+            self.assertIn("wallet=\n", written)
             self.assertEqual(json.loads((d / "sel.json").read_text())["mode"], "subset")
 
 

@@ -22,14 +22,16 @@ def summary(rev=None, **outcomes):
 class FakeGitHub:
     repo = "MostroP2P/app"
 
-    def __init__(self, jobs=(), commits=None, runs=(), artifacts=None, files=(), comments=()):
+    def __init__(self, jobs=(), commits=None, runs=(), artifacts=None, files=(), comments=(), run_jobs=None):
         self.jobs, self.commits, self.runs = list(jobs), commits or {}, list(runs)
+        self.run_jobs = run_jobs or {}
         self.artifacts, self.files, self.comments = artifacts or {}, list(files), list(comments)
         self.calls = []
 
     def paginate(self, path, key=None, params=None, limit=1000):
         if path.endswith("/jobs"):
-            return self.jobs
+            run_id = int(path.rsplit("/", 2)[1])
+            return self.run_jobs.get(run_id, self.jobs)
         if "/workflows/" in path:
             return self.runs
         if path.endswith("/files"):
@@ -61,6 +63,14 @@ class TestRunComplete(unittest.TestCase):
     def test_a_failed_job_without_results_is_incomplete(self):
         gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "failure"}])
         self.assertFalse(rv.run_complete(gh, 1, {"plain": ["a"], "bond": []}, {"plain": {}}))
+
+    def test_the_wallet_job_counts_like_the_others(self):
+        gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "success"}])
+        selection = {"plain": ["a"], "bond": [], "wallet": ["w"]}
+        self.assertFalse(rv.run_complete(gh, 1, selection, {"plain": {"a": {}}}))
+        gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "success"},
+                              {"name": "wallet / mobile-v2 on Linux (x)", "conclusion": "failure"}])
+        self.assertTrue(rv.run_complete(gh, 1, selection, {"plain": {"a": {}}, "wallet": {"w": {}}}))
 
     def test_cancelled_or_absent_suite_job_is_incomplete(self):
         gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "cancelled"}])
@@ -103,6 +113,30 @@ class TestBaselines(unittest.TestCase):
         ref, history, base = rv.baselines(self.gh(), "m0", SETTINGS)
         self.assertEqual(ref["a"]["outcome"], "passed")
         self.assertEqual((base["sha"], base["distance"], len(history)), ("m1", 1, 2))
+
+    def test_a_run_whose_wallet_job_left_no_results_does_not_hide_an_older_one(self):
+        commits = {"m0": "m1", "m1": "m2"}
+        runs = [{"id": 21, "head_sha": "m1", "html_url": "u21"}, {"id": 22, "head_sha": "m1", "html_url": "u22"}]
+        artifacts = {}
+        for rid in (21, 22):
+            artifacts[(rid, "mortsom-baseline-meta")] = {"meta.json": {"sha": "x", "mortsom_ref": "pin"}}
+            artifacts[(rid, "mortsom-baseline-plain")] = {"r.json": summary(rev="m1", a="passed")}
+        artifacts[(22, "mortsom-baseline-wallet")] = {"w.json": summary(rev="m1", w="passed")}
+        jobs = lambda wallet: [{"name": "plain / mobile-v2 on Linux (main)", "conclusion": "success"},
+                               {"name": "wallet / mobile-v2 on Linux (main)", "conclusion": wallet}]
+        gh = FakeGitHub(commits=commits, runs=runs, artifacts=artifacts,
+                        run_jobs={21: jobs("failure"), 22: jobs("success")})
+        ref, history, base = rv.baselines(gh, "m0", SETTINGS)
+        self.assertEqual((base["url"], sorted(ref)), ("u22", ["a", "w"]))
+
+    def test_a_baseline_from_before_the_wallet_job_still_counts(self):
+        commits = {"m0": "m1"}
+        artifacts = {(31, "mortsom-baseline-meta"): {"meta.json": {"sha": "x", "mortsom_ref": "pin"}},
+                     (31, "mortsom-baseline-plain"): {"r.json": summary(rev="m1", a="passed")}}
+        gh = FakeGitHub(commits=commits, runs=[{"id": 31, "head_sha": "m1", "html_url": "u31"}], artifacts=artifacts,
+                        run_jobs={31: [{"name": "plain / mobile-v2 on Linux (main)", "conclusion": "success"}]})
+        ref, history, base = rv.baselines(gh, "m0", SETTINGS)
+        self.assertEqual(base["url"], "u31")
 
     def test_baselines_of_another_mortsom_are_not_candidates(self):
         ref, history, base = rv.baselines(self.gh(meta_ref="old"), "m0", SETTINGS)

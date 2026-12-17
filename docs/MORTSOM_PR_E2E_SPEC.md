@@ -41,19 +41,23 @@ scenarios.
 A scenario written for the other kind of daemon is **skipped**, never
 failed: the `bond` family runs only on a bonded stack and every other
 family only on a plain one. Scenarios that need an interruption Linux
-cannot cause (`needs` in the catalog) and the one that drives the app's
-own wallet (`needs_app_wallet`) are skipped on Linux.
+cannot cause (`needs` in the catalog) are skipped on Linux. The ones that
+connect the app to a wallet (`needs_app_wallet`, the `nwc` family) run on
+Linux against a wallet the run provides over its own nodes, but Mortsom
+skips them in a run that also holds scenarios paying by hand: they need a
+run of their own.
 
 ## 3. Architecture
 
 ```text
 push to main ─┐
-cron (daily) ─┴─► mortsom-baseline.yml ─► artifacts mortsom-baseline-{plain,bond} + meta
+cron (daily) ─┴─► mortsom-baseline.yml ─► artifacts mortsom-baseline-{plain,bond,wallet} + meta
                                                               │
 pull_request ──► mortsom-pr.yml          no secrets, read-only token
-                   job select   PR's map → plain / bond scenario lists
-                   job plain ┐  calls mortsom app-e2e.yml (pinned) with --ref <PR URL>
-                   job bond  ┘  artifacts mortsom-pr-{plain,bond}
+                   job select   PR's map → plain / bond / wallet scenario lists
+                   job plain  ┐
+                   job bond   ├ calls mortsom app-e2e.yml (pinned) with --ref <PR URL>
+                   job wallet ┘ artifacts mortsom-pr-{plain,bond,wallet}
                    job meta     artifact mortsom-pr-meta
                         │
 workflow_run ──► mortsom-verdict.yml     definition and scripts from main
@@ -71,7 +75,7 @@ Everything that decides lives in version-controlled scripts under
 .github/mortsom/
 ├── map.toml              # settings and path → scenario rules
 ├── scenarios.json        # `mortsom list --json` of the pinned Mortsom, committed
-├── select_scenarios.py   # changed files → selection.json (+ plain/bond lists)
+├── select_scenarios.py   # changed files → selection.json (+ plain/bond/wallet lists)
 ├── verdict.py            # PR results + baselines → verdict.json + comment.md
 ├── run_verdict.py        # API calls, artifact download, labels and comment
 └── tests/                # unittest suites (stdlib only)
@@ -132,10 +136,13 @@ Input: the files the pull request changes (both names for a rename).
 4. Resolve tags to names with `scenarios.json`. An unknown tag or name is
    a hard error of the selection (the map is stale): verdict
    `inconclusive`.
-5. Drop what Linux cannot run (`needs` non-empty, `needs_app_wallet`),
-   recorded as `not-runnable`.
-6. Split by `needs_bonded_daemon` into the **plain** and the **bond**
-   lists; each runs on its own stack, and a list that is empty is not run.
+5. Drop what Linux cannot run (`needs` non-empty, or `needs_app_wallet`
+   together with `needs_bonded_daemon`, which no job provides), recorded
+   as `not-runnable`.
+6. Split into the **wallet** list (`needs_app_wallet`), the **bond** list
+   (`needs_bonded_daemon`) and the **plain** list (the rest); each runs on
+   its own stack in a `mortsom run` of its own, and a list that is empty
+   is not run.
 7. **Cap.** If a list has more than `max_scenarios`, keep the
    `always_tags` scenarios and then names in catalog order up to the cap;
    the rest are recorded as `capped` and named in the comment. A `full`
@@ -148,6 +155,7 @@ Input: the files the pull request changes (both names for a rename).
   "mode": "subset",
   "plain": ["cancel_before_taken", "happy_buy", "happy_sell"],
   "bond": [],
+  "wallet": [],
   "matched_rules": ["trade flow"],
   "uncovered_files": {"lib/features/chat/chat_screen.dart": "Mortsom has no chat scenario"},
   "unmapped_files": [],
@@ -188,11 +196,12 @@ words, that its change was not exercised.
 
 - **Triggers:** push to `main` (ignoring Markdown-only pushes), daily
   schedule, `workflow_dispatch`.
-- **What runs:** the full Linux-runnable catalog, plain and bond lists on
-  their own stacks, never capped, with the pinned Mortsom and `--ref main`.
+- **What runs:** the full Linux-runnable catalog, plain, bond and wallet
+  lists on their own stacks, never capped, with the pinned Mortsom and
+  `--ref main`.
 - **Concurrency:** group `mortsom-baseline`, no cancellation.
-- **Output:** artifacts `mortsom-baseline-plain` and
-  `mortsom-baseline-bond` (the summaries) and `mortsom-baseline-meta`
+- **Output:** artifacts `mortsom-baseline-plain`,
+  `mortsom-baseline-bond` and `mortsom-baseline-wallet` (the summaries) and `mortsom-baseline-meta`
   (`sha` = the workflow's commit, the app commit Mortsom recorded in the
   summaries' provenance, `mortsom_ref`, status per stack), retained
   90 days.
@@ -212,7 +221,7 @@ words, that its change was not exercised.
   on `git diff --name-only <base>...<head>` with the pull request's own
   map, so a pull request that adds a rule is run with it. The verdict
   does not trust this selection (§9).
-- **plain / bond:** each calls
+- **plain / bond / wallet:** each calls
   `MostroP2P/mortsom/.github/workflows/app-e2e.yml@<mortsom_ref>` with
   `app_ref` = the pull request URL, `scenarios` = its list and `bond`.
 - **meta:** uploads `meta.json` (number, head SHA, base SHA, selection).
@@ -232,7 +241,11 @@ recent `mortsom-baseline.yml` runs on `main` whose `mortsom_ref` equals
 `main`'s pin, keyed by the app commit Mortsom recorded as built
 (`app_build.remote_selection.revision` in the summaries; a baseline builds
 `main` by name, which may have moved since the run was queued, and a run
-whose two stacks built different commits is discarded), within
+whose stacks built different commits is discarded), and whose every suite job
+left results: a job that died before its run step is a failed measurement, and
+an older complete run of the same commit is used instead (a stack with no job
+at all, as in baselines from before the `wallet` job, was never measured and
+does not disqualify the run), within
 `baseline_max_distance` first-parent commits of the merge-base. The most recent is the
 **reference**; the `stability_window` most recent are the **history**.
 None: `inconclusive`, reason `no-baseline`.
@@ -253,7 +266,7 @@ map and the API's file list), with pull request outcome `P`:
 |---|---|---|
 | `P` is `skipped` | `skipped` | no |
 | absent from the reference baseline | `no-baseline` | no |
-| not `passed` in the reference, or not `passed` (or retried) in any run of the history | `unstable-on-main` | no |
+| not `passed` in the reference, or not `passed` (or retried, or absent) in any run of the history | `unstable-on-main` | no |
 | `P` failed with category `test-infrastructure`, `relay`, `wallet` or `environment-misconfiguration` | `harness` | no |
 | `P` is `passed` | `pass` (noted `retried` if `attempts` > 1) | yes |
 | `P` failed with category `product` or `automation-contract` | `regression` | yes |
@@ -347,7 +360,8 @@ Phases 1–3 land together; the gate starts in shadow mode.
 
 - **Cost.** Each pull request builds the app on a GitHub-hosted runner
   (no cache, by design) and runs its selection; the bond stack doubles
-  the setup when bond scenarios are selected. First measurement
+  the setup when bond scenarios are selected, and the wallet stack again
+  when a connected-wallet scenario is. First measurement
   (MostroP2P/mortsom#123, smoke against `main`): 21 minutes end to end,
   of which 3.6 build Mortsom, 6.6 start the regtest stack and 8.6 build
   the app and run three scenarios (17–50 s each). A trade-flow change

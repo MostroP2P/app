@@ -40,6 +40,12 @@ class TestDecide(unittest.TestCase):
         res = v.decide(sel(*NAMES), {n: ok() for n in NAMES}, REF, [REF], SETTINGS)
         self.assertEqual((res.verdict, res.eligible, res.regressions), ("pass", 4, 0))
 
+    def test_a_wallet_scenario_is_judged_like_the_others(self):
+        selection = {"mode": "subset", "plain": ["a", "b", "c"], "bond": [], "wallet": ["d"]}
+        pr = {n: ok() for n in NAMES} | {"d": failed()}
+        res = v.decide(selection, pr, REF, [REF], SETTINGS)
+        self.assertEqual((res.verdict, res.eligible, res.regressions), ("regression", 4, 1))
+
     def test_one_product_failure_is_a_regression(self):
         pr = {n: ok() for n in NAMES} | {"b": failed()}
         res = v.decide(sel(*NAMES), pr, REF, [REF], SETTINGS)
@@ -84,6 +90,13 @@ class TestDecide(unittest.TestCase):
         history = [REF, REF | {"c": ok(attempts=2)}]
         res = v.decide(sel(*NAMES), {n: ok() for n in NAMES}, REF, history, SETTINGS)
         self.assertEqual([r.cls for r in res.rows if r.name == "c"], ["unstable-on-main"])
+
+    def test_a_run_of_the_history_without_the_scenario_is_no_pass(self):
+        history = [REF | {"w": ok()}, REF]
+        pr = {n: ok() for n in NAMES} | {"w": ok()}
+        res = v.decide(sel(*NAMES, "w"), pr, history[0], history, SETTINGS)
+        self.assertEqual([r.cls for r in res.rows if r.name == "w"], ["unstable-on-main"])
+        self.assertEqual(res.eligible, 4)
 
     def test_missing_result_counts_as_regression(self):
         res = v.decide(sel(*NAMES), {"a": ok(), "b": ok(), "c": ok()}, REF, [REF], SETTINGS)

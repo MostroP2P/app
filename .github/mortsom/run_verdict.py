@@ -135,20 +135,37 @@ def summaries(gh, artifacts, names):
     return docs
 
 
+def _stack_jobs(jobs, stack):
+    return [j for j in jobs if j["name"].startswith(f"{stack} /")]
+
+
+def _stack_measured(jobs, stack, results):
+    """The stack's job finished and left results. A job that failed before
+    its run step (toolchain, app build, stack) leaves no summaries."""
+    mine = _stack_jobs(jobs, stack)
+    return bool(mine) and all(j.get("conclusion") in ("success", "failure") for j in mine) and bool(results)
+
+
 def run_complete(gh, run_id, selection, results_by_stack):
-    """Every suite job that had scenarios finished and left results. A job
-    that failed before its run step (toolchain, app build, stack) leaves no
-    summaries: that is an incomplete run, not a set of regressions."""
+    """Every suite job that had scenarios finished and left results: an
+    incomplete run is not a set of regressions."""
     jobs = gh.paginate(f"/repos/{gh.repo}/actions/runs/{run_id}/jobs", key="jobs")
-    for stack in ("plain", "bond"):
-        if not selection.get(stack):
-            continue
-        mine = [j for j in jobs if j["name"].startswith(f"{stack} /")]
-        if not mine or any(j.get("conclusion") not in ("success", "failure") for j in mine):
-            return False
-        if not results_by_stack.get(stack):
-            return False
-    return True
+    return all(
+        _stack_measured(jobs, stack, results_by_stack.get(stack))
+        for stack in select_scenarios.STACKS if selection.get(stack)
+    )
+
+
+def baseline_complete(gh, run_id, results_by_stack):
+    """Every suite job the baseline started left results. A stack with no job
+    was never measured (a baseline from before the job existed) and is fine;
+    one whose job died is a failed measurement, so the run is no reference."""
+    jobs = gh.paginate(f"/repos/{gh.repo}/actions/runs/{run_id}/jobs", key="jobs")
+    return all(
+        _stack_measured(jobs, stack, results_by_stack.get(stack))
+        for stack in select_scenarios.STACKS
+        if any(j.get("conclusion") != "skipped" for j in _stack_jobs(jobs, stack))
+    )
 
 
 def first_parents(gh, sha, depth):
@@ -170,8 +187,9 @@ def measured_baselines(gh, settings):
     """{app commit: (run, results)} of recent baselines with the pinned
     Mortsom. A baseline builds `main` by name, which may have moved since
     the run was queued, so it is keyed by the commit Mortsom recorded as
-    built, not by the workflow's head; a run whose two stacks built
-    different commits is discarded."""
+    built, not by the workflow's head; a run whose stacks built different
+    commits is discarded, and so is one with a suite job that left no
+    results, so that an older complete run of the same commit is kept."""
     runs = gh.paginate(f"/repos/{gh.repo}/actions/workflows/{BASELINE_WORKFLOW}/runs", key="workflow_runs",
                        params={"branch": "main", "status": "completed"}, limit=BASELINE_RUNS)
     by_rev = {}
@@ -181,11 +199,17 @@ def measured_baselines(gh, settings):
         meta = next(iter(meta_files.values()), {})
         if not isinstance(meta, dict) or meta.get("mortsom_ref") != settings["mortsom_ref"]:
             continue
-        docs = summaries(gh, arts, ["mortsom-baseline-plain", "mortsom-baseline-bond"])
+        docs_by_stack = {s: summaries(gh, arts, [f"mortsom-baseline-{s}"]) for s in select_scenarios.STACKS}
+        docs = [d for stack_docs in docs_by_stack.values() for d in stack_docs]
         revs = verdict.built_revisions(docs)
         results = verdict.normalize(docs)
-        if len(revs) == 1 and results:
-            by_rev.setdefault(revs.pop(), (run, results))
+        if len(revs) != 1 or not results:
+            continue
+        rev = revs.pop()
+        if rev in by_rev:
+            continue
+        if baseline_complete(gh, run["id"], {s: verdict.normalize(d) for s, d in docs_by_stack.items()}):
+            by_rev[rev] = (run, results)
     return by_rev
 
 
@@ -244,7 +268,8 @@ def evaluate(gh, run, pull):
     files = []
     listed = gh.paginate(f"/repos/{gh.repo}/pulls/{pull['number']}/files", limit=API_FILE_LIMIT)
     if len(listed) >= API_FILE_LIMIT:
-        selection = {"mode": "error", "error": "the API lists at most 3,000 changed files", "plain": [], "bond": []}
+        selection = {"mode": "error", "error": "the API lists at most 3,000 changed files",
+                     **select_scenarios.empty_lists()}
         return selection, verdict.decide(selection, {}, None, [], settings), {}
     for f in listed:
         files.append(f["filename"])
@@ -253,15 +278,16 @@ def evaluate(gh, run, pull):
     try:
         selection = select_scenarios.select(files, gate_map, catalog)
     except select_scenarios.SelectionError as e:
-        selection = {"mode": "error", "error": str(e), "plain": [], "bond": []}
+        selection = {"mode": "error", "error": str(e), **select_scenarios.empty_lists()}
     labels = tuple(label["name"] for label in pull.get("labels", []))
     if "mortsom:skip" in labels:
         return selection, verdict.Verdict("not-applicable", "mortsom:skip"), {}
     if selection["mode"] in ("none", "error"):
         return selection, verdict.decide(selection, {}, None, [], settings, labels=labels), {}
     artifacts = gh.run_artifacts(run["id"])
-    by_stack = {s: verdict.normalize(summaries(gh, artifacts, [f"mortsom-pr-{s}"])) for s in ("plain", "bond")}
-    pr_results = by_stack["plain"] | by_stack["bond"]
+    by_stack = {s: verdict.normalize(summaries(gh, artifacts, [f"mortsom-pr-{s}"]))
+                for s in select_scenarios.STACKS}
+    pr_results = {name: r for results in by_stack.values() for name, r in results.items()}
     merge_base = gh.request("GET", f"/repos/{gh.repo}/compare/main...{run['head_sha']}")["merge_base_commit"]["sha"]
     reference, history, base = baselines(gh, merge_base, settings)
     v = verdict.decide(

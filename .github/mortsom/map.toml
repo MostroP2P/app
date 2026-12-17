@@ -85,13 +85,19 @@ scenarios = ["unauthorized_actions_at_taken"]
 name = "payments and escrow"
 paths = [
   "rust/src/api/invoice.rs", "rust/src/api/escrow.rs", "rust/src/api/escrow_deadline.rs",
-  "rust/src/api/nwc.rs", "rust/src/nwc/**",
   "rust/src/mostro/payout_route.rs", "rust/src/mostro/payout_proof.rs",
   "rust/src/mostro/node_fee.rs",
   "rust/src/mostro/escrow_mode.rs", "rust/src/mostro/escrow_deadline.rs",
   "rust/src/mostro/funds_at_risk.rs",
 ]
 tags = ["happy-path", "payment-failure", "expiration"]
+
+[[rule]]
+name = "connected wallet (NWC)"
+# Run in a job of their own (`wallet`): Mortsom connects each app to a
+# wallet over its node and pays through it.
+paths = ["rust/src/api/nwc.rs", "rust/src/nwc/**", "lib/**/*nwc*"]
+tags = ["nwc"]
 
 [[rule]]
 name = "anti-abuse bond"
