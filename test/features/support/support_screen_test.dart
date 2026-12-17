@@ -57,6 +57,7 @@ Future<void> _pump(
   required List<SupportLink> nodeLinks,
   bool unlisted = false,
   double textScale = 1,
+  Locale locale = const Locale('en'),
 }) async {
   final container = createContainer(
     overrides: [
@@ -76,7 +77,7 @@ Future<void> _pump(
       container: container,
       child: MaterialApp(
         theme: buildDarkTheme(),
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
@@ -259,12 +260,45 @@ void main() {
 
     expect(
       tester.getSemantics(_byId(AutomationIds.supportGeneralLink('telegram'))),
-      isSemantics(isLink: true, label: 'Telegram, t.me/MostroP2P'),
+      isSemantics(
+        isLink: true,
+        hasTapAction: true,
+        label: 'Telegram, t.me/MostroP2P',
+      ),
     );
     expect(
       tester.getSemantics(_byId(AutomationIds.supportNodeLink('website'))),
-      isSemantics(isLink: true, label: 'Website, cubabitcoin.org/kmbalache'),
+      isSemantics(
+        isLink: true,
+        hasTapAction: true,
+        label: 'Website, cubabitcoin.org/kmbalache',
+      ),
     );
+
+    // A screen reader's activation opens the link.
+    tester.semantics.tap(
+      find.semantics.byLabel('Website, cubabitcoin.org/kmbalache'),
+    );
+    await tester.pump();
+    expect(_launched, ['https://cubabitcoin.org/kmbalache/']);
+    semantics.dispose();
+  });
+
+  testWidgets('every link is a target of at least 48 x 48', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, active: _cuba, nodeLinks: _manyLinks);
+    await tester.pump();
+
+    for (final id in [
+      AutomationIds.supportGeneralLink('telegram'),
+      AutomationIds.supportGeneralLink('x'),
+      for (final link in _manyLinks)
+        AutomationIds.supportNodeLink(link.kind.name),
+    ]) {
+      final size = tester.getSize(_byId(id));
+      expect(size.width, greaterThanOrEqualTo(48), reason: id);
+      expect(size.height, greaterThanOrEqualTo(48), reason: id);
+    }
     semantics.dispose();
   });
 
@@ -334,6 +368,32 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(_headPinned(), isFalse);
+    final last = find.text('a-community-with-a-long-name.example.org/support');
+    await tester.dragUntilVisible(
+      last,
+      find.byType(Scrollable).first,
+      const Offset(0, -100),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(last).bottom, lessThanOrEqualTo(568));
+  });
+
+  testWidgets('in German at 320 dp wide with 2x text, nothing overflows', (
+    tester,
+  ) async {
+    await _setScreen(tester, const Size(320, 568));
+    await _pump(
+      tester,
+      active: _cuba,
+      nodeLinks: _manyLinks,
+      textScale: 2,
+      locale: const Locale('de'),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Mostro-Support'), findsOneWidget);
+    expect(find.text('Support der Community deines Nodes'), findsOneWidget);
     final last = find.text('a-community-with-a-long-name.example.org/support');
     await tester.dragUntilVisible(
       last,

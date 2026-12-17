@@ -18,6 +18,8 @@ import 'package:mostro/features/settings/widgets/node_avatar.dart';
 import 'package:mostro/features/support/providers/support_provider.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/utils/open_external_link.dart';
+import 'package:mostro/shared/widgets/redesign_app_bar.dart'
+    show redesignSidePadding;
 import 'package:mostro/src/rust/api/types.dart' show MostroNodeEntry;
 import 'package:mostro/src/rust/api/support.dart';
 
@@ -126,7 +128,12 @@ class _PinWhenItFitsState extends State<_PinWhenItFits> {
           child: widget.head,
         );
         final body = Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          padding: const EdgeInsets.fromLTRB(
+            redesignSidePadding,
+            24,
+            redesignSidePadding,
+            24,
+          ),
           child: widget.body,
         );
         if (!_pinned) {
@@ -159,7 +166,12 @@ class _MostroSupport extends StatelessWidget {
     final book = OrderBookPalette.of(context);
     final pal = AboutPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+      padding: const EdgeInsets.fromLTRB(
+        redesignSidePadding,
+        8,
+        redesignSidePadding,
+        18,
+      ),
       child: Column(
         children: [
           Container(
@@ -281,7 +293,10 @@ class _SupportChip extends StatelessWidget {
       link: link,
       borderRadius: BorderRadius.circular(_pillRadius),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: const BoxConstraints(
+          minWidth: _minTarget,
+          minHeight: _minTarget,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: pal.pillFill,
@@ -325,7 +340,10 @@ class _SupportLine extends StatelessWidget {
     return _SupportLinkTap(
       link: link,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: aboutMinTapTarget),
+        constraints: const BoxConstraints(
+          minWidth: _minTarget,
+          minHeight: _minTarget,
+        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -368,16 +386,16 @@ class _SupportLinkTap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    void open() => openExternalLink(context, link.url);
+    // excludeSemantics drops the InkWell's tap too, so the link node
+    // carries it: a screen reader can open the link, not only read it.
     return Semantics(
       link: true,
       label:
           '${serviceName(link.kind, l10n)}, ${displayedSupportUrl(link.url)}',
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: () => openExternalLink(context, link.url),
-        child: child,
-      ),
+      onTap: open,
+      child: InkWell(borderRadius: borderRadius, onTap: open, child: child),
     );
   }
 }
@@ -385,6 +403,9 @@ class _SupportLinkTap extends StatelessWidget {
 const _mostroLogo = 'assets/images/mostro_logo.webp';
 const double _logoRadius = 18;
 const double _pillRadius = 999;
+
+/// Every link is at least this tall and wide (DS-CMP-6).
+const double _minTarget = 48;
 
 /// The service's logo in one tone; the website gets the globe.
 class _SupportLogo extends StatelessWidget {
