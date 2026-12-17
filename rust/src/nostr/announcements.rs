@@ -886,42 +886,56 @@ mod tests {
         );
     }
 
+    /// The upgrade case (#999): an announcement published before the app
+    /// gained a locale lacks it. Its readers get the English copy; the
+    /// announcement is not dropped.
     #[test]
-    fn a_missing_locale_is_refused() {
+    fn a_missing_locale_other_than_english_is_admitted_and_noted() {
         let mut content = valid_content();
         content["locales"].as_object_mut().unwrap().remove("it");
 
+        let body = parse_content(&content).unwrap();
+
+        assert_eq!(body.leniencies, vec![Leniency::MissingLocale("it".into())]);
+        let locales: Vec<&str> = body.texts.iter().map(|t| t.locale.as_str()).collect();
+        assert_eq!(locales, ["en", "es", "fr", "de", "nl", "pt"]);
+    }
+
+    /// English is the copy every other reader falls back to.
+    #[test]
+    fn a_missing_english_is_refused() {
+        let mut content = valid_content();
+        content["locales"].as_object_mut().unwrap().remove("en");
+
         assert_eq!(
             parse_content(&content),
-            Err(AnnouncementError::MissingLocale("it".into()))
+            Err(AnnouncementError::MissingLocale("en".into()))
         );
     }
 
+    /// The other side of the upgrade (#999): a build from before a locale
+    /// was added reads announcements that carry it.
     #[test]
-    fn the_locale_errors_name_every_locale_an_announcement_carries() {
-        // A publisher fixes the event from these messages; a list that
-        // stops short of SUPPORTED_LOCALES sends them round again.
-        for error in [
-            AnnouncementError::MissingLocale("pt".into()),
-            AnnouncementError::UnknownLocale("ja".into()),
-        ] {
-            let message = error.to_string();
-            let (_, list) = message.split_once(": ").expect("a list after the colon");
-            for locale in SUPPORTED_LOCALES {
-                assert!(list.contains(locale), "{message:?} lacks {locale}");
-            }
-        }
-    }
-
-    #[test]
-    fn an_unknown_extra_locale_is_refused() {
+    fn an_unknown_extra_locale_is_ignored_and_noted() {
         let mut content = valid_content();
         content["locales"]["ja"] = json!({ "title": "お知らせ", "body": "本文" });
 
-        assert_eq!(
-            parse_content(&content),
-            Err(AnnouncementError::UnknownLocale("ja".into()))
-        );
+        let body = parse_content(&content).unwrap();
+
+        assert_eq!(body.leniencies, vec![Leniency::UnknownLocale("ja".into())]);
+        let locales: Vec<&str> = body.texts.iter().map(|t| t.locale.as_str()).collect();
+        assert_eq!(locales, SUPPORTED_LOCALES);
+    }
+
+    /// Its rules are the build that knows it's: this one renders none of it.
+    #[test]
+    fn an_unknown_locale_is_not_checked() {
+        let mut content = valid_content();
+        content["locales"]["ja"] = json!({ "title": "", "body": 5 });
+
+        let body = parse_content(&content).unwrap();
+
+        assert_eq!(body.leniencies, vec![Leniency::UnknownLocale("ja".into())]);
     }
 
     #[test]

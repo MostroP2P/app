@@ -359,6 +359,21 @@ mod tool {
             );
         }
 
+        /// The app ignores a locale it does not have (#999); a publisher is
+        /// told, so they do not believe they reached a language nobody renders.
+        #[test]
+        fn an_unknown_locale_is_named() {
+            let problems = problems(|raw| {
+                raw["locales"]["ja"] = json!({ "title": "お知らせ", "body": "本文" });
+            });
+
+            assert_eq!(problems.len(), 1);
+            assert!(
+                problems[0].contains("locale `ja` is not one the app has"),
+                "{problems:?}"
+            );
+        }
+
         #[test]
         fn what_the_app_tolerates_the_tool_refuses() {
             // An unknown severity shows as a warning in the app; a non-https
