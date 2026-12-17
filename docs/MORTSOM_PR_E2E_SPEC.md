@@ -241,7 +241,11 @@ recent `mortsom-baseline.yml` runs on `main` whose `mortsom_ref` equals
 `main`'s pin, keyed by the app commit Mortsom recorded as built
 (`app_build.remote_selection.revision` in the summaries; a baseline builds
 `main` by name, which may have moved since the run was queued, and a run
-whose stacks built different commits is discarded), within
+whose stacks built different commits is discarded), and whose every suite job
+left results: a job that died before its run step is a failed measurement, and
+an older complete run of the same commit is used instead (a stack with no job
+at all, as in baselines from before the `wallet` job, was never measured and
+does not disqualify the run), within
 `baseline_max_distance` first-parent commits of the merge-base. The most recent is the
 **reference**; the `stability_window` most recent are the **history**.
 None: `inconclusive`, reason `no-baseline`.
@@ -262,7 +266,7 @@ map and the API's file list), with pull request outcome `P`:
 |---|---|---|
 | `P` is `skipped` | `skipped` | no |
 | absent from the reference baseline | `no-baseline` | no |
-| not `passed` in the reference, or not `passed` (or retried) in any run of the history | `unstable-on-main` | no |
+| not `passed` in the reference, or not `passed` (or retried, or absent) in any run of the history | `unstable-on-main` | no |
 | `P` failed with category `test-infrastructure`, `relay`, `wallet` or `environment-misconfiguration` | `harness` | no |
 | `P` is `passed` | `pass` (noted `retried` if `attempts` > 1) | yes |
 | `P` failed with category `product` or `automation-contract` | `regression` | yes |

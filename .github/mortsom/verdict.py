@@ -78,12 +78,15 @@ def built_revisions(summaries):
 
 
 def _stable(name, reference, history):
+    """Passed, first try, in the reference and in every run of the history. A
+    run without the scenario never measured it: that is no pass, or the first
+    clean run of a new job would make its scenarios stable on its own."""
     ref = reference.get(name)
     if not ref or ref["outcome"] != "passed":
         return False
     return all(
         h.get(name, {}).get("outcome") == "passed" and h.get(name, {}).get("attempts", 1) <= 1
-        for h in history if name in h
+        for h in history
     )
 
 

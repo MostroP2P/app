@@ -91,6 +91,13 @@ class TestDecide(unittest.TestCase):
         res = v.decide(sel(*NAMES), {n: ok() for n in NAMES}, REF, history, SETTINGS)
         self.assertEqual([r.cls for r in res.rows if r.name == "c"], ["unstable-on-main"])
 
+    def test_a_run_of_the_history_without_the_scenario_is_no_pass(self):
+        history = [REF | {"w": ok()}, REF]
+        pr = {n: ok() for n in NAMES} | {"w": ok()}
+        res = v.decide(sel(*NAMES, "w"), pr, history[0], history, SETTINGS)
+        self.assertEqual([r.cls for r in res.rows if r.name == "w"], ["unstable-on-main"])
+        self.assertEqual(res.eligible, 4)
+
     def test_missing_result_counts_as_regression(self):
         res = v.decide(sel(*NAMES), {"a": ok(), "b": ok(), "c": ok()}, REF, [REF], SETTINGS)
         self.assertEqual((res.verdict, res.regressions), ("regression", 1))
