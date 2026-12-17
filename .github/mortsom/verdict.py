@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from select_scenarios import STACKS
+
 MARKER = "<!-- mortsom-verdict -->"
 APP_CATEGORIES = ("product", "automation-contract")
 VERDICT_LABELS = ("mortsom:pass", "mortsom:regression", "mortsom:inconclusive", "mortsom:would-close")
@@ -116,7 +118,7 @@ def decide(selection, pr_results, reference, history, settings, *,
         return Verdict("inconclusive", "incomplete-run: the app build or a suite job did not finish")
     if reference is None:
         return Verdict("inconclusive", "no-baseline: no baseline of main near the merge-base")
-    selected = selection.get("plain", []) + selection.get("bond", [])
+    selected = [n for stack in STACKS for n in selection.get(stack, [])]
     rows = [classify(n, pr_results.get(n), reference, history) for n in selected]
     reg = sum(r.cls in ("regression", "missing") for r in rows)
     eligible = reg + sum(r.cls == "pass" for r in rows)

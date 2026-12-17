@@ -140,7 +140,7 @@ def run_complete(gh, run_id, selection, results_by_stack):
     that failed before its run step (toolchain, app build, stack) leaves no
     summaries: that is an incomplete run, not a set of regressions."""
     jobs = gh.paginate(f"/repos/{gh.repo}/actions/runs/{run_id}/jobs", key="jobs")
-    for stack in ("plain", "bond"):
+    for stack in select_scenarios.STACKS:
         if not selection.get(stack):
             continue
         mine = [j for j in jobs if j["name"].startswith(f"{stack} /")]
@@ -170,8 +170,8 @@ def measured_baselines(gh, settings):
     """{app commit: (run, results)} of recent baselines with the pinned
     Mortsom. A baseline builds `main` by name, which may have moved since
     the run was queued, so it is keyed by the commit Mortsom recorded as
-    built, not by the workflow's head; a run whose two stacks built
-    different commits is discarded."""
+    built, not by the workflow's head; a run whose stacks built different
+    commits is discarded."""
     runs = gh.paginate(f"/repos/{gh.repo}/actions/workflows/{BASELINE_WORKFLOW}/runs", key="workflow_runs",
                        params={"branch": "main", "status": "completed"}, limit=BASELINE_RUNS)
     by_rev = {}
@@ -181,7 +181,7 @@ def measured_baselines(gh, settings):
         meta = next(iter(meta_files.values()), {})
         if not isinstance(meta, dict) or meta.get("mortsom_ref") != settings["mortsom_ref"]:
             continue
-        docs = summaries(gh, arts, ["mortsom-baseline-plain", "mortsom-baseline-bond"])
+        docs = summaries(gh, arts, [f"mortsom-baseline-{s}" for s in select_scenarios.STACKS])
         revs = verdict.built_revisions(docs)
         results = verdict.normalize(docs)
         if len(revs) == 1 and results:
@@ -244,7 +244,8 @@ def evaluate(gh, run, pull):
     files = []
     listed = gh.paginate(f"/repos/{gh.repo}/pulls/{pull['number']}/files", limit=API_FILE_LIMIT)
     if len(listed) >= API_FILE_LIMIT:
-        selection = {"mode": "error", "error": "the API lists at most 3,000 changed files", "plain": [], "bond": []}
+        selection = {"mode": "error", "error": "the API lists at most 3,000 changed files",
+                     **select_scenarios.empty_lists()}
         return selection, verdict.decide(selection, {}, None, [], settings), {}
     for f in listed:
         files.append(f["filename"])
@@ -253,15 +254,16 @@ def evaluate(gh, run, pull):
     try:
         selection = select_scenarios.select(files, gate_map, catalog)
     except select_scenarios.SelectionError as e:
-        selection = {"mode": "error", "error": str(e), "plain": [], "bond": []}
+        selection = {"mode": "error", "error": str(e), **select_scenarios.empty_lists()}
     labels = tuple(label["name"] for label in pull.get("labels", []))
     if "mortsom:skip" in labels:
         return selection, verdict.Verdict("not-applicable", "mortsom:skip"), {}
     if selection["mode"] in ("none", "error"):
         return selection, verdict.decide(selection, {}, None, [], settings, labels=labels), {}
     artifacts = gh.run_artifacts(run["id"])
-    by_stack = {s: verdict.normalize(summaries(gh, artifacts, [f"mortsom-pr-{s}"])) for s in ("plain", "bond")}
-    pr_results = by_stack["plain"] | by_stack["bond"]
+    by_stack = {s: verdict.normalize(summaries(gh, artifacts, [f"mortsom-pr-{s}"]))
+                for s in select_scenarios.STACKS}
+    pr_results = {name: r for results in by_stack.values() for name, r in results.items()}
     merge_base = gh.request("GET", f"/repos/{gh.repo}/compare/main...{run['head_sha']}")["merge_base_commit"]["sha"]
     reference, history, base = baselines(gh, merge_base, settings)
     v = verdict.decide(

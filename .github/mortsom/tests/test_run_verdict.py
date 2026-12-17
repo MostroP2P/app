@@ -62,6 +62,14 @@ class TestRunComplete(unittest.TestCase):
         gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "failure"}])
         self.assertFalse(rv.run_complete(gh, 1, {"plain": ["a"], "bond": []}, {"plain": {}}))
 
+    def test_the_wallet_job_counts_like_the_others(self):
+        gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "success"}])
+        selection = {"plain": ["a"], "bond": [], "wallet": ["w"]}
+        self.assertFalse(rv.run_complete(gh, 1, selection, {"plain": {"a": {}}}))
+        gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "success"},
+                              {"name": "wallet / mobile-v2 on Linux (x)", "conclusion": "failure"}])
+        self.assertTrue(rv.run_complete(gh, 1, selection, {"plain": {"a": {}}, "wallet": {"w": {}}}))
+
     def test_cancelled_or_absent_suite_job_is_incomplete(self):
         gh = FakeGitHub(jobs=[{"name": "plain / mobile-v2 on Linux (x)", "conclusion": "cancelled"}])
         self.assertFalse(rv.run_complete(gh, 1, {"plain": ["a"], "bond": []}, {"plain": {"a": {}}}))

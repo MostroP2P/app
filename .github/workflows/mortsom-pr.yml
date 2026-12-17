@@ -41,6 +41,7 @@ jobs:
     outputs:
       plain: ${{ steps.select.outputs.plain }}
       bond: ${{ steps.select.outputs.bond }}
+      wallet: ${{ steps.select.outputs.wallet }}
       mode: ${{ steps.select.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
@@ -84,3 +85,16 @@ jobs:
       bond: true
       mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
       artifact_name: mortsom-pr-bond
+
+  # The connected-wallet scenarios: Mortsom skips them in a run that also
+  # pays by hand, so they get a stack and a run of their own.
+  wallet:
+    needs: select
+    if: needs.select.outputs.wallet != ''
+    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
+    with:
+      app_ref: ${{ github.event.pull_request.html_url }}
+      scenarios: ${{ needs.select.outputs.wallet }}
+      bond: false
+      mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
+      artifact_name: mortsom-pr-wallet

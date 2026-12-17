@@ -19,6 +19,17 @@ from functools import lru_cache
 from pathlib import Path
 
 
+# The suite jobs, one stack and one `mortsom run` each: `plain`, `bond` for
+# a daemon with anti-abuse bonds, and `wallet` for the scenarios that
+# connect the apps to a wallet the run provides. Mortsom skips those in a
+# run that also pays by hand, so they never share one (§ 4.3).
+STACKS = ("plain", "bond", "wallet")
+
+
+def empty_lists():
+    return {stack: [] for stack in STACKS}
+
+
 class SelectionError(Exception):
     """The map names a tag or scenario the catalog does not have."""
 
@@ -78,8 +89,15 @@ def _resolve(tags, names, catalog):
     return chosen | set(names)
 
 
-def _runnable_on_linux(entry):
-    return not entry["needs"] and not entry["needs_app_wallet"]
+def _stack(entry):
+    """The suite job `entry` runs in, or None when Linux cannot run it: an
+    interruption outside the app, or a connected wallet on a bonded daemon
+    (no job provides both)."""
+    if entry["needs"]:
+        return None
+    if entry["needs_app_wallet"]:
+        return None if entry["needs_bonded_daemon"] else "wallet"
+    return "bond" if entry["needs_bonded_daemon"] else "plain"
 
 
 def _cap(names, always, limit):
@@ -95,7 +113,7 @@ def _cap(names, always, limit):
 def select(files, gate_map, catalog, full=False, cap=True):
     """Return the selection.json document for `files`."""
     settings, rules = gate_map["settings"], gate_map.get("rule", [])
-    out = {"mode": "none", "plain": [], "bond": [], "matched_rules": [],
+    out = {"mode": "none", **empty_lists(), "matched_rules": [],
            "uncovered_files": {}, "unmapped_files": [], "not_runnable": [],
            "capped": [], "ignored_files": []}
     remaining = []
@@ -132,11 +150,12 @@ def select(files, gate_map, catalog, full=False, cap=True):
     for entry in catalog["scenarios"]:
         if entry["name"] not in chosen:
             continue
-        if not _runnable_on_linux(entry):
+        stack = _stack(entry)
+        if stack is None:
             out["not_runnable"].append(entry["name"])
         else:
-            out["bond" if entry["needs_bonded_daemon"] else "plain"].append(entry["name"])
-    for key in ("plain", "bond"):
+            out[stack].append(entry["name"])
+    for key in STACKS:
         out[key], dropped = _cap(out[key], always, limit)
         out["capped"] += dropped
     return out
@@ -148,8 +167,8 @@ def _write_outputs(selection):
         return
     with open(path, "a") as f:
         f.write(f"mode={selection['mode']}\n")
-        f.write(f"plain={' '.join(selection['plain'])}\n")
-        f.write(f"bond={' '.join(selection['bond'])}\n")
+        for stack in STACKS:
+            f.write(f"{stack}={' '.join(selection[stack])}\n")
 
 
 def main(argv=None):
@@ -166,7 +185,7 @@ def main(argv=None):
         selection = select(files, load_map(args.map), load_catalog(args.catalog),
                            full=args.full, cap=not args.no_cap)
     except SelectionError as e:
-        selection = {"mode": "error", "error": str(e), "plain": [], "bond": []}
+        selection = {"mode": "error", "error": str(e), **empty_lists()}
         print(f"::error::{e}", file=sys.stderr)
     Path(args.out).write_text(json.dumps(selection, indent=2) + "\n")
     _write_outputs(selection)

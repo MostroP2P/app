@@ -1,8 +1,8 @@
 name: Mortsom baseline
 
 # The baseline of main the Mortsom gate compares pull requests against
-# (docs/MORTSOM_PR_E2E_SPEC.md § 5): every scenario Linux can run, plain and
-# bonded, never capped. A failing scenario here is information, not an error.
+# (docs/MORTSOM_PR_E2E_SPEC.md § 5): every scenario Linux can run, plain,
+# bonded and connected-wallet, never capped. A failing scenario here is information, not an error.
 
 on:
   push:
@@ -27,6 +27,7 @@ jobs:
     outputs:
       plain: ${{ steps.select.outputs.plain }}
       bond: ${{ steps.select.outputs.bond }}
+      wallet: ${{ steps.select.outputs.wallet }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,3 +68,16 @@ jobs:
       bond: true
       mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
       artifact_name: mortsom-baseline-bond
+
+  # The connected-wallet scenarios: Mortsom skips them in a run that also
+  # pays by hand, so they get a stack and a run of their own.
+  wallet:
+    needs: select
+    if: needs.select.outputs.wallet != ''
+    uses: MostroP2P/mortsom/.github/workflows/app-e2e.yml@7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
+    with:
+      app_ref: main
+      scenarios: ${{ needs.select.outputs.wallet }}
+      bond: false
+      mortsom_ref: 7ad809888cc61d430ca7ba7eb41b43fa773aa6b9
+      artifact_name: mortsom-baseline-wallet
