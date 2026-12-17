@@ -70,10 +70,29 @@ a relay it never asks.
 | `max_version` | Show only to app versions **<** this: write the version the announcement is *about*. "2.2 is out" with `max_version: "2.2"` reaches everyone below 2.2 and nobody on it. Semver; no build metadata (`2.2.0+7`). |
 | `severity` | `info` (releases, features, events), `warning` (outages, a relay retired, anything with a deadline), `critical` (a security issue the user must act on now). The app paints the level; you never choose a colour. **`critical` is for security.** Spend it on a release and users learn that red means nothing. |
 | `url` | At most one link, `https` only. It is the only tappable thing on the card. |
-| `locales` | **All seven, no others**: `en es fr de it nl pt` — the app's locales, and the only ones it can render. There is no fallback to English on purpose. Title ≤ 80 characters, body ≤ 500, plain text: no markup, no links in the body. |
+| `locales` | **All seven, no others**: `en es fr de it nl pt` — the app's locales, and the only ones it can render. Title ≤ 80 characters, body ≤ 500, plain text: no markup, no links in the body. |
 
 The app shows the copy of the locale the phone is in. Write the English first, translate
-the rest before publishing; the validator refuses a missing locale.
+the rest before publishing; the validator refuses a missing locale and an extra one. The
+app itself is more forgiving (#999): it needs only English, shows the English to a reader
+whose language an announcement lacks, and ignores a locale it does not have. That is for
+announcements that outlive a release, not a licence to skip a translation.
+
+## When the app gains a language
+
+The validator asks for the new locale as soon as `SUPPORTED_LOCALES`
+(`rust/src/nostr/announcements.rs`) has it, in the same release that adds the ARB file.
+Before you publish with it:
+
+- Builds **with** the tolerant reader (#999) take an announcement with or without the new
+  locale, and keep the ones they cached before it.
+- Builds **from before** it refuse any announcement that carries a locale they do not
+  have. A version bound cannot route around that: the locales are read first.
+
+So while those older builds are still in use, each announcement is a choice. Include the
+new locale and those users do not get it. Leave it out, by building the event with the
+validator of a release tag from before the language, and its speakers read English. For a
+`critical` notice, reaching everyone wins.
 
 ## Correcting a live announcement
 
