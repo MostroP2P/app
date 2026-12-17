@@ -68,12 +68,22 @@ void main() {
     expect(keys, arb);
   });
 
-  test('announcement spec 006 requires exactly the ARB languages', () {
+  // The publisher's obligation; the reader requires only `en` (#999).
+  test('announcement spec 006 has the publisher send exactly the ARB languages',
+      () {
     final line = _one(
       'specs/006-announcement-channel/spec.md',
-      RegExp(r'must contain \*\*exactly\*\* ([^.]*)\.'),
+      RegExp(r'the publisher sends \*\*exactly\*\* ([^.]*)\.'),
     );
     expect(_quoted(line), arb);
+  });
+
+  test('announcement spec 006 has the reader require only English', () {
+    final line = _one(
+      'specs/006-announcement-channel/spec.md',
+      RegExp(r'The reader requires only ([^:]*):'),
+    );
+    expect(_quoted(line), {'en'});
   });
 
   test('announcement spec 006 example carries exactly the ARB languages', () {
