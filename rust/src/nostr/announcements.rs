@@ -39,9 +39,16 @@ const ALLOWLIST: &[&str] = &[
     "npub1qqqqy4vsxd7xrm2pp2sp0lh9rr8cdjgy0dqxl02k7qmdcpqvc98s0x0lqw",
 ];
 
-/// The locales every announcement carries, all of them and no others (§3.2).
+/// The locales a publisher must send, all of them and no others (§3.2, §8).
 /// They are the app's locales — `lib/l10n/app_*.arb` — and change with them.
+/// The reader needs only [`ENGLISH`]: it notes any other one missing, and any
+/// locale not listed here, as a [`Leniency`], so adding a language does not
+/// break announcements in either direction (#999).
 pub const SUPPORTED_LOCALES: [&str; 7] = ["en", "es", "fr", "de", "it", "nl", "pt"];
+
+/// The one locale every announcement must carry: the copy any reader whose
+/// language the event lacks is shown.
+pub const ENGLISH: &str = "en";
 
 /// The only content schema this build reads (`v`).
 pub const CONTENT_VERSION: u64 = 1;
@@ -130,7 +137,8 @@ pub struct AnnouncementBody {
     /// Exclusive upper bound on the app version.
     pub max_version: Option<Version>,
     pub severity: Severity,
-    /// One entry per [`SUPPORTED_LOCALES`], in that order.
+    /// One entry per [`SUPPORTED_LOCALES`] the event carries, in that order,
+    /// so English is first and always present.
     pub texts: Vec<LocalizedText>,
     /// The single action link, `https` only.
     pub url: Option<String>,
@@ -199,10 +207,8 @@ pub enum AnnouncementError {
     MissingField(&'static str),
     #[error("content `locales` must be an object keyed by locale")]
     LocalesNotObject,
-    #[error("locale `{0}` is missing: every announcement carries all of {}", SUPPORTED_LOCALES.join(", "))]
+    #[error("locale `{0}` is missing: every announcement carries English, the copy shown to a reader whose language it lacks")]
     MissingLocale(String),
-    #[error("locale `{0}` is not one the app has: send exactly {}", SUPPORTED_LOCALES.join(", "))]
-    UnknownLocale(String),
     #[error("`locales.{locale}.{field}` is missing or not a string")]
     MissingText { locale: String, field: &'static str },
     #[error("`locales.{locale}.{field}` is empty")]
@@ -311,7 +317,7 @@ pub fn parse_body(tags: &Tags, content: &str) -> Result<AnnouncementBody, Announ
 
     let mut leniencies = Vec::new();
     let severity = parse_severity(fields, &mut leniencies)?;
-    let texts = parse_locales(fields)?;
+    let texts = parse_locales(fields, &mut leniencies)?;
     let url = parse_url(fields, &mut leniencies);
 
     Ok(AnnouncementBody {
@@ -368,33 +374,43 @@ fn parse_severity(
     }))
 }
 
-/// Exactly [`SUPPORTED_LOCALES`], each with a title and a body. No fallback
-/// to English: it is a bug that ships quietly. An extra locale is refused
-/// too — it is the shape a new locale takes, and ignoring it would leave the
-/// sender believing they reached readers this build cannot serve.
-fn parse_locales(fields: &Map<String, Value>) -> Result<Vec<LocalizedText>, AnnouncementError> {
+/// [`ENGLISH`] and whichever other [`SUPPORTED_LOCALES`] the event carries,
+/// each with a title and a body (§3.2). The set a publisher must send changes
+/// with every language the app gains, so the reader cannot hold an event to
+/// it: a build would refuse what was published before its new locale, and an
+/// older one what was published after (#999). Both are noted as a
+/// [`Leniency`], which the publisher tool refuses, so the sender still
+/// translates everything. A locale this build does not have is skipped
+/// unchecked: its rules belong to the build that renders it.
+fn parse_locales(
+    fields: &Map<String, Value>,
+    leniencies: &mut Vec<Leniency>,
+) -> Result<Vec<LocalizedText>, AnnouncementError> {
     let locales = match fields.get("locales") {
         None | Some(Value::Null) => return Err(AnnouncementError::MissingField("locales")),
         Some(locales) => locales
             .as_object()
             .ok_or(AnnouncementError::LocalesNotObject)?,
     };
-    if let Some(missing) = SUPPORTED_LOCALES
-        .iter()
-        .find(|l| !locales.contains_key(**l))
-    {
-        return Err(AnnouncementError::MissingLocale(missing.to_string()));
+    if !locales.contains_key(ENGLISH) {
+        return Err(AnnouncementError::MissingLocale(ENGLISH.to_string()));
     }
-    if let Some(extra) = locales
-        .keys()
-        .find(|l| !SUPPORTED_LOCALES.contains(&l.as_str()))
-    {
-        return Err(AnnouncementError::UnknownLocale(extra.clone()));
-    }
+    leniencies.extend(
+        SUPPORTED_LOCALES
+            .iter()
+            .filter(|l| !locales.contains_key(**l))
+            .map(|l| Leniency::MissingLocale(l.to_string())),
+    );
+    leniencies.extend(
+        locales
+            .keys()
+            .filter(|l| !SUPPORTED_LOCALES.contains(&l.as_str()))
+            .map(|l| Leniency::UnknownLocale(l.clone())),
+    );
     SUPPORTED_LOCALES
         .iter()
-        .map(|locale| {
-            let entry = &locales[*locale];
+        .filter_map(|locale| locales.get(*locale).map(|entry| (*locale, entry)))
+        .map(|(locale, entry)| {
             Ok(LocalizedText {
                 locale: locale.to_string(),
                 title: text_field(entry, locale, "title", MAX_TITLE_CHARS)?,

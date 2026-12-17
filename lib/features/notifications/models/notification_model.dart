@@ -402,9 +402,9 @@ class NotificationModel {
         AnnouncementSeverity.critical => l10n.announcementLevelCritical,
       };
 
-  /// The copy for the locale on screen. Rust guarantees every supported
-  /// locale is present (§3.2); the English stored in [title] / [message]
-  /// is the fallback for a locale this build added since.
+  /// The copy for the locale on screen. Rust guarantees only English
+  /// (§3.2, #999): the English stored in [title] / [message] is the
+  /// fallback for any locale the announcement does not carry.
   String? _announcementText(AppLocalizations l10n, String field) {
     final language = l10n.localeName.split(RegExp('[_-]')).first.toLowerCase();
     return detail?['$_localePrefix$language:$field'];
