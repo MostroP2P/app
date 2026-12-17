@@ -5781,5 +5781,33 @@
         "type": "int"
       }
     }
+  },
+  "drawerSupportMenuItem": "Support",
+  "@drawerSupportMenuItem": {
+    "description": "Side menu entry that opens the Support screen."
+  },
+  "supportScreenTitle": "Support",
+  "@supportScreenTitle": {
+    "description": "Title of the Support screen."
+  },
+  "supportGeneralSection": "Mostro support",
+  "@supportGeneralSection": {
+    "description": "Header above Mostro's own support links (Telegram, X), shown whatever node is active: they give general support and the default node's."
+  },
+  "supportNoNodeChannels": "The app knows no support channels for this node. Ask Mostro support above.",
+  "@supportNoNodeChannels": {
+    "description": "Note when the active node was added by hand: the app knows no support channels of its own."
+  },
+  "supportWebsiteLabel": "Website",
+  "@supportWebsiteLabel": {
+    "description": "Spoken name of a community's website link on the Support screen (screen readers)."
+  },
+  "supportGeneralNote": "Mostro's general support channels, which also cover its own node. Each community is independent and gives support on its own channels.",
+  "@supportGeneralNote": {
+    "description": "Small note under Mostro's support channels: they cover general support and Mostro's own node; each community gives support on its own channels."
+  },
+  "supportCommunitySubtitle": "Support from your node's community",
+  "@supportCommunitySubtitle": {
+    "description": "Line under the active community's name, above its support channels."
   }
 }

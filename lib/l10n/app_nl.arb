@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "De klok van je apparaat kon niet worden gecontroleerd",
   "deviceClockUnverifiedBody": "Er kon geen betrouwbare tijd van de relays worden verkregen. Als je klok verkeerd staat, werken orders, chat en je wallet mogelijk niet. Zorg dat automatische datum en tijd aanstaan.",
   "deviceClockOpenSettings": "Datuminstellingen",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Ondersteuning",
+  "supportScreenTitle": "Ondersteuning",
+  "supportGeneralSection": "Mostro-support",
+  "supportNoNodeChannels": "De app kent geen supportkanalen voor deze node. Vraag het hierboven bij Mostro-support.",
+  "supportWebsiteLabel": "Website",
+  "supportGeneralNote": "Algemene supportkanalen van Mostro en zijn node. Elke community is onafhankelijk en biedt support via haar eigen kanalen.",
+  "supportCommunitySubtitle": "Support van de community van je node"
 }

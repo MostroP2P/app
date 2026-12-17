@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "Impossibile controllare l'orologio del tuo dispositivo",
   "deviceClockUnverifiedBody": "Impossibile ottenere un'ora affidabile dai relay. Se il tuo orologio è sbagliato, gli ordini, la chat e il tuo wallet potrebbero non funzionare. Assicurati che data e ora automatiche siano attive.",
   "deviceClockOpenSettings": "Impostazioni data",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Supporto",
+  "supportScreenTitle": "Supporto",
+  "supportGeneralSection": "Supporto Mostro",
+  "supportNoNodeChannels": "L'app non conosce canali di supporto per questo nodo. Chiedi al supporto Mostro qui sopra.",
+  "supportWebsiteLabel": "Sito web",
+  "supportGeneralNote": "Canali di supporto generale di Mostro e del suo nodo. Ogni comunità è indipendente e offre supporto sui propri canali.",
+  "supportCommunitySubtitle": "Supporto della comunità del tuo nodo"
 }

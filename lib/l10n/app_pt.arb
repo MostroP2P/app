@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "Não foi possível verificar o relógio do seu dispositivo",
   "deviceClockUnverifiedBody": "Não foi possível obter uma hora confiável dos relays. Se o seu relógio estiver errado, as ordens, o chat e sua carteira podem não funcionar. Confirme que a data e hora automáticas estão ativadas.",
   "deviceClockOpenSettings": "Ajustes de data",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Suporte",
+  "supportScreenTitle": "Suporte",
+  "supportGeneralSection": "Suporte do Mostro",
+  "supportNoNodeChannels": "O app não conhece canais de suporte deste nó. Pergunte ao suporte do Mostro acima.",
+  "supportWebsiteLabel": "Site",
+  "supportGeneralNote": "Canais de suporte geral do Mostro e do seu nó. Cada comunidade é independente e dá suporte nos seus próprios canais.",
+  "supportCommunitySubtitle": "Suporte da comunidade do seu nó"
 }

@@ -64,7 +64,7 @@ GradientTransform _cssAngle(double degrees) =>
 ///
 /// Header: mascot, wordmark, tagline and release-stage chip.
 /// Desktop nav: Order Book, My Trades, Chat — active item highlighted.
-/// Account items: Account, Settings, About — never shown as selected.
+/// Account items: Account, Settings, Support, About (last) — never shown as selected.
 /// Footer: app version.
 class DrawerMenu extends ConsumerWidget {
   const DrawerMenu({super.key, this.onClose, this.persistent = false});
@@ -395,6 +395,12 @@ class _SidebarContent extends StatelessWidget {
         Icons.settings_outlined,
         l10n.drawerSettingsMenuItem,
         AppRoute.settings,
+      ),
+      accountRow(
+        AutomationIds.drawerSupport,
+        Icons.headphones_outlined,
+        l10n.drawerSupportMenuItem,
+        AppRoute.support,
       ),
       accountRow(
         AutomationIds.drawerAbout,

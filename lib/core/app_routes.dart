@@ -32,6 +32,7 @@ import 'package:mostro/features/settings/screens/log_report_screen.dart';
 import 'package:mostro/features/settings/screens/notification_settings_screen.dart';
 import 'package:mostro/features/settings/screens/settings_screen.dart';
 import 'package:mostro/features/settings/screens/relays_screen.dart';
+import 'package:mostro/features/support/screens/support_screen.dart';
 import 'package:mostro/features/trades/screens/trade_detail_screen.dart';
 import 'package:mostro/features/trades/screens/trades_screen.dart';
 import 'package:mostro/features/walkthrough/providers/first_run_provider.dart';
@@ -82,6 +83,7 @@ abstract final class AppRoute {
   static const importParameter = 'import';
   static const settings = '/settings';
   static const about = '/about';
+  static const support = '/support';
   static const aboutTechnical = '/about/technical';
   static const notifications = '/notifications';
   static const relays = '/relays';
@@ -327,6 +329,10 @@ final GoRouter appRouter = GoRouter(
         _onHome(
           AppRoute.reputation,
           builder: (_, __) => const ReputationScreen(),
+        ),
+        _onHome(
+          AppRoute.support,
+          builder: (_, __) => const SupportScreen(),
         ),
         _onHome(
           AppRoute.about,

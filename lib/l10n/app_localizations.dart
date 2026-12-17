@@ -8981,6 +8981,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} min'**
   String deviceClockMinutes(int count);
+
+  /// Side menu entry that opens the Support screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get drawerSupportMenuItem;
+
+  /// Title of the Support screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportScreenTitle;
+
+  /// Header above Mostro's own support links (Telegram, X), shown whatever node is active: they give general support and the default node's.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostro support'**
+  String get supportGeneralSection;
+
+  /// Note when the active node was added by hand: the app knows no support channels of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'The app knows no support channels for this node. Ask Mostro support above.'**
+  String get supportNoNodeChannels;
+
+  /// Spoken name of a community's website link on the Support screen (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get supportWebsiteLabel;
+
+  /// Small note under Mostro's support channels: they cover general support and Mostro's own node; each community gives support on its own channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostro\'s general support channels, which also cover its own node. Each community is independent and gives support on its own channels.'**
+  String get supportGeneralNote;
+
+  /// Line under the active community's name, above its support channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Support from your node\'s community'**
+  String get supportCommunitySubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -49,6 +49,7 @@ Future<void> _pumpDrawer(
         (AppRoute.keyManagement, 'Account route'),
         (AppRoute.settings, 'Settings route'),
         (AppRoute.about, 'About route'),
+        (AppRoute.support, 'Support route'),
       ])
         GoRoute(
           path: path,
@@ -117,25 +118,32 @@ void main() {
       expect(find.textContaining('Version'), findsNothing);
     });
 
-    testWidgets('lists Account, Settings and About with none selected', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await _pumpDrawer(tester);
+    testWidgets(
+      'lists Account, Settings, Support and About with none selected',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pumpDrawer(tester);
 
-      for (final (id, label) in [
-        (AutomationIds.drawerAccount, 'Account'),
-        (AutomationIds.drawerSettings, 'Settings'),
-        (AutomationIds.drawerAbout, 'About'),
-      ]) {
-        expect(find.text(label), findsOneWidget);
+        for (final (id, label) in [
+          (AutomationIds.drawerAccount, 'Account'),
+          (AutomationIds.drawerSettings, 'Settings'),
+          (AutomationIds.drawerSupport, 'Support'),
+          (AutomationIds.drawerAbout, 'About'),
+        ]) {
+          expect(find.text(label), findsOneWidget);
+          expect(
+            tester.getSemantics(_semantic(id)),
+            isSemantics(isButton: true, isSelected: false),
+          );
+        }
+        // About closes the menu, under Support.
         expect(
-          tester.getSemantics(_semantic(id)),
-          isSemantics(isButton: true, isSelected: false),
+          tester.getTopLeft(find.text('About')).dy,
+          greaterThan(tester.getTopLeft(find.text('Support')).dy),
         );
-      }
-      semantics.dispose();
-    });
+        semantics.dispose();
+      },
+    );
 
     testWidgets('tapping an item closes the drawer and navigates', (
       tester,
@@ -148,6 +156,15 @@ void main() {
 
       expect(closed, isTrue);
       expect(find.text('Settings route'), findsOneWidget);
+    });
+
+    testWidgets('Support opens the Support screen', (tester) async {
+      await _pumpDrawer(tester);
+
+      await tester.tap(find.text('Support'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Support route'), findsOneWidget);
     });
 
     testWidgets('tapping the scrim slides the panel out, then closes', (
