@@ -574,6 +574,30 @@ void main() {
       expect(opened, 1);
     });
 
+    testWidgets('shows the Catalan copy to a Catalan reader', (tester) async {
+      // Arrange
+      final notifier = NotificationsNotifier();
+      await notifier.reconcileAnnouncements(announcementCards([_info()]));
+
+      // Act
+      await _pumpApp(
+        tester,
+        Scaffold(
+          body: SystemNotificationBanner(
+            notification: notifier.state.single,
+            onOpenLink: () {},
+          ),
+        ),
+        notifier: notifier,
+        locale: 'ca',
+      );
+
+      // Assert
+      expect(find.text('Title ca'), findsOneWidget);
+      expect(find.textContaining('Body ca'), findsOneWidget);
+      expect(find.text('Title en'), findsNothing);
+    });
+
     testWidgets('the link is a labelled button of at least 48 dp', (
       tester,
     ) async {
