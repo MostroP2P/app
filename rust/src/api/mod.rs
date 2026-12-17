@@ -24,6 +24,7 @@ pub mod reputation;
 pub mod reputation_transfer;
 pub mod restore_progress;
 pub mod settings;
+pub mod support;
 pub mod trade_touch;
 pub mod types;
 

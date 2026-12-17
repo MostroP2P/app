@@ -32,6 +32,7 @@ import 'api/reputation.dart';
 import 'api/reputation_transfer.dart';
 import 'api/restore_progress.dart';
 import 'api/settings.dart';
+import 'api/support.dart';
 import 'api/trade_touch.dart';
 import 'api/types.dart';
 import 'dart:async';
@@ -988,6 +989,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RelayInfo> dco_decode_list_relay_info(dynamic raw);
 
   @protected
+  List<SupportLink> dco_decode_list_support_link(dynamic raw);
+
+  @protected
   List<TradeInfo> dco_decode_list_trade_info(dynamic raw);
 
   @protected
@@ -1242,6 +1246,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SolverRole dco_decode_solver_role(dynamic raw);
+
+  @protected
+  SupportInfo dco_decode_support_info(dynamic raw);
+
+  @protected
+  SupportLink dco_decode_support_link(dynamic raw);
+
+  @protected
+  SupportLinkKind dco_decode_support_link_kind(dynamic raw);
 
   @protected
   TakePayout dco_decode_take_payout(dynamic raw);
@@ -2188,6 +2201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RelayInfo> sse_decode_list_relay_info(SseDeserializer deserializer);
 
   @protected
+  List<SupportLink> sse_decode_list_support_link(SseDeserializer deserializer);
+
+  @protected
   List<TradeInfo> sse_decode_list_trade_info(SseDeserializer deserializer);
 
   @protected
@@ -2514,6 +2530,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SolverRole sse_decode_solver_role(SseDeserializer deserializer);
+
+  @protected
+  SupportInfo sse_decode_support_info(SseDeserializer deserializer);
+
+  @protected
+  SupportLink sse_decode_support_link(SseDeserializer deserializer);
+
+  @protected
+  SupportLinkKind sse_decode_support_link_kind(SseDeserializer deserializer);
 
   @protected
   TakePayout sse_decode_take_payout(SseDeserializer deserializer);
@@ -3706,6 +3731,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_support_link(
+    List<SupportLink> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_trade_info(
     List<TradeInfo> self,
     SseSerializer serializer,
@@ -4109,6 +4140,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_solver_role(SolverRole self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_support_info(SupportInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_support_link(SupportLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_support_link_kind(
+    SupportLinkKind self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_take_payout(TakePayout self, SseSerializer serializer);
