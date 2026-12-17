@@ -5,7 +5,8 @@
 //!
 //! Dart renders what this hands it and decides nothing: every announcement
 //! here already passed the reader's door (`nostr::announcement_reader`), and
-//! it carries all seven locales because Rust does not translate.
+//! it carries every locale the event does, English always among them,
+//! because Rust does not translate.
 
 use anyhow::{anyhow, bail, Result};
 use nostr_sdk::prelude::*;

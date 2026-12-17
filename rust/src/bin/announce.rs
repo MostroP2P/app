@@ -228,6 +228,14 @@ mod tool {
                 Leniency::UrlDropped(url) => format!(
                     "url `{url}` is not an https link the app accepts: it would be dropped"
                 ),
+                Leniency::MissingLocale(locale) => format!(
+                    "locale `{locale}` is missing: every announcement carries all of {}",
+                    SUPPORTED_LOCALES.join(", ")
+                ),
+                Leniency::UnknownLocale(locale) => format!(
+                    "locale `{locale}` is not one the app has: send exactly {}",
+                    SUPPORTED_LOCALES.join(", ")
+                ),
             });
         }
         if let (Some(min), Some(max)) = (&body.min_version, &body.max_version) {
@@ -347,6 +355,21 @@ mod tool {
             assert_eq!(problems.len(), 1);
             assert!(
                 problems[0].contains("locale `nl` is missing"),
+                "{problems:?}"
+            );
+        }
+
+        /// The app ignores a locale it does not have (#999); a publisher is
+        /// told, so they do not believe they reached a language nobody renders.
+        #[test]
+        fn an_unknown_locale_is_named() {
+            let problems = problems(|raw| {
+                raw["locales"]["ja"] = json!({ "title": "お知らせ", "body": "本文" });
+            });
+
+            assert_eq!(problems.len(), 1);
+            assert!(
+                problems[0].contains("locale `ja` is not one the app has"),
                 "{problems:?}"
             );
         }

@@ -456,6 +456,8 @@ bridged by flutter_rust_bridge.
   `announcement_cards.dart` reconciles the Sembast cards to each snapshot, the copy follows
   the locale on screen, a dismissed `critical` stays listed, read. Publish with
   `cargo run --bin announce` + `nak`, to every default relay, in all seven locales — the
-  reader drops a partial one silently, and `SUPPORTED_LOCALES` is held equal to the ARBs.
+  validator refuses a partial one, and `SUPPORTED_LOCALES` is held equal to the ARBs. The
+  reader is the tolerant side (#999): it requires only `en`, shows English for a missing
+  locale and ignores an unknown one, so adding an app language breaks no announcement.
 
 <!-- MANUAL ADDITIONS END -->

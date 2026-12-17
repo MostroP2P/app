@@ -170,7 +170,7 @@ That consequence is discharged in **MostroP2P/protocol#56**, which registers the
 and describes the event in `src/announcement_event.md`. A number reserved only in this
 document would not be reserved — the registry is what stops the next Mostro client from
 picking `38387` for something else. Where the two documents overlap, the protocol one is
-the wire contract and this one is how this app implements it; §3.2's seven-locale rule is
+the wire contract and this one is how this app implements it; §3.2's locale rules are
 this app's policy, which the protocol document explicitly leaves to each project.
 
 Being addressable (30000–39999) is the part that matters functionally: it is what makes
@@ -241,21 +241,37 @@ way to fail it.
 |---|---|---|
 | `v` | yes | schema version, `1` today. An unknown `v` is **ignored**, never rendered best-effort |
 | `severity` | yes | one of `info`, `warning`, `critical` — see §3.4 |
-| `locales` | yes | must contain **exactly** `en`, `es`, `fr`, `de`, `it`, `nl`, `pt`. A missing one, or an unknown extra one, makes the announcement **invalid** |
-| `locales[x].title` | yes | not blank, ≤ 80 characters after trimming |
-| `locales[x].body` | yes | not blank, ≤ 500 characters after trimming |
+| `locales` | yes | the publisher sends **exactly** `en`, `es`, `fr`, `de`, `it`, `nl`, `pt`. The reader requires only `en`: without it the announcement is **invalid**. Another supported locale missing, or a locale this build does not have, is admitted and noted (see below) |
+| `locales[x].title` | yes, for a locale this build has | not blank, ≤ 80 characters after trimming |
+| `locales[x].body` | yes, for a locale this build has | not blank, ≤ 500 characters after trimming |
 | `url` | no | exactly one action link, `https` scheme only, no credentials (`user@`); the app keeps the URL as parsed, not as sent |
 
-All seven required is deliberately stricter than "must contain `en`". A fallback to English
-is a bug that ships quietly: the Italian reader gets English, nothing is logged, and the
-sender never finds out. Every announcement is written once, by hand — "translate all seven
-before publishing" is minutes paid at publish time by someone who can see the problem, and
-§8's validator makes it a hard stop rather than a habit.
+**Strict to publish, tolerant to read (#999).** A fallback to English is a bug that ships
+quietly: the Italian reader gets English, nothing is logged, and the sender never finds
+out. So the *sender* translates every locale, and §8's validator makes a missing one a hard
+stop at publish time, where someone can see it. An unknown extra key is refused there for
+the same reason: it is the shape a new locale takes, and the sender must not believe they
+reached a language the installed app cannot render.
 
-An unknown extra key is rejected for the same reason and not out of tidiness: it is the
-shape a new locale takes, and quietly ignoring it leaves the sender believing they
-reached a language the installed app cannot render. When the app gains a locale, this list
-and `AppLocalizations.supportedLocales` change in the same release.
+The *reader* cannot hold an event to that set. It is the app's ARB locales and changes
+with every language the app gains, and an announcement outlives the release it was
+published under. A reader that demanded exactly its own set would refuse, and delete from
+its cache, every announcement published before its new locale, and an older build would
+refuse every one published after. A security notice would reach neither side of the
+upgrade. So the reader requires only `en`, the copy every reader falls back to:
+
+- another supported locale missing → admitted, `Leniency::MissingLocale`. A reader in that
+  language sees the English (§6.2);
+- a locale this build does not have → admitted, `Leniency::UnknownLocale`. The key is
+  ignored, its text unchecked: its limits are the business of the build that renders it;
+- a locale this build has, with a missing, blank or over-long title or body → invalid,
+  as before.
+
+Both leniencies are what the validator refuses, so the policy above stays the sender's
+obligation. When the app gains a locale, this list and `AppLocalizations.supportedLocales`
+change in the same release. Builds from before the tolerant reader still refuse an event
+carrying the new locale, so each announcement published with it costs them that
+announcement. `docs/ANNOUNCEMENTS.md` says how to decide.
 
 Both strings are **plain text**. No markup is parsed, no link is auto-detected inside
 `body`, and `url` is the only tappable thing. The sender is trusted with authorship, not
@@ -271,8 +287,8 @@ or three. One event carrying every translation cannot half-arrive.
 The cost is that this copy does not live in `lib/l10n/*.arb` and so is outside the l10n
 workflow. That is inherent — the text is written after the build ships. The chrome around
 it (screen title, empty state, the settings toggle) is localized normally, and per
-CLAUDE.md the Rust side still translates nothing: it returns all seven locales and Dart
-picks.
+CLAUDE.md the Rust side still translates nothing: it returns every locale the event
+carries and Dart picks.
 
 ### 3.4 Severity
 
@@ -562,7 +578,7 @@ A new `rust/src/api/announcements.rs` exposing:
 | `mark_announcement_read(address)` / `dismiss_announcement(address)` | read/dismiss state, stored beside the event |
 
 `Announcement` carries the address, the revision, `created_at`, `expiration`, the optional
-`url`, and **all seven locales**. Rust does not pick a language — CLAUDE.md, "Rust does not
+`url`, and **every supported locale the event carries**, English always among them. Rust does not pick a language — CLAUDE.md, "Rust does not
 translate."
 
 Adding `rust/src/api/announcements.rs` means `./scripts/frb-generate.sh` must run, and the
@@ -596,8 +612,8 @@ Each announcement becomes a `NotificationModel`:
   system notice keeps the amber it always had
 - `id`: the address string, so the model's identity is the announcement's identity. The
   `processed_events` ledger plays no part: Rust's snapshots decide which cards exist
-- `title` / `message`: the locale block matching the app's locale. §3.2 guarantees every
-  locale this build knew of; the stored English copy is the fallback for one added since
+- `title` / `message`: the locale block matching the app's locale. §3.2 guarantees only
+  English; the stored English copy is the fallback for any locale the event does not carry
 - `timestamp`: `created_at`
 - the `url`, when present, as a single button opening externally through `url_launcher`
   (already a dependency), never rendered inline in the body, with a 48 dp target
@@ -628,7 +644,7 @@ of the app, which keeps it until that release is installed.
 - The card's id is the address; its `detail` map holds the revision, the level, the link
   and every locale under `loc:<lang>:title|body`. `resolvedTitle` / `resolvedMessage`
   pick the copy by `AppLocalizations.localeName`; the stored `title` / `message` are the
-  English fallback for a locale this build added since.
+  English fallback for a locale the announcement does not carry.
 - Read and dismiss go through the notifier's `AnnouncementFlags` (injected, so tests never
   reach the bridge): a tap reads, a swipe dismisses. Swiping a `critical` marks it read and
   keeps it; "Clear all" keeps every `critical`, read, and dismisses the rest. The screen's
@@ -708,7 +724,8 @@ What the sender owes:
    is `(kind, pubkey, d)`. Republishing from a different allowlisted key creates a second
    announcement, not a fix.
 2. An `expiration` that is actually in the future.
-3. All seven locales, and no others. No partial publish, no fallback (§3.2).
+3. All seven locales, and no others. No partial publish (§3.2): the reader would show
+   English to the missing language, and the validator refuses it.
 4. A `severity` that is one of the three, and honestly chosen — §3.4's last paragraph.
 5. A `url` that is `https`, if any.
 6. Version bounds, if any, that parse: no build metadata, and `max_version` is the version
@@ -759,7 +776,7 @@ Rust unless stated otherwise. The pure-function layer needs no relay and no data
 | Expiry | expired on arrival dropped; expiring while cached swept from the DB |
 | Offline ageing | cached fresh, restored past the 30-day window → not rendered **and** gone from the DB; same for one that passes its `expiration` while offline; a still-valid neighbour in the same cache survives both sweeps |
 | Re-announcement | a newer revision at a read address clears read state and the correction appears unread |
-| Content | unknown `v` ignored; a missing locale ignored; an unknown extra locale ignored; over-length title or body ignored; non-`https` `url` dropped **while the announcement still renders**; bounds in range, out of range, exactly at the exclusive `max_version`, with build metadata, and unparseable |
+| Content | unknown `v` ignored; a missing `en` ignored; another missing supported locale **admitted** and noted; an unknown extra locale **admitted**, unchecked and noted; a cached announcement missing a supported locale survives a restore; over-length title or body ignored; non-`https` `url` dropped **while the announcement still renders**; bounds in range, out of range, exactly at the exclusive `max_version`, with build metadata, and unparseable |
 | Severity | each level renders its own colour, icon and label; a missing `severity` is invalid; an unrecognised value renders as `warning` **and still renders**; a `critical` sorts above a newer non-critical; dismissing a `critical` clears the badge and keeps the row, dismissing the other two removes it |
 | Version source | the version the bounds compare against is the shipped release version, and drift between `rust/Cargo.toml` and `pubspec.yaml` fails the suite — **already covered** by `app_version_matches_pubspec` and `app_version_carries_no_build_number` (§4.3) |
 | Consent | off ⇒ no subscription opened; switching off closes it at the tap and an event arriving immediately after is not processed; switching back on resumes delivery |

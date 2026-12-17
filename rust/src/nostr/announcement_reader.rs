@@ -601,6 +601,7 @@ mod tests {
         severity: &'static str,
         marker: String,
         extra: Vec<Tag>,
+        without: Vec<&'static str>,
     }
 
     fn draft(d: &str) -> Draft {
@@ -611,6 +612,7 @@ mod tests {
             severity: "info",
             marker: "Title".to_string(),
             extra: Vec::new(),
+            without: Vec::new(),
         }
     }
 
@@ -631,6 +633,11 @@ mod tests {
             self.marker = marker.to_string();
             self
         }
+        /// Leave `locale` out of the content.
+        fn without(mut self, locale: &'static str) -> Self {
+            self.without.push(locale);
+            self
+        }
         fn tag(mut self, name: &str, value: &str) -> Self {
             self.extra.push(Tag::custom(name, [value]));
             self
@@ -641,14 +648,15 @@ mod tests {
                 Tag::expiration(Timestamp::from_secs(self.expiration)),
             ];
             tags.extend(self.extra);
-            EventBuilder::new(
-                Kind::from(KIND_ANNOUNCEMENT),
-                content(self.severity, &self.marker).to_string(),
-            )
-            .tags(tags)
-            .custom_created_at(Timestamp::from_secs(self.created_at))
-            .finalize(keys)
-            .unwrap()
+            let mut content = content(self.severity, &self.marker);
+            for locale in self.without {
+                content["locales"].as_object_mut().unwrap().remove(locale);
+            }
+            EventBuilder::new(Kind::from(KIND_ANNOUNCEMENT), content.to_string())
+                .tags(tags)
+                .custom_created_at(Timestamp::from_secs(self.created_at))
+                .finalize(keys)
+                .unwrap()
         }
     }
 
@@ -1008,6 +1016,34 @@ mod tests {
         assert_eq!(current[0].announcement.event_id, event.id);
         assert!(current[0].read);
         assert!(!current[0].dismissed);
+    }
+
+    /// The upgrade case (#999): a build that gained a locale restores what
+    /// an older build cached without it. The row, and the user's read flag
+    /// on it, stay.
+    #[tokio::test]
+    async fn restore_keeps_a_cached_announcement_that_lacks_a_locale() {
+        let db = store().await;
+        let keys = Keys::generate();
+        let allow = [keys.public_key()];
+        let event = draft("older").without("nl").sign(&keys);
+        let address = address_of(&keys.public_key(), "older");
+        db.save_announcement(&StoredAnnouncement {
+            address: address.clone(),
+            event_json: event.as_json(),
+            created_at: event.created_at.as_secs(),
+            read: true,
+            dismissed: false,
+        })
+        .await
+        .unwrap();
+
+        let current = restore(&db, &allow, now(), &app()).await.unwrap();
+
+        assert_eq!(current.len(), 1);
+        assert_eq!(current[0].address, address);
+        assert!(current[0].read);
+        assert!(row(&db, &address).await.is_some());
     }
 
     /// The device was offline the whole time: nothing arrived to displace
