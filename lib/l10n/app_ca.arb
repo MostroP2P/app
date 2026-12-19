@@ -1479,5 +1479,12 @@
   "deviceClockUnverifiedTitle": "No s'ha pogut comprovar el rellotge del dispositiu",
   "deviceClockUnverifiedBody": "No s'ha pogut obtenir una hora fiable dels relays. Si el rellotge no és correcte, és possible que les ordres, el xat i el moneder no funcionin. Comprova que tens activades la data i l'hora automàtiques.",
   "deviceClockOpenSettings": "Data i hora",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Suport",
+  "supportScreenTitle": "Suport",
+  "supportGeneralSection": "Suport de Mostro",
+  "supportNoNodeChannels": "L'app no coneix cap canal de suport d'aquest node. Pregunta-ho al suport de Mostro, aquí dalt.",
+  "supportWebsiteLabel": "Lloc web",
+  "supportGeneralNote": "Canals de suport general de Mostro, que també atenen el seu propi node. Cada comunitat és independent i dona suport pels seus propis canals.",
+  "supportCommunitySubtitle": "Suport de la comunitat del teu node"
 }
