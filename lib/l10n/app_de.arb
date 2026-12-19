@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "Die Uhr deines Geräts konnte nicht geprüft werden",
   "deviceClockUnverifiedBody": "Von den Relays war keine zuverlässige Uhrzeit zu erhalten. Wenn deine Uhr falsch geht, funktionieren Orders, Chat und deine Wallet möglicherweise nicht. Stelle sicher, dass Datum und Uhrzeit automatisch eingestellt werden.",
   "deviceClockOpenSettings": "Datumseinstellungen",
-  "deviceClockMinutes": "{count} Min."
+  "deviceClockMinutes": "{count} Min.",
+  "drawerSupportMenuItem": "Support",
+  "supportScreenTitle": "Support",
+  "supportGeneralSection": "Mostro-Support",
+  "supportNoNodeChannels": "Die App kennt keine Support-Kanäle für diesen Node. Frag oben beim Mostro-Support.",
+  "supportWebsiteLabel": "Website",
+  "supportGeneralNote": "Allgemeine Support-Kanäle von Mostro und seinem Node. Jede Community ist unabhängig und bietet Support über ihre eigenen Kanäle.",
+  "supportCommunitySubtitle": "Support der Community deines Nodes"
 }

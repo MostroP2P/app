@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "No se pudo comprobar la hora de tu dispositivo",
   "deviceClockUnverifiedBody": "No se pudo obtener una hora fiable de los relays. Si tu reloj está mal, es posible que las órdenes, el chat y tu billetera no funcionen. Asegúrate de tener activadas la fecha y hora automáticas.",
   "deviceClockOpenSettings": "Ajustes de fecha",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Soporte",
+  "supportScreenTitle": "Soporte",
+  "supportGeneralSection": "Soporte de Mostro",
+  "supportNoNodeChannels": "La app no conoce canales de soporte de este nodo. Pregunta arriba, en el soporte de Mostro.",
+  "supportWebsiteLabel": "Sitio web",
+  "supportGeneralNote": "Canales de soporte general de Mostro y de su nodo. Cada comunidad es independiente y da soporte en sus propios canales.",
+  "supportCommunitySubtitle": "Soporte de la comunidad de tu nodo"
 }

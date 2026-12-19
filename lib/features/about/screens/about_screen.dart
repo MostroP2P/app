@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:mostro/core/about_palette.dart';
 import 'package:mostro/core/app_routes.dart';
@@ -17,6 +15,7 @@ import 'package:mostro/features/order/widgets/order_detail_cards.dart'
 import 'package:mostro/features/settings/providers/mostro_nodes_provider.dart'
     show truncatePubkey;
 import 'package:mostro/l10n/app_localizations.dart';
+import 'package:mostro/shared/utils/open_external_link.dart';
 import 'package:mostro/shared/widgets/mostro_modal.dart';
 
 export 'package:mostro/features/about/providers/app_version_provider.dart'
@@ -113,7 +112,7 @@ class AboutScreen extends ConsumerWidget {
                     value: l10n.aboutGithubRepoName,
                     valueIsFigure: true,
                     trailing: AboutRowTrailing.external,
-                    onTap: () => _openExternal(context, _githubUrl),
+                    onTap: () => openExternalLink(context, _githubUrl),
                   ),
                 ],
               ),
@@ -130,19 +129,19 @@ class AboutScreen extends ConsumerWidget {
                     label: l10n.aboutUserGuideLabel,
                     value: l10n.aboutLanguageSpanish,
                     trailing: AboutRowTrailing.external,
-                    onTap: () => _openExternal(context, _docsEsUrl),
+                    onTap: () => openExternalLink(context, _docsEsUrl),
                   ),
                   AboutNavRow(
                     label: l10n.aboutUserGuideLabel,
                     value: l10n.aboutLanguageEnglish,
                     trailing: AboutRowTrailing.external,
-                    onTap: () => _openExternal(context, _docsEnUrl),
+                    onTap: () => openExternalLink(context, _docsEnUrl),
                   ),
                   AboutNavRow(
                     label: l10n.aboutTechnicalDocsLabel,
                     value: l10n.aboutLanguageEnglish,
                     trailing: AboutRowTrailing.external,
-                    onTap: () => _openExternal(context, _docsTechUrl),
+                    onTap: () => openExternalLink(context, _docsTechUrl),
                   ),
                 ],
               ),
@@ -182,44 +181,6 @@ class AboutScreen extends ConsumerWidget {
           ),
     );
   }
-}
-
-/// Opens [url] in the external browser. With no app to hand it to, the link
-/// is offered on a snackbar instead, with a copy action.
-Future<void> _openExternal(BuildContext context, String url) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  var launched = false;
-  try {
-    launched = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-  } catch (_) {
-    // A platform without a browser throws instead of returning false; both
-    // land on the same fallback below.
-    launched = false;
-  }
-  if (launched) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(url),
-        action: SnackBarAction(
-          label: l10n.copyButtonLabel,
-          onPressed: () {
-            Clipboard.setData(ClipboardData(text: url));
-            messenger.showSnackBar(
-              SnackBar(
-                content: Text(l10n.linkCopiedToClipboard),
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          },
-        ),
-      ),
-    );
 }
 
 // ── Brand ─────────────────────────────────────────────────────────────────────

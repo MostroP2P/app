@@ -1480,5 +1480,12 @@
   "deviceClockUnverifiedTitle": "Impossible de vérifier l'horloge de votre appareil",
   "deviceClockUnverifiedBody": "Impossible d'obtenir une heure fiable auprès des relais. Si votre horloge est déréglée, les ordres, le chat et votre portefeuille risquent de ne pas fonctionner. Vérifiez que la date et l'heure automatiques sont activées.",
   "deviceClockOpenSettings": "Réglages de date",
-  "deviceClockMinutes": "{count} min"
+  "deviceClockMinutes": "{count} min",
+  "drawerSupportMenuItem": "Assistance",
+  "supportScreenTitle": "Assistance",
+  "supportGeneralSection": "Assistance Mostro",
+  "supportNoNodeChannels": "L'application ne connaît aucun canal d'assistance pour ce nœud. Posez votre question à l'assistance Mostro ci-dessus.",
+  "supportWebsiteLabel": "Site web",
+  "supportGeneralNote": "Canaux d'assistance générale de Mostro et de son nœud. Chaque communauté est indépendante et assure l'assistance sur ses propres canaux.",
+  "supportCommunitySubtitle": "Assistance de la communauté de votre nœud"
 }

@@ -31,6 +31,7 @@ class AutomationIds {
   static const String drawerAccount = 'drawer.account';
   static const String drawerSettings = 'drawer.settings';
   static const String drawerAbout = 'drawer.about';
+  static const String drawerSupport = 'drawer.support';
 
   // Onboarding — the walkthrough, then the first run's node choice.
   static const String walkthroughBack = 'onboarding.walkthrough.back';
@@ -342,4 +343,16 @@ class AutomationIds {
   static const String reputationImportFigures = 'reputation.import.figures';
   static const String reputationImportSource = 'reputation.import.source';
   static const String reputationImportConfirm = 'reputation.import.confirm';
+
+  // Support (#993)
+  /// One of Mostro's own support links, by what it opens (`telegram`, `x`).
+  static String supportGeneralLink(String kind) => 'support.general.$kind';
+
+  /// The note shown when the active node was added by hand: the app knows no
+  /// support channel of its own.
+  static const String supportNoNodeChannels = 'support.no_node_channels';
+
+  /// A support link of the active node, by what it opens (`telegram`, `x`,
+  /// `instagram`, `tikTok`, `discord`, `website`).
+  static String supportNodeLink(String kind) => 'support.node.$kind';
 }

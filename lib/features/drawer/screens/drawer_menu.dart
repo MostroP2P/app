@@ -64,7 +64,7 @@ GradientTransform _cssAngle(double degrees) =>
 ///
 /// Header: mascot, wordmark, tagline and release-stage chip.
 /// Desktop nav: Order Book, My Trades, Chat — active item highlighted.
-/// Account items: Account, Settings, About — never shown as selected.
+/// Account items: Account, Settings, Support, About (last) — never shown as selected.
 /// Footer: app version.
 class DrawerMenu extends ConsumerWidget {
   const DrawerMenu({super.key, this.onClose, this.persistent = false});
@@ -397,6 +397,12 @@ class _SidebarContent extends StatelessWidget {
         AppRoute.settings,
       ),
       accountRow(
+        AutomationIds.drawerSupport,
+        Icons.headphones_outlined,
+        l10n.drawerSupportMenuItem,
+        AppRoute.support,
+      ),
+      accountRow(
         AutomationIds.drawerAbout,
         Icons.info_outline,
         l10n.drawerAboutMenuItem,
@@ -488,7 +494,7 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           _Mascot(palette: palette),
-          const SizedBox(width: 13),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +504,7 @@ class _Header extends StatelessWidget {
                   l10n.drawerTitle,
                   style: TextStyle(
                     color: palette.wordmark,
-                    fontSize: 21,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.21,
                     height: 1,
@@ -591,7 +597,7 @@ class _StageChip extends StatelessWidget {
         boxShadow: palette.chipGlow,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Text(
           label.toUpperCase(),
           semanticsLabel: label,
@@ -724,7 +730,7 @@ class _MenuRowState extends State<_MenuRow> {
                         widget.label,
                         style: TextStyle(
                           color: palette.itemLabel,
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -768,7 +774,7 @@ class _IconTile extends StatelessWidget {
           transform: _cssAngle(150),
         ),
       ),
-      child: Icon(icon, size: 19, color: palette.icon),
+      child: Icon(icon, size: 20, color: palette.icon),
     );
   }
 }
@@ -778,12 +784,11 @@ class _BadgeDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>();
     return Container(
       width: 8,
       height: 8,
       decoration: BoxDecoration(
-        color: colors?.destructiveRed ?? const Color(0xFFD84D4D),
+        color: OrderBookPalette.of(context).notif,
         shape: BoxShape.circle,
       ),
     );
@@ -823,7 +828,7 @@ class _Footer extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                Icon(Icons.bolt, size: 13, color: palette.footerGlyph),
+                Icon(Icons.bolt, size: 12, color: palette.footerGlyph),
                 const SizedBox(width: _rowGap),
                 Flexible(
                   child: Text(

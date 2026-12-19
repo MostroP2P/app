@@ -5549,4 +5549,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String deviceClockMinutes(int count) {
     return '$count Min.';
   }
+
+  @override
+  String get drawerSupportMenuItem => 'Support';
+
+  @override
+  String get supportScreenTitle => 'Support';
+
+  @override
+  String get supportGeneralSection => 'Mostro-Support';
+
+  @override
+  String get supportNoNodeChannels =>
+      'Die App kennt keine Support-Kanäle für diesen Node. Frag oben beim Mostro-Support.';
+
+  @override
+  String get supportWebsiteLabel => 'Website';
+
+  @override
+  String get supportGeneralNote =>
+      'Allgemeine Support-Kanäle von Mostro und seinem Node. Jede Community ist unabhängig und bietet Support über ihre eigenen Kanäle.';
+
+  @override
+  String get supportCommunitySubtitle => 'Support der Community deines Nodes';
 }
