@@ -10,7 +10,7 @@
 //!
 //! ```sh
 //! cargo run --bin announce -- --template > draft.json
-//! # edit draft.json — all seven locales, an expiry in the future
+//! # edit draft.json — all eight locales, an expiry in the future
 //! cargo run --bin announce -- draft.json --out event.json
 //! nak event --sec <the offline key> wss://relay.mostro.network < event.json
 //! ```
