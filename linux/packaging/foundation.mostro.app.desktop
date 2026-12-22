@@ -2,6 +2,7 @@
 Type=Application
 Name=Mostro
 GenericName=P2P Bitcoin exchange
+GenericName[ca]=Exchange P2P de bitcoin
 GenericName[de]=P2P-Bitcoin-Börse
 GenericName[es]=Exchange P2P de bitcoin
 GenericName[fr]=Exchange P2P de bitcoin
@@ -9,6 +10,7 @@ GenericName[it]=Exchange P2P di bitcoin
 GenericName[nl]=P2P-bitcoinexchange
 GenericName[pt]=Exchange P2P de bitcoin
 Comment=Buy and sell bitcoin peer to peer over Nostr
+Comment[ca]=Compra i ven bitcoin de persona a persona a través de Nostr
 Comment[de]=Bitcoin von Peer zu Peer über Nostr kaufen und verkaufen
 Comment[es]=Compra y vende bitcoin de persona a persona sobre Nostr
 Comment[fr]=Achetez et vendez du bitcoin de pair à pair via Nostr

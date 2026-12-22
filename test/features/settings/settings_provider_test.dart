@@ -40,6 +40,7 @@ void main() {
       expect((await stateWith('es_MX')).language, 'es');
       expect((await stateWith('fr-CA')).language, 'fr');
       expect((await stateWith('pt-BR')).language, 'pt');
+      expect((await stateWith('ca-ES')).language, 'ca');
     });
 
     test('unsupported code falls back to the device default', () async {

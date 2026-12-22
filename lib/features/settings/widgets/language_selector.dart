@@ -25,6 +25,7 @@ const Map<String, ({String name, String native})> languageNames = {
   'de': (name: 'German', native: 'Deutsch'),
   'nl': (name: 'Dutch', native: 'Nederlands'),
   'pt': (name: 'Portuguese (Brazil)', native: 'Português (Brasil)'),
+  'ca': (name: 'Catalan', native: 'Català'),
 };
 
 /// The picker rows: every supported locale, in [languageNames] order, with

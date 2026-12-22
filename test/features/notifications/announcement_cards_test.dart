@@ -26,7 +26,7 @@ import 'package:sembast/sembast_memory.dart';
 /// paints its level, keeps its link out of the body; the store follows
 /// Rust's snapshots; a dismissed `critical` stays; the bell turns red.
 
-const _locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt'];
+const _locales = ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt', 'ca'];
 
 AnnouncementInfo _info({
   String d = 'release-2-1',
@@ -572,6 +572,30 @@ void main() {
       expect(find.byIcon(Icons.shield_outlined), findsOneWidget);
       await tester.tap(find.text('Abrir enlace'));
       expect(opened, 1);
+    });
+
+    testWidgets('shows the Catalan copy to a Catalan reader', (tester) async {
+      // Arrange
+      final notifier = NotificationsNotifier();
+      await notifier.reconcileAnnouncements(announcementCards([_info()]));
+
+      // Act
+      await _pumpApp(
+        tester,
+        Scaffold(
+          body: SystemNotificationBanner(
+            notification: notifier.state.single,
+            onOpenLink: () {},
+          ),
+        ),
+        notifier: notifier,
+        locale: 'ca',
+      );
+
+      // Assert
+      expect(find.text('Title ca'), findsOneWidget);
+      expect(find.textContaining('Body ca'), findsOneWidget);
+      expect(find.text('Title en'), findsNothing);
     });
 
     testWidgets('the link is a labelled button of at least 48 dp', (
