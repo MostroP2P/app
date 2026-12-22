@@ -5085,17 +5085,18 @@ async fn dispatch_mostro_message(
                 if kind.action == Action::PaymentFailed
                     && !status_cursor_blocks(&order_id, &kind.action, event_ts).await
                 {
-                    let attempts = match &kind.payload {
-                        Some(mostro_core::message::Payload::PaymentFailed(info)) => {
+                    let (attempts, reason) = match &kind.payload {
+                        Some(mostro_core::message::Payload::PaymentFailed(info)) => (
                             // Retries after the one that failed, so one more.
-                            Some(info.payment_attempts.saturating_add(1))
-                        }
-                        _ => None,
+                            Some(info.payment_attempts.saturating_add(1)),
+                            info.reason.and_then(payout_failure_reason),
+                        ),
+                        _ => (None, None),
                     };
                     crate::mostro::payout_route::record_news(
                         &order_id,
                         trade_index,
-                        crate::mostro::payout_route::PayoutNews::Retrying { attempts },
+                        crate::mostro::payout_route::PayoutNews::Retrying { attempts, reason },
                         event_ts,
                     )
                     .await;
@@ -9092,6 +9093,22 @@ fn payload_for_log(payload: &Option<mostro_core::message::Payload>) -> String {
         Some(Payload::Orders(orders)) => format!("Orders(len={})", orders.len()),
         Some(other) => format!("{other:?}"),
         None => "None".to_string(),
+    }
+}
+
+/// The node's reason for a failed payout, as the payout record keeps it
+/// (#1001). One this build does not know is no reason: the buyer sees the
+/// generic failure.
+fn payout_failure_reason(
+    reason: mostro_core::message::PaymentFailedReason,
+) -> Option<crate::api::types::PayoutFailureReason> {
+    use crate::api::types::PayoutFailureReason;
+    use mostro_core::message::PaymentFailedReason;
+    match reason {
+        PaymentFailedReason::PayeeUnreachable => Some(PayoutFailureReason::PayeeUnreachable),
+        PaymentFailedReason::NoRoute => Some(PayoutFailureReason::NoRoute),
+        // `Unknown`, and any variant a later mostro-core adds.
+        _ => None,
     }
 }
 
@@ -20015,6 +20032,71 @@ mod tests {
         )
         .await;
         assert_eq!(payout_route::destinations(&order_id).await, route);
+    }
+
+    /// `payment-failed` through the dispatcher records why the payout failed
+    /// (#1001); a reason this build does not know, or none, records nothing.
+    #[tokio::test]
+    async fn a_failed_payout_records_the_reason_the_node_gives() {
+        use crate::api::types::{PayoutFailureReason, PayoutOutcome, PayoutSource, TakePayout};
+        use crate::mostro::payout_route;
+        use mostro_core::message::{Action, Payload, PaymentFailedInfo, PaymentFailedReason};
+
+        let path = std::env::temp_dir().join(format!(
+            "mostro_payout_route_reason_{}.db",
+            std::process::id()
+        ));
+        let _ = crate::db::app_db::init_db(path.to_str().unwrap()).await;
+        let db = crate::db::app_db::db().expect("store initialised");
+
+        for (sent, recorded) in [
+            (
+                Some(PaymentFailedReason::PayeeUnreachable),
+                Some(PayoutFailureReason::PayeeUnreachable),
+            ),
+            (
+                Some(PaymentFailedReason::NoRoute),
+                Some(PayoutFailureReason::NoRoute),
+            ),
+            (Some(PaymentFailedReason::Unknown), None),
+            (None, None),
+        ] {
+            let order_uuid = uuid::Uuid::new_v4();
+            let order_id = order_uuid.to_string();
+            db.save_trade(&cancel_test_row(wire_order(
+                &order_id,
+                OrderStatus::SettledHoldInvoice,
+            )))
+            .await
+            .expect("save the trade row");
+            let address = payout_route::destination(
+                "alice@example.com",
+                PayoutSource::DefaultLightningAddress,
+                None,
+                1_000,
+                None,
+            );
+            payout_route::record_take(&order_id, 1, TakePayout::DefaultAddress, Some(address))
+                .await;
+
+            let info = PaymentFailedInfo::new(2, 60);
+            let info = match sent {
+                Some(reason) => info.with_reason(reason),
+                None => info,
+            };
+            dispatch_daemon_message_at(
+                order_uuid,
+                Action::PaymentFailed,
+                Some(Payload::PaymentFailed(info)),
+                2_000,
+            )
+            .await;
+
+            let route = payout_route::destinations(&order_id).await;
+            assert_eq!(route[0].outcome, PayoutOutcome::Retrying, "{sent:?}");
+            assert_eq!(route[0].attempts, Some(3), "{sent:?}");
+            assert_eq!(route[0].failure_reason, recorded, "{sent:?}");
+        }
     }
 
     /// The node's acknowledgement of a resubmission, arriving after its

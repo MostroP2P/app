@@ -1046,6 +1046,17 @@ pub enum PayoutOutcome {
     ProofRefused,
 }
 
+/// Why the node's payment to a payout destination failed, when its
+/// `payment-failed` notice says it (#1001). A marker: Dart words it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum PayoutFailureReason {
+    /// The node right before the wallet could not reach it: most likely the
+    /// wallet is offline, and opening it lets a retry through.
+    PayeeUnreachable,
+    /// No route to the wallet within the node's routing fee cap.
+    NoRoute,
+}
+
 /// One destination the buyer's payout was sent to, as this device submitted
 /// it (#823). Read with `orders::payout_destinations`, oldest first.
 ///
@@ -1076,6 +1087,12 @@ pub struct PayoutDestination {
     /// How many times the node tries to pay before it gives up, from its
     /// `payment-failed` notice. `None` until one arrives.
     pub attempts: Option<u32>,
+    /// Why the first payment failed, from the same notice. The node does not
+    /// say why a later retry failed, so this can be out of date by then.
+    /// `None` when it gave no reason or one this build does not know, and on
+    /// records stored before #1001.
+    #[serde(default)]
+    pub failure_reason: Option<PayoutFailureReason>,
     /// The node's `CantDo` reason when it refused this destination
     /// (`NotAllowedByStatus`, `InvalidInvoice`, …), the marker Dart words.
     /// `None` unless [`Self::outcome`] is `Rejected`, and on records stored

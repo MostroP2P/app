@@ -7,7 +7,7 @@
 //!
 //! | message | applies to the latest open destination |
 //! |---|---|
-//! | `payment-failed` (first failure only) | `Retrying`, with the node's attempt count |
+//! | `payment-failed` (first failure only) | `Retrying`, with the node's attempt count and its reason, if any |
 //! | `add-invoice` on a settled escrow | `Failed`: the node gave up and wants another |
 //! | `purchase-completed` | `Paid` |
 //!
@@ -48,7 +48,9 @@
 
 use std::sync::OnceLock;
 
-use crate::api::types::{PayoutDestination, PayoutOutcome, PayoutSource, TakePayout};
+use crate::api::types::{
+    PayoutDestination, PayoutFailureReason, PayoutOutcome, PayoutSource, TakePayout,
+};
 use crate::db::Storage;
 
 /// The stored record of one order's payout.
@@ -70,8 +72,12 @@ pub(crate) struct PayoutRoute {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PayoutNews {
     /// `payment-failed`: the first payment failed and the node retries,
-    /// trying `attempts` times in all when it says how many.
-    Retrying { attempts: Option<u32> },
+    /// trying `attempts` times in all when it says how many. `reason`: why
+    /// it failed, when the node says so (#1001).
+    Retrying {
+        attempts: Option<u32>,
+        reason: Option<PayoutFailureReason>,
+    },
     /// `add-invoice` on a settled escrow: the node gave up on it.
     Failed,
     /// `purchase-completed`: the node paid it. `amount_sats` fills the
@@ -118,6 +124,7 @@ pub(crate) fn destination(
         outcome: PayoutOutcome::Submitted,
         outcome_at: None,
         attempts: None,
+        failure_reason: None,
         rejection: None,
         preimage: None,
         verified: false,
@@ -223,13 +230,14 @@ pub(crate) fn with_news(
     let mut changed = false;
     for d in open.iter_mut() {
         match news {
-            PayoutNews::Retrying { attempts } => {
+            PayoutNews::Retrying { attempts, reason } => {
                 // The node says it once, at the first failure.
                 if d.outcome != PayoutOutcome::Submitted {
                     continue;
                 }
                 d.outcome = PayoutOutcome::Retrying;
                 d.attempts = attempts;
+                d.failure_reason = reason;
             }
             // Given up on whichever it had: none of them is paid.
             PayoutNews::Failed => d.outcome = PayoutOutcome::Failed,
@@ -342,6 +350,7 @@ pub(crate) fn with_proof(
         outcome: PayoutOutcome::Paid,
         outcome_at: Some(at),
         attempts: None,
+        failure_reason: None,
         rejection: None,
         preimage: Some(proof.preimage.clone()),
         verified: false,
@@ -993,7 +1002,7 @@ mod tests {
         let route = with_news(
             Some(route),
             7,
-            PayoutNews::Retrying { attempts: Some(3) },
+            PayoutNews::Retrying { attempts: Some(3), reason: None },
             110,
         )
         .unwrap();
@@ -1011,6 +1020,54 @@ mod tests {
         assert_eq!(route.destinations[1].outcome_at, Some(280));
     }
 
+    /// The reason of a failure is kept with the destination that failed, once
+    /// the node gives up on it too, and never passes to the next one (#1001).
+    #[test]
+    fn a_failure_reason_stays_with_its_destination() {
+        let retrying = PayoutNews::Retrying {
+            attempts: Some(3),
+            reason: Some(PayoutFailureReason::PayeeUnreachable),
+        };
+        let route = with_news(Some(take_route(7)), 7, retrying, 110).unwrap();
+        let route = with_news(Some(route), 7, PayoutNews::Failed, 220).unwrap();
+        let route =
+            with_destination(Some(route), 7, sent(COFFEE, PayoutSource::NwcWallet, 221)).unwrap();
+
+        assert_eq!(
+            route.destinations[0].failure_reason,
+            Some(PayoutFailureReason::PayeeUnreachable)
+        );
+        assert_eq!(route.destinations[1].failure_reason, None);
+    }
+
+    /// The reason is read back from the store as written, and a record stored
+    /// before #1001, without the field, still reads.
+    #[test]
+    fn a_failure_reason_survives_the_store() {
+        for reason in [
+            PayoutFailureReason::PayeeUnreachable,
+            PayoutFailureReason::NoRoute,
+        ] {
+            let news = PayoutNews::Retrying {
+                attempts: Some(3),
+                reason: Some(reason),
+            };
+            let route = with_news(Some(take_route(7)), 7, news, 110).unwrap();
+            let mut stored = serde_json::to_value(&route).unwrap();
+            let read: PayoutRoute = serde_json::from_value(stored.clone()).unwrap();
+            assert_eq!(read, route);
+
+            stored["destinations"][0]
+                .as_object_mut()
+                .unwrap()
+                .remove("failure_reason")
+                .expect("the field is stored");
+            let old: PayoutRoute = serde_json::from_value(stored).unwrap();
+            assert_eq!(old.destinations[0].failure_reason, None);
+            assert_eq!(old.destinations[0].outcome, PayoutOutcome::Retrying);
+        }
+    }
+
     #[test]
     fn a_settled_destination_is_never_marked_again() {
         let route = with_news(
@@ -1026,7 +1083,7 @@ mod tests {
 
         // A replay of any earlier news finds nothing open.
         for news in [
-            PayoutNews::Retrying { attempts: Some(3) },
+            PayoutNews::Retrying { attempts: Some(3), reason: None },
             PayoutNews::Failed,
             PayoutNews::Paid { amount_sats: None },
         ] {
@@ -1039,7 +1096,7 @@ mod tests {
         let route = with_news(
             Some(take_route(7)),
             7,
-            PayoutNews::Retrying { attempts: Some(3) },
+            PayoutNews::Retrying { attempts: Some(3), reason: None },
             110,
         )
         .unwrap();
@@ -1048,7 +1105,7 @@ mod tests {
             with_news(
                 Some(route),
                 7,
-                PayoutNews::Retrying { attempts: Some(5) },
+                PayoutNews::Retrying { attempts: Some(5), reason: None },
                 120
             ),
             None
@@ -1657,7 +1714,7 @@ mod tests {
             proven_news(&proof),
             proven_news(&other),
             PayoutNews::ProofRefused,
-            PayoutNews::Retrying { attempts: Some(3) },
+            PayoutNews::Retrying { attempts: Some(3), reason: None },
             PayoutNews::Failed,
             PayoutNews::Paid { amount_sats: None },
         ] {
