@@ -102,6 +102,9 @@ Future<void> _pump(
 
 Finder _byId(String id) => find.bySemanticsIdentifier(id);
 
+const _simplexUrl =
+    'https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE';
+
 /// A community with every kind of channel, each with a long link.
 const _manyLinks = [
   SupportLink(
@@ -124,6 +127,7 @@ const _manyLinks = [
     kind: SupportLinkKind.discord,
     url: 'https://discord.gg/acommunitywithalongname',
   ),
+  SupportLink(kind: SupportLinkKind.simpleX, url: _simplexUrl),
   SupportLink(
     kind: SupportLinkKind.website,
     url: 'https://a-community-with-a-long-name.example.org/support',
@@ -318,6 +322,32 @@ void main() {
     await tester.pump();
 
     expect(_launched, ['https://t.me/Cuba_Bitcoin']);
+  });
+
+  testWidgets('a SimpleX invitation shows and speaks only its server, and '
+      'opens whole', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      active: _cuba,
+      nodeLinks: const [
+        SupportLink(kind: SupportLinkKind.simpleX, url: _simplexUrl),
+      ],
+    );
+
+    expect(
+      tester.getSemantics(_byId(AutomationIds.supportNodeLink('simpleX'))),
+      isSemantics(
+        isLink: true,
+        hasTapAction: true,
+        label: 'SimpleX, smp4.simplex.im',
+      ),
+    );
+    await tester.tap(find.text('smp4.simplex.im'));
+    await tester.pump();
+
+    expect(_launched, [_simplexUrl]);
+    semantics.dispose();
   });
 
   test('every logo kind has its bundled asset; the website has none', () {

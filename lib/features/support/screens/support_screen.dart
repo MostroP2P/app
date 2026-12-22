@@ -311,7 +311,7 @@ class _SupportChip extends StatelessWidget {
             // A link too long for the line wraps; it is never cut.
             Flexible(
               child: Text(
-                displayedSupportUrl(link.url),
+                displayedSupportLink(link),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -352,7 +352,7 @@ class _SupportLine extends StatelessWidget {
             // A link too long for the line wraps; it is never cut.
             Flexible(
               child: Text(
-                displayedSupportUrl(link.url),
+                displayedSupportLink(link),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
@@ -391,8 +391,7 @@ class _SupportLinkTap extends StatelessWidget {
     // carries it: a screen reader can open the link, not only read it.
     return Semantics(
       link: true,
-      label:
-          '${serviceName(link.kind, l10n)}, ${displayedSupportUrl(link.url)}',
+      label: '${serviceName(link.kind, l10n)}, ${displayedSupportLink(link)}',
       excludeSemantics: true,
       onTap: open,
       child: InkWell(borderRadius: borderRadius, onTap: open, child: child),
@@ -442,6 +441,7 @@ String? supportLogoAsset(SupportLinkKind kind) => switch (kind) {
   SupportLinkKind.instagram => 'assets/images/support/instagram.svg',
   SupportLinkKind.tikTok => 'assets/images/support/tiktok.svg',
   SupportLinkKind.discord => 'assets/images/support/discord.svg',
+  SupportLinkKind.simpleX => 'assets/images/support/simplex.svg',
   SupportLinkKind.website => null,
 };
 
@@ -453,8 +453,17 @@ String serviceName(SupportLinkKind kind, AppLocalizations l10n) =>
       SupportLinkKind.instagram => 'Instagram',
       SupportLinkKind.tikTok => 'TikTok',
       SupportLinkKind.discord => 'Discord',
+      SupportLinkKind.simpleX => 'SimpleX',
       SupportLinkKind.website => l10n.supportWebsiteLabel,
     };
+
+/// [link] as its row shows it. A SimpleX invitation is a long random key no one
+/// can read, so only its server is shown (`smp4.simplex.im`); the tap still
+/// opens the whole link. Every other link is written out.
+String displayedSupportLink(SupportLink link) => switch (link.kind) {
+  SupportLinkKind.simpleX => Uri.parse(link.url).host,
+  _ => displayedSupportUrl(link.url),
+};
 
 /// [url] as the row shows it: without `https://`, `www.` or a trailing `/`
 /// (`t.me/Cuba_Bitcoin`, `cubabitcoin.org/kmbalache`).

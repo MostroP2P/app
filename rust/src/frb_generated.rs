@@ -11924,7 +11924,8 @@ impl SseDecode for crate::api::support::SupportLinkKind {
             2 => crate::api::support::SupportLinkKind::Instagram,
             3 => crate::api::support::SupportLinkKind::TikTok,
             4 => crate::api::support::SupportLinkKind::Discord,
-            5 => crate::api::support::SupportLinkKind::Website,
+            5 => crate::api::support::SupportLinkKind::SimpleX,
+            6 => crate::api::support::SupportLinkKind::Website,
             _ => unreachable!("Invalid variant for SupportLinkKind: {}", inner),
         };
     }
@@ -15409,7 +15410,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::support::SupportLinkKind {
             Self::Instagram => 2.into_dart(),
             Self::TikTok => 3.into_dart(),
             Self::Discord => 4.into_dart(),
-            Self::Website => 5.into_dart(),
+            Self::SimpleX => 5.into_dart(),
+            Self::Website => 6.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -18166,7 +18168,8 @@ impl SseEncode for crate::api::support::SupportLinkKind {
                 crate::api::support::SupportLinkKind::Instagram => 2,
                 crate::api::support::SupportLinkKind::TikTok => 3,
                 crate::api::support::SupportLinkKind::Discord => 4,
-                crate::api::support::SupportLinkKind::Website => 5,
+                crate::api::support::SupportLinkKind::SimpleX => 5,
+                crate::api::support::SupportLinkKind::Website => 6,
                 _ => {
                     unimplemented!("");
                 }
