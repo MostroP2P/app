@@ -8474,6 +8474,18 @@ abstract class AppLocalizations {
   /// **'Failed, retrying'**
   String get payoutOutcomeRetrying;
 
+  /// Trade detail, note under the payout card (#1001) while the node retries: its payment did not reach the buyer's wallet, most likely because the wallet is offline. A likely cause, not a certain one
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet may be offline. Open it and keep it open until the payment arrives.'**
+  String get payoutRetryingWalletUnreachable;
+
+  /// Trade detail, note under the payout card (#1001) while the node retries: it found no Lightning route to the buyer's wallet within the routing fee it accepts to pay
+  ///
+  /// In en, this message translates to:
+  /// **'The node found no route within its fee limit. It keeps trying and, if it gives up, it will ask you for a new invoice.'**
+  String get payoutRetryingNoRoute;
+
   /// Trade detail payout card (#823): the node gave up paying this destination and asked for another
   ///
   /// In en, this message translates to:

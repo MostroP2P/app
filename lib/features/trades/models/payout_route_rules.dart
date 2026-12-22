@@ -6,7 +6,12 @@ import 'package:mostro/features/order/models/invoice_rules.dart'
     show normalizeInvoiceInput;
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart'
-    show OrderStatus, PayoutDestination, PayoutOutcome, PayoutSource;
+    show
+        OrderStatus,
+        PayoutDestination,
+        PayoutFailureReason,
+        PayoutOutcome,
+        PayoutSource;
 
 /// Whether the node is paying the buyer, or has tried to: the seller
 /// released (or a solver settled) the sats, or the record already holds
@@ -185,6 +190,19 @@ String outcomeLabel(AppLocalizations l10n, PayoutDestination d) => switch (d
   PayoutOutcome.unpaid => l10n.payoutOutcomeUnpaid,
   PayoutOutcome.proofRefused => l10n.payoutOutcomeProofRefused,
 };
+
+/// Why the node's payment to [d] failed and what the buyer can do about it
+/// (#1001). Null when the node gave no reason, and once it no longer retries:
+/// the reason is the first failure's, which by then may not be the last one's.
+String? retryingHint(AppLocalizations l10n, PayoutDestination d) =>
+    d.outcome != PayoutOutcome.retrying
+        ? null
+        : switch (d.failureReason) {
+          PayoutFailureReason.payeeUnreachable =>
+            l10n.payoutRetryingWalletUnreachable,
+          PayoutFailureReason.noRoute => l10n.payoutRetryingNoRoute,
+          null => null,
+        };
 
 /// The machine word of an outcome for the `trade.payout` readout.
 String outcomeMachineName(PayoutOutcome outcome) => switch (outcome) {

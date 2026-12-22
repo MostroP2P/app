@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Non confirmé : la preuve du nœud n'est pas valide",
   "payoutOutcomeSubmitted": "En attente",
   "payoutOutcomeRetrying": "Échec, nouvel essai",
+  "payoutRetryingWalletUnreachable": "Votre portefeuille est peut-être hors ligne. Ouvrez-le et gardez-le ouvert jusqu'à l'arrivée du paiement.",
+  "payoutRetryingNoRoute": "Le nœud n'a trouvé aucune route dans sa limite de frais. Il continue d'essayer et, s'il abandonne, il vous demandera une nouvelle facture.",
   "payoutOutcomeFailed": "Échec",
   "payoutOutcomeFailedAttempts": "{count, plural, =1{Échec après 1 essai} other{Échec après {count} essais}}",
   "payoutOutcomeRejected": "Refusé par le nœud",

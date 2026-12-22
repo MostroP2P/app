@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Não confirmado: a prova do nó não confere",
   "payoutOutcomeSubmitted": "Aguardando",
   "payoutOutcomeRetrying": "Falhou, tentando de novo",
+  "payoutRetryingWalletUnreachable": "Sua carteira pode estar offline. Abra-a e mantenha-a aberta até o pagamento chegar.",
+  "payoutRetryingNoRoute": "O nó não encontrou uma rota dentro do limite de taxa dele. Ele continua tentando e, se desistir, pedirá uma nova fatura a você.",
   "payoutOutcomeFailed": "Falhou",
   "payoutOutcomeFailedAttempts": "{count, plural, =0{Falhou após {count} tentativas} =1{Falhou após 1 tentativa} other{Falhou após {count} tentativas}}",
   "payoutOutcomeRejected": "Recusado pelo nó",

@@ -5183,6 +5183,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Ha fallat, s\'està reintentant';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Pot ser que el teu moneder estigui sense connexió. Obre\'l i mantén-lo obert fins que arribi el pagament.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'El node no ha trobat cap ruta dins del seu límit de comissió. Continuarà provant-ho i, si no se\'n surt, et demanarà una factura nova.';
+
+  @override
   String get payoutOutcomeFailed => 'Ha fallat';
 
   @override

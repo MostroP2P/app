@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Sense confirmar: la prova del node no és vàlida",
   "payoutOutcomeSubmitted": "Esperant",
   "payoutOutcomeRetrying": "Ha fallat, s'està reintentant",
+  "payoutRetryingWalletUnreachable": "Pot ser que el teu moneder estigui sense connexió. Obre'l i mantén-lo obert fins que arribi el pagament.",
+  "payoutRetryingNoRoute": "El node no ha trobat cap ruta dins del seu límit de comissió. Continuarà provant-ho i, si no se'n surt, et demanarà una factura nova.",
   "payoutOutcomeFailed": "Ha fallat",
   "payoutOutcomeFailedAttempts": "{count, plural, =1{Ha fallat després d'1 intent} other{Ha fallat després de {count} intents}}",
   "payoutOutcomeRejected": "Rebutjat pel node",

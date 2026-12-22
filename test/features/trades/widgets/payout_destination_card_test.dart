@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/providers/trade_state_provider.dart';
+import 'package:mostro/features/order/widgets/explanatory_note.dart';
 import 'package:mostro/features/trades/widgets/payout_destination_card.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/src/rust/api/types.dart';
@@ -18,6 +19,8 @@ Future<void> _pump(
   WidgetTester tester,
   List<PayoutDestination> route, {
   OrderStatus status = OrderStatus.settledHoldInvoice,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -34,9 +37,16 @@ Future<void> _pump(
       ],
       child: MaterialApp(
         theme: buildDarkTheme(),
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
         home: const Scaffold(
           body: SingleChildScrollView(
             child: PayoutDestinationCard(orderId: 'order-1'),
@@ -274,6 +284,101 @@ void main() {
     expect(find.text('Sending to'), findsNothing);
     expect(_readout(tester), isNull);
     semantics.dispose();
+  });
+
+  group('why the payment failed (#1001)', () {
+    const unreachable =
+        'Your wallet may be offline. Open it and keep it open until the '
+        'payment arrives.';
+    const noRoute =
+        'The node found no route within its fee limit. It keeps trying and, '
+        'if it gives up, it will ask you for a new invoice.';
+
+    PayoutDestination retrying(PayoutFailureReason? reason) =>
+        fakePayoutDestination(
+          outcome: PayoutOutcome.retrying,
+          attempts: 3,
+          failureReason: reason,
+        );
+
+    for (final (reason, text) in [
+      (PayoutFailureReason.payeeUnreachable, unreachable),
+      (PayoutFailureReason.noRoute, noRoute),
+    ]) {
+      testWidgets('$reason says what to do', (tester) async {
+        await _pump(tester, [retrying(reason)]);
+
+        expect(find.text('Failed, retrying'), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+      });
+    }
+
+    testWidgets('no reason leaves the generic status alone', (tester) async {
+      await _pump(tester, [retrying(null)]);
+
+      expect(find.text('Failed, retrying'), findsOneWidget);
+      expect(find.byType(ExplanatoryNote), findsNothing);
+    });
+
+    testWidgets('the note goes once the node pays or gives up', (tester) async {
+      for (final outcome in [PayoutOutcome.paid, PayoutOutcome.failed]) {
+        await _pump(tester, [
+          fakePayoutDestination(
+            outcome: outcome,
+            attempts: 3,
+            failureReason: PayoutFailureReason.payeeUnreachable,
+          ),
+        ]);
+        expect(find.byType(PayoutDestinationRows), findsOneWidget);
+        expect(find.byType(ExplanatoryNote), findsNothing, reason: '$outcome');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('the reason landing on screen is announced once (DS-A11Y-2)', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      Future<void> show(PayoutDestination d) => tester.pumpWidget(
+        MaterialApp(
+          theme: buildDarkTheme(),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: PayoutDestinationRows(route: [d])),
+        ),
+      );
+      await show(fakePayoutDestination());
+      tester.takeAnnouncements();
+
+      await show(retrying(PayoutFailureReason.payeeUnreachable));
+      final first = [for (final a in tester.takeAnnouncements()) a.message];
+      await show(retrying(PayoutFailureReason.payeeUnreachable));
+      final again = tester.takeAnnouncements();
+
+      expect(first, ['Failed, retrying. $unreachable']);
+      expect(again, isEmpty);
+      semantics.dispose();
+    });
+
+    testWidgets('fits a 320 dp screen at 2x text in German (DS-A11Y-4)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 760);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final reason in PayoutFailureReason.values) {
+        await _pump(
+          tester,
+          [retrying(reason)],
+          locale: const Locale('de'),
+          textScale: 2,
+        );
+        expect(find.byType(ExplanatoryNote), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$reason');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
   });
 
   group('with the node\'s payout proof (#978)', () {

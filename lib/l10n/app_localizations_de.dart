@@ -5198,6 +5198,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Fehlgeschlagen, neuer Versuch';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Deine Wallet ist möglicherweise offline. Öffne sie und lass sie geöffnet, bis die Zahlung ankommt.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'Der Node hat keine Route innerhalb seines Gebührenlimits gefunden. Er versucht es weiter und bittet dich um eine neue Rechnung, falls er aufgibt.';
+
+  @override
   String get payoutOutcomeFailed => 'Fehlgeschlagen';
 
   @override

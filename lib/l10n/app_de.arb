@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Nicht bestätigt: Der Nachweis des Nodes stimmt nicht",
   "payoutOutcomeSubmitted": "Ausstehend",
   "payoutOutcomeRetrying": "Fehlgeschlagen, neuer Versuch",
+  "payoutRetryingWalletUnreachable": "Deine Wallet ist möglicherweise offline. Öffne sie und lass sie geöffnet, bis die Zahlung ankommt.",
+  "payoutRetryingNoRoute": "Der Node hat keine Route innerhalb seines Gebührenlimits gefunden. Er versucht es weiter und bittet dich um eine neue Rechnung, falls er aufgibt.",
   "payoutOutcomeFailed": "Fehlgeschlagen",
   "payoutOutcomeFailedAttempts": "{count, plural, =1{Nach 1 Versuch fehlgeschlagen} other{Nach {count} Versuchen fehlgeschlagen}}",
   "payoutOutcomeRejected": "Vom Node abgelehnt",

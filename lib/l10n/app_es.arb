@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Sin confirmar: la prueba del nodo no es válida",
   "payoutOutcomeSubmitted": "En espera",
   "payoutOutcomeRetrying": "Falló, reintentando",
+  "payoutRetryingWalletUnreachable": "Puede que tu billetera esté desconectada. Ábrela y mantenla abierta hasta que llegue el pago.",
+  "payoutRetryingNoRoute": "El nodo no encontró una ruta dentro de su límite de comisión. Seguirá intentándolo y, si no lo consigue, te pedirá una nueva factura.",
   "payoutOutcomeFailed": "Falló",
   "payoutOutcomeFailedAttempts": "{count, plural, =1{Falló tras 1 intento} other{Falló tras {count} intentos}}",
   "payoutOutcomeRejected": "Rechazado por el nodo",
