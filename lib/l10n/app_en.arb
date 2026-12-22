@@ -5365,6 +5365,14 @@
   "@payoutOutcomeRetrying": {
     "description": "Trade detail payout card (#823): the node's first payment failed and it is trying again"
   },
+  "payoutRetryingWalletUnreachable": "Your wallet may be offline. Open it and keep it open until the payment arrives.",
+  "@payoutRetryingWalletUnreachable": {
+    "description": "Trade detail, note under the payout card (#1001) while the node retries: its payment did not reach the buyer's wallet, most likely because the wallet is offline. A likely cause, not a certain one"
+  },
+  "payoutRetryingNoRoute": "The node found no route within its fee limit. It keeps trying and, if it gives up, it will ask you for a new invoice.",
+  "@payoutRetryingNoRoute": {
+    "description": "Trade detail, note under the payout card (#1001) while the node retries: it found no Lightning route to the buyer's wallet within the routing fee it accepts to pay"
+  },
   "payoutOutcomeFailed": "Failed",
   "@payoutOutcomeFailed": {
     "description": "Trade detail payout card (#823): the node gave up paying this destination and asked for another"

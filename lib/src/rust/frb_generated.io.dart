@@ -814,6 +814,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OrderKind dco_decode_box_autoadd_order_kind(dynamic raw);
 
   @protected
+  PayoutFailureReason dco_decode_box_autoadd_payout_failure_reason(dynamic raw);
+
+  @protected
   PushPlatform dco_decode_box_autoadd_push_platform(dynamic raw);
 
   @protected
@@ -1117,6 +1120,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OrderKind? dco_decode_opt_box_autoadd_order_kind(dynamic raw);
 
   @protected
+  PayoutFailureReason? dco_decode_opt_box_autoadd_payout_failure_reason(
+    dynamic raw,
+  );
+
+  @protected
   PushPlatform? dco_decode_opt_box_autoadd_push_platform(dynamic raw);
 
   @protected
@@ -1196,6 +1204,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PayoutDestination dco_decode_payout_destination(dynamic raw);
+
+  @protected
+  PayoutFailureReason dco_decode_payout_failure_reason(dynamic raw);
 
   @protected
   PayoutOutcome dco_decode_payout_outcome(dynamic raw);
@@ -1994,6 +2005,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OrderKind sse_decode_box_autoadd_order_kind(SseDeserializer deserializer);
 
   @protected
+  PayoutFailureReason sse_decode_box_autoadd_payout_failure_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PushPlatform sse_decode_box_autoadd_push_platform(
     SseDeserializer deserializer,
   );
@@ -2369,6 +2385,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PayoutFailureReason? sse_decode_opt_box_autoadd_payout_failure_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PushPlatform? sse_decode_opt_box_autoadd_push_platform(
     SseDeserializer deserializer,
   );
@@ -2474,6 +2495,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PayoutDestination sse_decode_payout_destination(SseDeserializer deserializer);
+
+  @protected
+  PayoutFailureReason sse_decode_payout_failure_reason(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PayoutOutcome sse_decode_payout_outcome(SseDeserializer deserializer);
@@ -3438,6 +3464,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_payout_failure_reason(
+    PayoutFailureReason self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_push_platform(
     PushPlatform self,
     SseSerializer serializer,
@@ -3951,6 +3983,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_payout_failure_reason(
+    PayoutFailureReason? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_push_platform(
     PushPlatform? self,
     SseSerializer serializer,
@@ -4076,6 +4114,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_payout_destination(
     PayoutDestination self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_payout_failure_reason(
+    PayoutFailureReason self,
     SseSerializer serializer,
   );
 

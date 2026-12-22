@@ -1395,6 +1395,8 @@
   "payoutOutcomeProofRefused": "Non confermato: la prova del nodo non è valida",
   "payoutOutcomeSubmitted": "In attesa",
   "payoutOutcomeRetrying": "Fallito, nuovo tentativo",
+  "payoutRetryingWalletUnreachable": "Il tuo portafoglio potrebbe essere offline. Aprilo e tienilo aperto finché non arriva il pagamento.",
+  "payoutRetryingNoRoute": "Il nodo non ha trovato un percorso entro il suo limite di commissione. Continua a provare e, se rinuncia, ti chiederà una nuova fattura.",
   "payoutOutcomeFailed": "Fallito",
   "payoutOutcomeFailedAttempts": "{count, plural, =1{Fallito dopo 1 tentativo} other{Fallito dopo {count} tentativi}}",
   "payoutOutcomeRejected": "Rifiutato dal nodo",

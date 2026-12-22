@@ -5203,6 +5203,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Échec, nouvel essai';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Votre portefeuille est peut-être hors ligne. Ouvrez-le et gardez-le ouvert jusqu\'à l\'arrivée du paiement.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'Le nœud n\'a trouvé aucune route dans sa limite de frais. Il continue d\'essayer et, s\'il abandonne, il vous demandera une nouvelle facture.';
+
+  @override
   String get payoutOutcomeFailed => 'Échec';
 
   @override

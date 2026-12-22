@@ -199,6 +199,29 @@ void main() {
     ]);
   });
 
+  test('a failure reason is told only while the node retries (#1001)', () {
+    for (final outcome in PayoutOutcome.values) {
+      final hints = [
+        for (final reason in [...PayoutFailureReason.values, null])
+          retryingHint(
+            en,
+            fakePayoutDestination(outcome: outcome, failureReason: reason),
+          ),
+      ];
+      expect(
+        hints,
+        outcome == PayoutOutcome.retrying
+            ? [
+              en.payoutRetryingWalletUnreachable,
+              en.payoutRetryingNoRoute,
+              null,
+            ]
+            : [null, null, null],
+        reason: '$outcome',
+      );
+    }
+  });
+
   group('refusalOf (#941)', () {
     test('finds the refusal of the destination sent', () {
       // Arrange

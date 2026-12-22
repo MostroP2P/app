@@ -245,7 +245,11 @@ one this is the only record, kept per order and trade key generation (a later
 take starts over), cleared with the row and when a maker's order goes back
 to the book, and with the identity. The node's messages mark the latest
 open destination (`Submitted` or `Retrying`): its `payment-failed` →
-`Retrying` with the attempt count it announces (retries + 1), an
+`Retrying` with the attempt count it announces (retries + 1) and, in
+`failure_reason`, why the payment failed when the node says it (#1001:
+`PayeeUnreachable`, the wallet is most likely offline, or `NoRoute`; `None`
+without a reason or with one this build does not know). The node sends it at
+the first failure only, so it is shown while `Retrying` and not after. An
 `add-invoice` reading `settled-hold-invoice` → `Failed`, and
 `purchase-completed` (or a public `success` of the buyer's own order) →
 `Paid`. The messages name no destination: a submission the node

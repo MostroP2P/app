@@ -11190,6 +11190,19 @@ impl SseDecode for Option<crate::api::types::OrderKind> {
     }
 }
 
+impl SseDecode for Option<crate::api::types::PayoutFailureReason> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::types::PayoutFailureReason>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::types::PushPlatform> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11593,6 +11606,8 @@ impl SseDecode for crate::api::types::PayoutDestination {
         let mut var_outcome = <crate::api::types::PayoutOutcome>::sse_decode(deserializer);
         let mut var_outcomeAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_attempts = <Option<u32>>::sse_decode(deserializer);
+        let mut var_failureReason =
+            <Option<crate::api::types::PayoutFailureReason>>::sse_decode(deserializer);
         let mut var_rejection = <Option<String>>::sse_decode(deserializer);
         let mut var_preimage = <Option<String>>::sse_decode(deserializer);
         let mut var_verified = <bool>::sse_decode(deserializer);
@@ -11607,9 +11622,22 @@ impl SseDecode for crate::api::types::PayoutDestination {
             outcome: var_outcome,
             outcome_at: var_outcomeAt,
             attempts: var_attempts,
+            failure_reason: var_failureReason,
             rejection: var_rejection,
             preimage: var_preimage,
             verified: var_verified,
+        };
+    }
+}
+
+impl SseDecode for crate::api::types::PayoutFailureReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::types::PayoutFailureReason::PayeeUnreachable,
+            1 => crate::api::types::PayoutFailureReason::NoRoute,
+            _ => unreachable!("Invalid variant for PayoutFailureReason: {}", inner),
         };
     }
 }
@@ -14969,6 +14997,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutDestination {
             self.outcome.into_into_dart().into_dart(),
             self.outcome_at.into_into_dart().into_dart(),
             self.attempts.into_into_dart().into_dart(),
+            self.failure_reason.into_into_dart().into_dart(),
             self.rejection.into_into_dart().into_dart(),
             self.preimage.into_into_dart().into_dart(),
             self.verified.into_into_dart().into_dart(),
@@ -14984,6 +15013,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::types::PayoutDestination>
     for crate::api::types::PayoutDestination
 {
     fn into_into_dart(self) -> crate::api::types::PayoutDestination {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::PayoutFailureReason {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::PayeeUnreachable => 0.into_dart(),
+            Self::NoRoute => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::PayoutFailureReason
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::PayoutFailureReason>
+    for crate::api::types::PayoutFailureReason
+{
+    fn into_into_dart(self) -> crate::api::types::PayoutFailureReason {
         self
     }
 }
@@ -17549,6 +17599,16 @@ impl SseEncode for Option<crate::api::types::OrderKind> {
     }
 }
 
+impl SseEncode for Option<crate::api::types::PayoutFailureReason> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::types::PayoutFailureReason>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::types::PushPlatform> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -17887,9 +17947,29 @@ impl SseEncode for crate::api::types::PayoutDestination {
         <crate::api::types::PayoutOutcome>::sse_encode(self.outcome, serializer);
         <Option<i64>>::sse_encode(self.outcome_at, serializer);
         <Option<u32>>::sse_encode(self.attempts, serializer);
+        <Option<crate::api::types::PayoutFailureReason>>::sse_encode(
+            self.failure_reason,
+            serializer,
+        );
         <Option<String>>::sse_encode(self.rejection, serializer);
         <Option<String>>::sse_encode(self.preimage, serializer);
         <bool>::sse_encode(self.verified, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::PayoutFailureReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::types::PayoutFailureReason::PayeeUnreachable => 0,
+                crate::api::types::PayoutFailureReason::NoRoute => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

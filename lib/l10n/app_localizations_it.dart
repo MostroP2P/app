@@ -5187,6 +5187,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Fallito, nuovo tentativo';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Il tuo portafoglio potrebbe essere offline. Aprilo e tienilo aperto finché non arriva il pagamento.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'Il nodo non ha trovato un percorso entro il suo limite di commissione. Continua a provare e, se rinuncia, ti chiederà una nuova fattura.';
+
+  @override
   String get payoutOutcomeFailed => 'Fallito';
 
   @override

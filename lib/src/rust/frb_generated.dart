@@ -9425,6 +9425,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PayoutFailureReason dco_decode_box_autoadd_payout_failure_reason(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_payout_failure_reason(raw);
+  }
+
+  @protected
   PushPlatform dco_decode_box_autoadd_push_platform(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_push_platform(raw);
@@ -10291,6 +10299,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PayoutFailureReason? dco_decode_opt_box_autoadd_payout_failure_reason(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_payout_failure_reason(raw);
+  }
+
+  @protected
   PushPlatform? dco_decode_opt_box_autoadd_push_platform(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_push_platform(raw);
@@ -10532,8 +10550,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PayoutDestination dco_decode_payout_destination(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 14)
+      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return PayoutDestination(
       destination: dco_decode_String(arr[0]),
       isLightningAddress: dco_decode_bool(arr[1]),
@@ -10545,10 +10563,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       outcome: dco_decode_payout_outcome(arr[7]),
       outcomeAt: dco_decode_opt_box_autoadd_i_64(arr[8]),
       attempts: dco_decode_opt_box_autoadd_u_32(arr[9]),
-      rejection: dco_decode_opt_String(arr[10]),
-      preimage: dco_decode_opt_String(arr[11]),
-      verified: dco_decode_bool(arr[12]),
+      failureReason: dco_decode_opt_box_autoadd_payout_failure_reason(arr[10]),
+      rejection: dco_decode_opt_String(arr[11]),
+      preimage: dco_decode_opt_String(arr[12]),
+      verified: dco_decode_bool(arr[13]),
     );
+  }
+
+  @protected
+  PayoutFailureReason dco_decode_payout_failure_reason(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return PayoutFailureReason.values[raw as int];
   }
 
   @protected
@@ -12447,6 +12472,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PayoutFailureReason sse_decode_box_autoadd_payout_failure_reason(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_payout_failure_reason(deserializer));
+  }
+
+  @protected
   PushPlatform sse_decode_box_autoadd_push_platform(
     SseDeserializer deserializer,
   ) {
@@ -13723,6 +13756,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PayoutFailureReason? sse_decode_opt_box_autoadd_payout_failure_reason(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_payout_failure_reason(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PushPlatform? sse_decode_opt_box_autoadd_push_platform(
     SseDeserializer deserializer,
   ) {
@@ -14101,6 +14147,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_outcome = sse_decode_payout_outcome(deserializer);
     var var_outcomeAt = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_attempts = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_failureReason = sse_decode_opt_box_autoadd_payout_failure_reason(
+      deserializer,
+    );
     var var_rejection = sse_decode_opt_String(deserializer);
     var var_preimage = sse_decode_opt_String(deserializer);
     var var_verified = sse_decode_bool(deserializer);
@@ -14115,10 +14164,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       outcome: var_outcome,
       outcomeAt: var_outcomeAt,
       attempts: var_attempts,
+      failureReason: var_failureReason,
       rejection: var_rejection,
       preimage: var_preimage,
       verified: var_verified,
     );
+  }
+
+  @protected
+  PayoutFailureReason sse_decode_payout_failure_reason(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return PayoutFailureReason.values[inner];
   }
 
   @protected
@@ -16124,6 +16183,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_payout_failure_reason(
+    PayoutFailureReason self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_payout_failure_reason(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_push_platform(
     PushPlatform self,
     SseSerializer serializer,
@@ -17268,6 +17336,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_payout_failure_reason(
+    PayoutFailureReason? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_payout_failure_reason(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_push_platform(
     PushPlatform? self,
     SseSerializer serializer,
@@ -17600,9 +17681,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_payout_outcome(self.outcome, serializer);
     sse_encode_opt_box_autoadd_i_64(self.outcomeAt, serializer);
     sse_encode_opt_box_autoadd_u_32(self.attempts, serializer);
+    sse_encode_opt_box_autoadd_payout_failure_reason(
+      self.failureReason,
+      serializer,
+    );
     sse_encode_opt_String(self.rejection, serializer);
     sse_encode_opt_String(self.preimage, serializer);
     sse_encode_bool(self.verified, serializer);
+  }
+
+  @protected
+  void sse_encode_payout_failure_reason(
+    PayoutFailureReason self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected

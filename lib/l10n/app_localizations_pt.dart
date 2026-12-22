@@ -5196,6 +5196,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Falhou, tentando de novo';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Sua carteira pode estar offline. Abra-a e mantenha-a aberta até o pagamento chegar.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'O nó não encontrou uma rota dentro do limite de taxa dele. Ele continua tentando e, se desistir, pedirá uma nova fatura a você.';
+
+  @override
   String get payoutOutcomeFailed => 'Falhou';
 
   @override

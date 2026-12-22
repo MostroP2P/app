@@ -5172,6 +5172,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Falló, reintentando';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Puede que tu billetera esté desconectada. Ábrela y mantenla abierta hasta que llegue el pago.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'El nodo no encontró una ruta dentro de su límite de comisión. Seguirá intentándolo y, si no lo consigue, te pedirá una nueva factura.';
+
+  @override
   String get payoutOutcomeFailed => 'Falló';
 
   @override

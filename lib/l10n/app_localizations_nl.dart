@@ -5182,6 +5182,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get payoutOutcomeRetrying => 'Mislukt, nieuwe poging';
 
   @override
+  String get payoutRetryingWalletUnreachable =>
+      'Je wallet is mogelijk offline. Open hem en houd hem open tot de betaling binnenkomt.';
+
+  @override
+  String get payoutRetryingNoRoute =>
+      'De node vond geen route binnen zijn kostenlimiet. Hij blijft het proberen en vraagt je om een nieuwe invoice als hij opgeeft.';
+
+  @override
   String get payoutOutcomeFailed => 'Mislukt';
 
   @override

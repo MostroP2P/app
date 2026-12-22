@@ -8,12 +8,13 @@ import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/order/models/invoice_rules.dart';
 import 'package:mostro/features/order/providers/trade_state_provider.dart';
+import 'package:mostro/features/order/widgets/explanatory_note.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart';
 import 'package:mostro/features/trades/models/payout_route_rules.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/mostro_modal.dart';
 import 'package:mostro/src/rust/api/types.dart'
-    show PayoutDestination, PayoutOutcome, PayoutSource;
+    show PayoutDestination, PayoutFailureReason, PayoutOutcome, PayoutSource;
 
 /// Where the buyer's sats went (#823): the destination the node paid, or the
 /// one it is paying, how it was chosen, the amount, what became of it, the
@@ -21,6 +22,8 @@ import 'package:mostro/src/rust/api/types.dart'
 /// With the node's payout proof (#978) it also shows the proof of payment,
 /// and says the payment is certain only when the proof names an invoice
 /// sent from here; an invoice only the node names is listed as its word.
+/// While the node retries a failed payment, a note under the rows says why it
+/// failed and what to do, when the node gave a reason (#1001).
 ///
 /// Built from what this device sent (`payout_destinations`) and from the
 /// node's proof, which can name an invoice not recorded here. With neither
@@ -83,19 +86,26 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
     if (!_open.remove(key)) _open.add(key);
   });
 
-  /// The proof landing while the card is on screen turns "Paid" into "Paid
-  /// (verified)": said aloud, since nothing else on screen moves
-  /// (DS-A11Y-2). A card first drawn verified says nothing.
+  /// Said aloud when it lands while the card is on screen (DS-A11Y-2): the
+  /// proof, which turns "Paid" into "Paid (verified)", and the reason of a
+  /// failed payment, which may ask the buyer to act. A card first drawn with
+  /// either says nothing.
   @override
   void didUpdateWidget(PayoutDestinationRows oldWidget) {
     super.didUpdateWidget(oldWidget);
     final was = leadingDestination(oldWidget.route);
     final now = leadingDestination(widget.route);
-    if (now == null || !now.verified || (was?.verified ?? false)) return;
+    if (now == null) return;
     final l10n = AppLocalizations.of(context);
+    final hint = retryingHint(l10n, now);
+    final hintLanded =
+        hint != null && (was == null || retryingHint(l10n, was) != hint);
+    final proofLanded = now.verified && !(was?.verified ?? false);
+    if (!hintLanded && !proofLanded) return;
+    final outcome = outcomeLabel(l10n, now);
     SemanticsService.sendAnnouncement(
       View.of(context),
-      outcomeLabel(l10n, now),
+      hintLanded ? '$outcome. $hint' : outcome,
       Directionality.of(context),
     );
   }
@@ -105,7 +115,8 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
     final l10n = AppLocalizations.of(context);
     final lead = leadingDestination(widget.route)!;
     final leadInvoice = invoiceDestination(lead);
-    return OrderDataCard(
+    final hint = retryingHint(l10n, lead);
+    final card = OrderDataCard(
       rows: [
         OrderDataRow(
           icon: Icons.bolt_rounded,
@@ -160,6 +171,22 @@ class _PayoutDestinationRowsState extends State<PayoutDestinationRows> {
           if (_open.contains(_key(earlier)))
             ..._details(context, l10n, earlier),
         ],
+      ],
+    );
+    if (hint == null) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        card,
+        const SizedBox(height: 12),
+        ExplanatoryNote(
+          text: hint,
+          icon:
+              lead.failureReason == PayoutFailureReason.payeeUnreachable
+                  ? Icons.wifi_off_rounded
+                  : Icons.alt_route_rounded,
+        ),
       ],
     );
   }
