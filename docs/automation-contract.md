@@ -257,9 +257,10 @@ directories. XDG isolation alone does not isolate FlutterSecureStorage.
 
 The daemon settles the seller's escrow at release and then pays the buyer's invoice. When that payment
 fails it retries on its own schedule (`payment_attempts` every `payment_retries_interval`); the first
-failure reaches the buyer as `payment-failed`, which changes nothing on screen: the trade stays
-`payout-pending`. Once the retries are exhausted the daemon asks the buyer for a new invoice with an
-`add-invoice` whose order still reads `settled-hold-invoice`. The app treats that message exactly as the
+failure reaches the buyer as `payment-failed`. The trade stays `payout-pending` and `trade.payout` reads
+`retrying`; when the node says why the payment failed (#1001), a note under that card, with no identifier
+of its own, tells the buyer what to do. Once the retries are exhausted the daemon asks the buyer for a
+new invoice with an `add-invoice` whose order still reads `settled-hold-invoice`. The app treats that message exactly as the
 first request for an invoice: the trade shows `waiting-invoice`, the add-invoice screen opens for the
 buyer and `trade.addInvoice` is offered on the trade detail. The replacement goes through the same manual
 form (or the NWC generator when a wallet is connected); the daemon's `invoice-updated` returns the trade to
