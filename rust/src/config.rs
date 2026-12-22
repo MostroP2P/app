@@ -38,6 +38,7 @@ pub enum SupportChannel {
     Instagram,
     TikTok,
     Discord,
+    SimpleX,
 }
 
 /// One support link of a trusted community, copied from mostro.community.
@@ -80,7 +81,7 @@ pub struct TrustedNodeConfig {
 /// Trusted Mostro communities mirrored from mostro.community.
 ///
 /// **Keep in sync** with `MostroP2P/community` → `src/config/communities.ts`
-/// (last copied at `6f27776`) when the community list changes upstream. Its
+/// (last copied at `99a9356`) when the community list changes upstream. Its
 /// `email` links are left out: the app shows none.
 pub const TRUSTED_MOSTRO_NODES: &[TrustedNodeConfig] = &[
     TrustedNodeConfig {
@@ -153,10 +154,16 @@ pub const TRUSTED_MOSTRO_NODES: &[TrustedNodeConfig] = &[
     TrustedNodeConfig {
         pubkey: "da23a31d75572138ab8149911a04224812a34bda679caba7cb1824fdf7c592ec",
         region: "🇪🇺 Europa",
-        support_links: &[link(
-            SupportChannel::Telegram,
-            "https://t.me/MostroEuropaCommunity",
-        )],
+        support_links: &[
+            link(
+                SupportChannel::Telegram,
+                "https://t.me/MostroEuropaCommunity",
+            ),
+            link(
+                SupportChannel::SimpleX,
+                "https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE",
+            ),
+        ],
         support_website: Some("https://mostroeuropa.github.io/"),
     },
     TrustedNodeConfig {
@@ -266,6 +273,7 @@ mod tests {
             SupportChannel::Instagram => &["www.instagram.com", "instagram.com"],
             SupportChannel::TikTok => &["www.tiktok.com", "tiktok.com"],
             SupportChannel::Discord => &["discord.gg", "discord.com", "discord.lacrypta.ar"],
+            SupportChannel::SimpleX => &["smp4.simplex.im"],
         }
     }
 

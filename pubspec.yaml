@@ -130,10 +130,11 @@ flutter:
     - assets/images/
     - assets/images/mascot/
     - assets/images/walkthrough/
-    # Support screen logos (#993): Telegram, X, Instagram, TikTok, Discord from
-    # Simple Icons 16.41.0 (simpleicons.org, CC0-1.0), unchanged. One flat
-    # <path> each, no CSS (flutter_svg runs none); tinted in one tone, shown
-    # only on a link to the brand's own service (DESIGN_SYSTEM.md DS-ICO-1).
+    # Support screen logos (#993): Telegram, X, Instagram, TikTok, Discord,
+    # SimpleX from Simple Icons 16.41.0 (simpleicons.org, CC0-1.0), unchanged.
+    # One flat <path> each, no CSS (flutter_svg runs none); tinted in one tone,
+    # shown only on a link to the brand's own service (DESIGN_SYSTEM.md
+    # DS-ICO-1).
     - assets/images/support/
     - assets/fonts/outfit/OFL.txt
     - assets/fonts/manrope/OFL.txt

@@ -74,4 +74,12 @@ class SupportLink {
 }
 
 /// What a support link opens.
-enum SupportLinkKind { telegram, x, instagram, tikTok, discord, website }
+enum SupportLinkKind {
+  telegram,
+  x,
+  instagram,
+  tikTok,
+  discord,
+  simpleX,
+  website,
+}

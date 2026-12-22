@@ -276,7 +276,7 @@ Reuse before building (principle 4). These are the parts a new screen is assembl
 
 | ID | Rule | Check |
 |---|---|---|
-| DS-ICO-1 | **MUST.** Material `Icons` only; no other icon package. Images come from bundled assets. The one exception is a third-party service's logo on a link to that service (the Support screen's Telegram, X, Instagram, TikTok, Discord): a bundled SVG from Simple Icons, flat (no CSS), drawn in one tone from the palette at an interface icon size (DS-ICO-3). | review |
+| DS-ICO-1 | **MUST.** Material `Icons` only; no other icon package. Images come from bundled assets. The one exception is a third-party service's logo on a link to that service (the Support screen's Telegram, X, Instagram, TikTok, Discord, SimpleX): a bundled SVG from Simple Icons, flat (no CSS), drawn in one tone from the palette at an interface icon size (DS-ICO-3). | review |
 | DS-ICO-2 | **SHOULD.** One style per screen, `_rounded` or `_outlined`, not mixed with the plain style. | review |
 | DS-ICO-3 | **MUST.** Icon sizes: 12, 14, 16, 18, 20, 22, 24 for interface icons; 32, 44 or 48 for an illustration or a dialog's icon. | auto |
 

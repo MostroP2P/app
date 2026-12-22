@@ -353,6 +353,6 @@ class AutomationIds {
   static const String supportNoNodeChannels = 'support.no_node_channels';
 
   /// A support link of the active node, by what it opens (`telegram`, `x`,
-  /// `instagram`, `tikTok`, `discord`, `website`).
+  /// `instagram`, `tikTok`, `discord`, `simpleX`, `website`).
   static String supportNodeLink(String kind) => 'support.node.$kind';
 }

@@ -19,6 +19,7 @@ pub enum SupportLinkKind {
     Instagram,
     TikTok,
     Discord,
+    SimpleX,
     Website,
 }
 
@@ -95,6 +96,7 @@ fn kind_of(channel: SupportChannel) -> SupportLinkKind {
         SupportChannel::Instagram => SupportLinkKind::Instagram,
         SupportChannel::TikTok => SupportLinkKind::TikTok,
         SupportChannel::Discord => SupportLinkKind::Discord,
+        SupportChannel::SimpleX => SupportLinkKind::SimpleX,
     }
 }
 
@@ -144,6 +146,31 @@ mod tests {
             ]
         );
         assert!(!info.node_is_unlisted);
+    }
+
+    /// The group's key is in the URL's fragment: without it the link opens
+    /// no group.
+    #[test]
+    fn europa_gives_support_on_telegram_and_simplex() {
+        let links = support_for(node("Europa").pubkey).node_links;
+
+        assert_eq!(
+            links
+                .iter()
+                .map(|l| (l.kind, l.url.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                (
+                    SupportLinkKind::Telegram,
+                    "https://t.me/MostroEuropaCommunity"
+                ),
+                (
+                    SupportLinkKind::SimpleX,
+                    "https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE"
+                ),
+                (SupportLinkKind::Website, "https://mostroeuropa.github.io/"),
+            ]
+        );
     }
 
     #[test]
