@@ -332,7 +332,7 @@ registrations, in-memory stores). Does nothing while an identity is loaded.
 
 **Errors**: `WipeNotRecorded`, `StorageUnavailable`, as in `delete_identity`.
 `WipeNotRecorded` also when `words` are the same identity and its marker
-cannot be dropped, since the import would then wipe the rows.
+cannot be read or dropped, since the import would then wipe the rows.
 
 ---
 

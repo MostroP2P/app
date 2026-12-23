@@ -602,16 +602,17 @@ pub async fn unload_identity() -> Result<()> {
 /// [`unload_identity`] on `slot`.
 async fn unload_in<W: DeleteEffects>(slot: &IdentitySlot, fx: &W) {
     let _transition = slot.lifecycle.lock().await;
-    if slot.state.read().await.is_none() {
+    let mut guard = slot.state.write().await;
+    if guard.is_none() {
         return;
     }
-    // In the order of `delete_in`, for its reasons.
-    fx.release_identity_subscriptions().await;
-    let mut guard = slot.state.write().await;
+    // Before the relays, unlike `delete_in`: a trade key derived while they
+    // answer would write an identity row for words that were never stored.
     *guard = None;
     slot.generation
         .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     drop(guard);
+    fx.release_identity_subscriptions().await;
     fx.unregister_push().await;
     fx.forget_identity_state().await;
 }
@@ -753,12 +754,16 @@ async fn retry_pending_wipe_if_vacant<S: Storage>(
 /// identity's mnemonic in Flutter's secure storage, so the next launch
 /// reloads that same identity — and the rows the wipe kept are its own.
 /// Nothing is wiped here: the marker goes, and the rows stay with their
-/// owner. A marker that names another identity, or cannot be read, stays.
-/// Fails only when its own marker could not be dropped.
+/// owner. A marker that names another identity stays. Fails when the marker
+/// could not be read, or was its own and could not be dropped.
 async fn release_own_wipe_marker<S: Storage>(db: &S, public_key: &str) -> Result<()> {
     match db.get_setting(IDENTITY_WIPE_PENDING).await {
         Ok(Some(owner)) if owner == public_key => {}
-        _ => return Ok(()),
+        Ok(_) => return Ok(()),
+        Err(e) => {
+            log::warn!("[identity] wipe-pending marker not read: {e}");
+            return Err(e);
+        }
     }
     if let Err(e) = db.delete_setting(IDENTITY_WIPE_PENDING).await {
         log::warn!("[identity] wipe-pending marker of the reloaded identity kept: {e}");
@@ -2671,6 +2676,24 @@ mod tests {
         assert!(store.rows_kept().await);
     }
 
+    /// The import reads the marker again, and may then find it and wipe.
+    #[tokio::test]
+    async fn a_marker_that_cannot_be_read_refuses_the_same_words() {
+        let (store, slot, words) = with_unreadable_words("unreadable_hidden").await;
+        store.hide_settings().await;
+
+        let err = retire_unreadable_in(
+            &slot,
+            Some(&store.db),
+            &SpyEffects(&CallLog::on(&slot)),
+            Some(words),
+        )
+        .await
+        .expect_err("the marker may ask for the wipe");
+
+        assert_eq!(err.to_string(), "WipeNotRecorded");
+    }
+
     /// An identity whose words were not stored leaves the slot, and gives up
     /// what the session built, without touching a row — and with a store
     /// that takes no marker, which refuses a deletion.
@@ -2685,7 +2708,12 @@ mod tests {
         unload_in(&slot, &SpyEffects(&effects)).await;
 
         assert_eq!(loaded(&slot).await, None);
-        assert_eq!(effects.calls(), DELETION_TRANSCRIPT);
+        // Already out of the slot at the first step, unlike a deletion: no
+        // trade key can be derived for it while the relays answer.
+        assert_eq!(
+            effects.calls(),
+            DELETION_TRANSCRIPT.map(|(step, _)| (step, false))
+        );
         assert!(store.rows_kept().await);
         assert_eq!(store.marker().await, None);
 
