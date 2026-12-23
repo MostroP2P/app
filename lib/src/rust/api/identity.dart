@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'types.dart';
 
-// These functions are ignored because they are not marked as `pub`: `clear_logs_and_report`, `create_in`, `current_bip39_seed`, `delete_identity_inner`, `delete_in`, `derive_trade_key_with`, `ensure_trade_key_index_at_least_with`, `ensure_trade_key_index_at_least`, `forget_identity_state`, `get_active_keys`, `get_active_trade_keys_up_to`, `get_active_trade_keys`, `get_transport_identity_keys`, `has_pending_wipe`, `identity_generation`, `identity_lock`, `identity_slot`, `import_in`, `import_nsec_in`, `load_in`, `load_unlocked`, `publish_index`, `reconcile_and_publish_to`, `reconcile_trade_key_index`, `record_wipe_intent`, `release_own_wipe_marker`, `require_durable_storage`, `retry_pending_wipe_if_vacant`, `retry_pending_wipe`, `trade_key_index_tx`, `trade_risks`, `while_identity_current`
+// These functions are ignored because they are not marked as `pub`: `clear_logs_and_report`, `create_in`, `current_bip39_seed`, `delete_identity_inner`, `delete_in`, `derive_trade_key_with`, `ensure_trade_key_index_at_least_with`, `ensure_trade_key_index_at_least`, `forget_identity_state`, `get_active_keys`, `get_active_trade_keys_up_to`, `get_active_trade_keys`, `get_transport_identity_keys`, `has_pending_wipe`, `identity_generation`, `identity_lock`, `identity_slot`, `import_in`, `import_nsec_in`, `load_in`, `load_unlocked`, `publish_index`, `reconcile_and_publish_to`, `reconcile_trade_key_index`, `record_wipe_intent`, `release_own_wipe_marker`, `require_durable_storage`, `retire_unreadable_in`, `retry_pending_wipe_if_vacant`, `retry_pending_wipe`, `trade_key_index_tx`, `trade_risks`, `while_identity_current`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `RecoveryProgress`
 
 /// Subscribe to consumed trade-key indices. Flutter calls this once at startup
@@ -85,6 +85,30 @@ Future<IdentityInfo?> getIdentity() =>
 /// `flutter_secure_storage` after calling this.
 Future<void> deleteIdentity() =>
     RustLib.instance.api.crateApiIdentityDeleteIdentity();
+
+/// Whether this device's store holds an identity row: an identity was here
+/// and derived a trade key (issue #981).
+///
+/// Dart asks when secure storage reads empty. On Android an encrypted store
+/// that cannot be opened reads as empty with no error, so an empty read alone
+/// does not mean a first launch. No database answers `false`; one that cannot
+/// be read fails, and the caller must not take that for a first launch.
+Future<bool> hasStoredIdentity() =>
+    RustLib.instance.api.crateApiIdentityHasStoredIdentity();
+
+/// Settle the rows of an identity whose words secure storage no longer
+/// gives, before another one takes the empty slot (issue #981). `words` is
+/// the phrase about to be imported, `None` for a new identity.
+///
+/// Returns whether `words` are that same identity. Then its rows are its own
+/// and stay. Otherwise they are marked for the wipe that the creation or the
+/// import runs first (issue #555), and what this session already built from
+/// them is given up, as a deletion does: [`delete_identity`] cannot, since it
+/// refuses an empty slot.
+///
+/// Does nothing while an identity is loaded.
+Future<bool> retireUnreadableIdentity({List<String>? words}) =>
+    RustLib.instance.api.crateApiIdentityRetireUnreadableIdentity(words: words);
 
 /// Whether a previous identity deletion left its data wipe pending: the
 /// previous identity's rows may still be on disk and no retry has succeeded

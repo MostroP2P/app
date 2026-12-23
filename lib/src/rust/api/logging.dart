@@ -24,6 +24,13 @@ Future<void> installLogBridge() =>
 Future<LogEntryStream> onLogEntry() =>
     RustLib.instance.api.crateApiLoggingOnLogEntry();
 
+/// Record a failure only Dart can see, such as the device's secure storage
+/// refusing a write (issue #981), where the Logs screen shows it.
+///
+/// `message` is shown and shared as it is: never a secret.
+Future<void> logWarning({required String tag, required String message}) =>
+    RustLib.instance.api.crateApiLoggingLogWarning(tag: tag, message: message);
+
 /// Snapshot of the buffered history, newest first.
 ///
 /// Ids increase monotonically: subscribe to [`on_log_entry`] first, snapshot

@@ -736,6 +736,77 @@ async fn release_own_wipe_marker<S: Storage>(db: &S, public_key: &str) {
     }
 }
 
+/// Whether this device's store holds an identity row: an identity was here
+/// and derived a trade key (issue #981).
+///
+/// Dart asks when secure storage reads empty. On Android an encrypted store
+/// that cannot be opened reads as empty with no error, so an empty read alone
+/// does not mean a first launch. No database answers `false`; one that cannot
+/// be read fails, and the caller must not take that for a first launch.
+pub async fn has_stored_identity() -> Result<bool> {
+    match crate::db::app_db::db() {
+        Some(db) => Ok(db.get_identity().await?.is_some()),
+        None => Ok(false),
+    }
+}
+
+/// Settle the rows of an identity whose words secure storage no longer
+/// gives, before another one takes the empty slot (issue #981). `words` is
+/// the phrase about to be imported, `None` for a new identity.
+///
+/// Returns whether `words` are that same identity. Then its rows are its own
+/// and stay. Otherwise they are marked for the wipe that the creation or the
+/// import runs first (issue #555), and what this session already built from
+/// them is given up, as a deletion does: [`delete_identity`] cannot, since it
+/// refuses an empty slot.
+///
+/// Does nothing while an identity is loaded.
+pub async fn retire_unreadable_identity(words: Option<Vec<String>>) -> Result<bool> {
+    retire_unreadable_in(
+        identity_slot(),
+        crate::db::app_db::db(),
+        &RealDeleteEffects,
+        words,
+    )
+    .await
+}
+
+/// [`retire_unreadable_identity`] on `slot`, against `db`.
+async fn retire_unreadable_in<S: Storage, W: DeleteEffects>(
+    slot: &IdentitySlot,
+    db: Option<&S>,
+    fx: &W,
+    words: Option<Vec<String>>,
+) -> Result<bool> {
+    let _transition = slot.lifecycle.lock().await;
+    if slot.state.read().await.is_some() {
+        return Ok(false);
+    }
+    let incoming = match words {
+        Some(words) => Some(key_ops::derive_master_key(&words)?.public_key().to_hex()),
+        None => None,
+    };
+    let stored = match db {
+        Some(db) => db.get_identity().await?.map(|identity| identity.public_key),
+        None => None,
+    };
+    if let (Some(db), Some(owner)) = (db, stored.as_ref()) {
+        if incoming.as_ref() == Some(owner) {
+            // An earlier attempt may have marked them: the import would wipe
+            // the rows of the identity it brings back.
+            release_own_wipe_marker(db, owner).await;
+            return Ok(true);
+        }
+    }
+    // The row exists only once a trade key was derived. Without it nothing
+    // names an owner, and an empty one never matches an identity.
+    record_wipe_intent(db, stored.as_deref().unwrap_or_default()).await?;
+    fx.release_identity_subscriptions().await;
+    fx.unregister_push().await;
+    fx.forget_identity_state().await;
+    Ok(false)
+}
+
 /// Whether a previous identity deletion left its data wipe pending: the
 /// previous identity's rows may still be on disk and no retry has succeeded
 /// yet (issue #555). The Account screen shows a warning while this holds.
@@ -2470,6 +2541,72 @@ mod tests {
         assert_eq!(WIPE_PENDING, IDENTITY_WIPE_PENDING);
     }
 
+    /// A store with the rows of an identity whose words are gone (#981), an
+    /// empty slot, and that identity's words.
+    async fn with_unreadable_words(tag: &str) -> (WipeStore, IdentitySlot, Vec<String>) {
+        let store = WipeStore::new(tag).await;
+        let words = key_ops::generate_mnemonic().unwrap();
+        let owner = key_ops::derive_master_key(&words).unwrap().public_key();
+        store
+            .db
+            .save_identity(&stored_identity(&owner.to_hex(), 3))
+            .await
+            .unwrap();
+        (store, IdentitySlot::new(), words)
+    }
+
+    /// A new user, or another one's words, must not inherit the rows.
+    #[tokio::test]
+    async fn an_unreadable_identity_leaves_no_rows_to_another_one() {
+        let another = key_ops::generate_mnemonic().unwrap();
+        for (tag, other) in [("unreadable_new", None), ("unreadable_other", Some(another))] {
+            let (store, slot, _) = with_unreadable_words(tag).await;
+            let effects = CallLog::on(&slot);
+
+            let same = retire_unreadable_in(&slot, Some(&store.db), &SpyEffects(&effects), other)
+                .await
+                .unwrap();
+
+            assert!(!same);
+            assert!(store.marker().await.is_some());
+            assert_eq!(
+                effects.calls().iter().map(|c| c.0).collect::<Vec<_>>(),
+                DELETION_TRANSCRIPT.map(|c| c.0),
+                "what the session built from the rows is given up too",
+            );
+            // The step the creation and the import both run before installing.
+            retry_pending_wipe_if_vacant(&slot, Some(&store.db))
+                .await
+                .unwrap();
+            assert!(!store.rows_kept().await);
+            assert!(store.db.get_identity().await.unwrap().is_none());
+        }
+    }
+
+    /// The same words are the same user: the trades stay, even when an
+    /// abandoned attempt had marked them.
+    #[tokio::test]
+    async fn an_unreadable_identity_imported_again_keeps_its_rows() {
+        let (store, slot, words) = with_unreadable_words("unreadable_same").await;
+        let effects = CallLog::on(&slot);
+        let fx = SpyEffects(&effects);
+        retire_unreadable_in(&slot, Some(&store.db), &fx, None)
+            .await
+            .unwrap();
+        assert!(store.marker().await.is_some());
+
+        let same = retire_unreadable_in(&slot, Some(&store.db), &fx, Some(words))
+            .await
+            .unwrap();
+
+        assert!(same);
+        retry_pending_wipe_if_vacant(&slot, Some(&store.db))
+            .await
+            .unwrap();
+        assert!(store.rows_kept().await);
+        assert!(store.db.get_identity().await.unwrap().is_some());
+    }
+
     /// The Account screen's warning follows the marker, and an unreadable
     /// one hides it rather than failing.
     #[tokio::test]
@@ -2704,7 +2841,8 @@ mod tests {
     }
 
     /// The transitions of the slot: each takes its lifecycle lock first.
-    const TRANSITIONS: [&str; 5] = [
+    const TRANSITIONS: [&str; 6] = [
+        "async fn retire_unreadable_in<S: Storage, W: DeleteEffects>(slot: &IdentitySlot, db: Option<&S>, fx: &W, words: Option<Vec<String>>,) -> Result<bool>",
         "async fn create_in<S: Storage>(slot: &IdentitySlot, db: Option<&S>,) -> Result<IdentityCreationResult>",
         "async fn load_in<S: Storage>(slot: &IdentitySlot, db: Option<&S>, tx: &broadcast::Sender<u32>, words: Vec<String>, trade_key_index: u32, privacy_mode: bool, created_at: Option<i64>,) -> Result<IdentityInfo>",
         "async fn import_in<S: Storage>(slot: &IdentitySlot, db: Option<&S>, tx: &broadcast::Sender<u32>, words: Vec<String>, privacy_mode: bool,) -> Result<IdentityInfo>",
