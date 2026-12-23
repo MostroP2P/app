@@ -305,6 +305,14 @@ bridged by flutter_rust_bridge.
   same session (`IdentityService`), and `restore_identity_session` rebuilds what the deletion
   gave up, as a cold start would: a new teardown step needs its rebuild there, or a note on
   why a restart leaves it empty too (`every_identity_teardown_has_its_restore`).
+- **Empty secure storage is not a first launch** (#981). On Android an encrypted store that
+  cannot be opened reads as empty **with no error**, a write then succeeds in the plugin's
+  fallback, and once the store recovers the plugin moves that write over the original words.
+  So `IdentityService.initialize` creates an identity only when neither the
+  `mostro_identity_stored` preference nor the `identity` row says one was stored; otherwise it
+  writes nothing to secure storage, and `IdentityService.problem` drives the notices in Book and
+  Account. Reading a value back does not detect this case. A new write to secure storage must
+  not run while `problem` is `unreadable`, unless the user confirmed the replacement.
 - **`OrderInfo::created_at` is when the order was created, not the event's time.** It comes from
   the NIP-69 `published_at` tag (mostro#1000), then the legacy `created_at` tag (daemon builds
   between mostro#971 and #1000), then the event's time on older nodes; a tag value is capped at

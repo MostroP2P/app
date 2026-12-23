@@ -291,6 +291,48 @@ identity slot.
 
 ---
 
+### has_stored_identity() → bool
+Whether the store holds an identity row, which exists once an identity has
+derived a trade key (issue #981). Dart asks when secure storage reads empty:
+on Android an encrypted store that cannot be opened reads as empty with no
+error, so an empty read alone is not a first launch. No database answers
+`false`; one that cannot be read fails, and Dart then assumes a row.
+
+**Startup** (`IdentityService.initialize`): an identity was stored on this
+device when the device preference `mostro_identity_stored` says so, or this
+row exists. The preference holds no secret, lives outside secure storage, and
+is set once the words read back, or at the first healthy load of an older
+install.
+
+| Secure storage | Stored before | Startup |
+| --- | --- | --- |
+| words | either | loads them |
+| empty | no | first launch: checks that storage keeps data, creates, stores, reads back |
+| empty | yes | creates and writes nothing: `IdentityProblem.unreadable` |
+| read fails | either | the same |
+
+A new identity whose words do not read back is dropped from the core:
+`IdentityProblem.notSaved`. With no identity, deriving a trade key fails with
+`NoIdentity`, so nothing can be created or taken; the order book still loads,
+and it and Account show the problem. Generating and importing check that
+storage keeps data **before** they delete anything, and replace an unreadable
+identity only after the user confirms.
+
+---
+
+### retire_unreadable_identity(words: Vec<String>?) → bool
+Called before a new identity (`words` absent) or an import takes the place of
+one whose words cannot be read (issue #981). `delete_identity` cannot do it: it
+refuses an empty slot. Returns `true` when `words` are that same identity:
+its rows stay, and an earlier wipe-pending marker of its own is released.
+Otherwise it records the wipe-pending marker, so the creation or import wipes
+the rows first, and runs the deletion's other effects (subscriptions, push
+registrations, in-memory stores). Does nothing while an identity is loaded.
+
+**Errors**: `WipeNotRecorded`, `StorageUnavailable`, as in `delete_identity`.
+
+---
+
 ### has_pending_identity_wipe() → bool
 True while a previous deletion's data wipe is pending retry (issue #555):
 the previous identity's rows may still be on disk. Read by the Account
