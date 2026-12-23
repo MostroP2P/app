@@ -242,6 +242,9 @@ jobs:
           esac
           grep -q "base href=\"${BASE_HREF}\"" build/web/index.html \
             || { echo "::error::base href was not rewritten to ${BASE_HREF} — assets would 404."; exit 1; }
+          # Android checks it before it lets the app open the site's links (#951).
+          cmp web/.well-known/assetlinks.json build/web/.well-known/assetlinks.json \
+            || { echo "::error::.well-known/assetlinks.json is missing from the bundle or differs — Android App Links would stop working."; exit 1; }
           echo "Bundle looks deployable."
 
       # Everything above only greps files, and every documented blank-page cause
