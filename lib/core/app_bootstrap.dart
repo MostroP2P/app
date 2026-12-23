@@ -238,9 +238,12 @@ Future<void> _startup(
   try {
     await IdentityService.initialize();
   } catch (e, st) {
-    // Not only secure storage: a first launch over a database that still
-    // holds a deleted identity's rows is refused (`PendingWipeFailed`) until
-    // the wipe can be retried from the Account screen (issue #555).
+    // The session goes on without an identity: the book still loads, and the
+    // core refuses to create or take. When secure storage is the cause, the
+    // service has logged it and the book says so (issue #981). A first launch
+    // over a database that still holds a deleted identity's rows is refused
+    // too (`PendingWipeFailed`) until the wipe can be retried from the Account
+    // screen (issue #555).
     debugPrint('[main] Identity init failed: $e\n$st');
   }
 

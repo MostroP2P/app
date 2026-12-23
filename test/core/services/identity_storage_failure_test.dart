@@ -60,6 +60,36 @@ class _Api implements RustLibApi {
   bool loaded = false;
   int creates = 0;
   int deletes = 0;
+  int restores = 0;
+
+  /// The words whose identity row the core's database holds, if any.
+  String? row;
+  final List<String> logged = [];
+
+  void reset() {
+    loaded = false;
+    creates = deletes = restores = 0;
+    row = null;
+    logged.clear();
+  }
+
+  @override
+  Future<bool> crateApiIdentityHasStoredIdentity() async => row != null;
+
+  @override
+  Future<bool> crateApiIdentityRetireUnreadableIdentity({
+    List<String>? words,
+  }) async {
+    final same = words?.join(' ') == row;
+    if (!same) row = null;
+    return same;
+  }
+
+  @override
+  Future<void> crateApiLoggingLogWarning({
+    required String tag,
+    required String message,
+  }) async => logged.add(message);
 
   @override
   Future<IdentityCreationResult> crateApiIdentityCreateIdentity() async {
@@ -114,7 +144,7 @@ class _Api implements RustLibApi {
   }) async {}
 
   @override
-  Future<void> crateApiIdentityRestoreIdentitySession() async {}
+  Future<void> crateApiIdentityRestoreIdentitySession() async => restores++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -134,10 +164,8 @@ void main() {
 
   setUpAll(() => RustLib.initMock(api: api));
   setUp(() {
-    api
-      ..loaded = false
-      ..creates = 0
-      ..deletes = 0;
+    api.reset();
+    IdentityService.problem.value = null;
     storage = _Storage();
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -164,6 +192,84 @@ void main() {
     expect(api.creates, 0, reason: 'the stored identity may still come back');
     expect(api.loaded, isFalse);
     expect(storage.written, isEmpty, reason: 'a write would replace the words');
+    expect(IdentityService.problem.value, IdentityProblem.unreadable);
+    expect(api.logged, isNotEmpty);
+
+    // Closed and opened again, with the storage back.
+    storage.readsEmpty = false;
+    await _launch();
+
+    expect(api.loaded, isTrue);
+    expect(api.creates, 0);
+    expect(IdentityService.problem.value, isNull);
+  });
+
+  test('an install older than the mark is known by its row', () async {
+    api.row = _old;
+
+    await _launch();
+
+    expect(api.creates, 0);
+    expect(storage.written, isEmpty);
+    expect(IdentityService.problem.value, IdentityProblem.unreadable);
+  });
+
+  test('a healthy load leaves the mark on an older install', () async {
+    storage.entries = {_mnemonicKey: _old};
+
+    await _launch();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(kIdentityStoredKey), isTrue);
+  });
+
+  group('while the stored identity cannot be read', () {
+    setUp(() async {
+      api.row = _old;
+      await _launch();
+    });
+
+    test('its own words bring it back with its trades', () async {
+      await IdentityService.importAndStore(_old.split(' '));
+
+      expect(api.row, _old, reason: 'the rows are its own');
+      expect(api.restores, 1, reason: 'their session is rebuilt');
+      expect(storage.entries[_mnemonicKey], _old);
+      expect(IdentityService.problem.value, isNull);
+    });
+
+    test('a new user does not inherit its trades', () async {
+      await IdentityService.regenerate();
+
+      expect(api.row, isNull);
+      expect(api.restores, 0);
+      expect(IdentityService.problem.value, isNull);
+    });
+
+    test('the privacy mode is not written over the stored one', () async {
+      await expectLater(
+        IdentityService.savePrivacyMode(true),
+        throwsA(isA<IdentityUnreadable>()),
+      );
+      expect(storage.written, isEmpty);
+    });
+  });
+
+  test('a replacement storage then refuses is dropped, and said so', () async {
+    storage.entries = {_mnemonicKey: _old};
+    await _launch();
+    // The check goes through, the words do not.
+    storage.writesAllowed = 1;
+
+    await expectLater(
+      IdentityService.regenerate(),
+      throwsA(isA<IdentityNotSaved>()),
+    );
+
+    expect(api.loaded, isFalse);
+    expect(IdentityService.problem.value, IdentityProblem.notSaved);
+    expect(storage.entries[_mnemonicKey], _old);
+    expect(api.logged.join(), isNot(contains(_new)));
   });
 
   test('a first launch that cannot store its words leaves no identity to '
@@ -173,6 +279,7 @@ void main() {
     await _launch();
 
     expect(api.loaded, isFalse);
+    expect(IdentityService.problem.value, IdentityProblem.notSaved);
   });
 
   test('words that do not read back are not stored words', () async {
