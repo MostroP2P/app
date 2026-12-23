@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "foundation.mostro.app",
+      "sha256_cert_fingerprints": [
+        "AB:FB:AA:99:3D:CE:78:82:F9:44:EA:62:0B:C3:6B:11:3C:E1:19:58:7C:71:59:BD:E4:CC:9E:3C:A8:0A:71:87"
+      ]
+    }
+  }
+]

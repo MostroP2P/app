@@ -348,6 +348,51 @@ void main() {
       }
     });
 
+    // Android reads this file to decide that the app may open the site's links
+    // (App Links, #951). A wrong value fails silently: the link just stays in
+    // the browser.
+    group('.well-known/assetlinks.json (App Links, #951)', () {
+      final assetLinks = File('web/.well-known/assetlinks.json');
+
+      test('names the app and the certificate of its releases, only', () {
+        // Arrange
+        final applicationId =
+            RegExp(r'applicationId = "([^"]+)"')
+                .firstMatch(
+                  File('android/app/build.gradle.kts').readAsStringSync(),
+                )!
+                .group(1)!;
+
+        // Act
+        final statements = jsonDecode(assetLinks.readAsStringSync());
+
+        // Assert — the fingerprint is the release certificate's, which never
+        // changes (docs/RELEASING.md). A debug key here would let any build
+        // signed with one open the site's links.
+        expect(statements, [
+          {
+            'relation': ['delegate_permission/common.handle_all_urls'],
+            'target': {
+              'namespace': 'android_app',
+              'package_name': applicationId,
+              'sha256_cert_fingerprints': [
+                'AB:FB:AA:99:3D:CE:78:82:F9:44:EA:62:0B:C3:6B:11:'
+                    '3C:E1:19:58:7C:71:59:BD:E4:CC:9E:3C:A8:0A:71:87',
+              ],
+            },
+          },
+        ]);
+      });
+
+      test('the web build fails when the bundle lost it', () {
+        // Arrange
+        final yaml = webBuild.readAsStringSync();
+
+        // Act / Assert — it is a dot-folder, which copy steps like to skip.
+        expect(yaml, contains('build/web/.well-known/assetlinks.json'));
+      });
+    });
+
     test('the deploy hands its commit to app-web only when configured', () {
       // Arrange
       final yaml = deploy.readAsStringSync();

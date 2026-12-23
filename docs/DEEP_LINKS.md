@@ -162,6 +162,35 @@ comes first, as always, and the first-run redirect keeps the link's value
 Once the first run is complete the link takes the path above, restore
 included.
 
+### Android App Links: the site's half
+
+Android lets an app open a site's `https` links without asking only when the
+site names the app. `web/.well-known/assetlinks.json` does that for
+`app.mostro.network` (#951): it holds the package `foundation.mostro.app` and
+the SHA-256 fingerprint of the certificate every release is signed with
+(`docs/RELEASING.md` → *Signing key*). The web build copies it into the bundle,
+and it counts only at the root of an origin, so the copy under
+`mostro.network/app/` does nothing.
+
+The file alone changes nothing for users. The app claims the links with an
+`autoVerify` intent filter, which must ship in a release **after** the file is
+live: Android checks it when the app is installed or updated.
+
+- **Never add a debug certificate**: any build signed with it could then open
+  the site's links.
+- **Google Play**: if Play signs the app with a key of its own (Play App
+  Signing), add that key's fingerprint next to this one, or links will not open
+  the copies installed from Play.
+
+Read the fingerprint of a published APK with `apksigner verify --print-certs
+<apk>`, and check the live file as Google reads it:
+
+```bash
+curl 'https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://app.mostro.network&relation=delegate_permission/common.handle_all_urls'
+```
+
+`test/web/pages_bundle_test.dart` holds the file's contents.
+
 ## Trying it
 
 Take a real link from the `source` tag of a pending order — any client that
