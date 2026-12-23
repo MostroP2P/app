@@ -117,8 +117,8 @@ The same path works on the former address, `https://mostro.network/app/#/node?�
 so links already shared keep working while it serves the app (#958).
 
 The path is a go_router route (`AppRoute.nodeLink`, nested under Book like
-every screen), so it is a plain URL on web; native platforms have no
-`mostro:` form of it yet. `resolve_node_link` (`rust/src/api/node_link.rs`)
+every screen), so it is a plain URL on web. The OS hands the same link to the
+app in two more forms, below. `resolve_node_link` (`rust/src/api/node_link.rs`)
 reads the key and says whether the node is in the compiled-in trusted registry
 (`TRUSTED_MOSTRO_NODES`). It changes nothing and asks no relay.
 
@@ -161,6 +161,26 @@ comes first, as always, and the first-run redirect keeps the link's value
 
 Once the first run is complete the link takes the path above, restore
 included.
+
+### Handed over by the OS (#951)
+
+`DeepLinkListener` also takes `https://app.mostro.network/#/node?mostro=<key>`
+and `mostro:node?mostro=<key>`, read by the pure `parseAppLink`
+(`models/app_link_rules.dart`), which never decides trust: the key goes
+untouched to `resolve_node_link`, so the cases above apply as they are.
+
+- The host is `app.mostro.network` exactly, over `https`, with no user info and
+  no port but 443; the path is ignored, as an App Link claims the whole host.
+- Only the `#/node?mostro=…` fragment leads anywhere but Book, through
+  `AppRoute.nodeLinkPath` and `go`. A missing, blank or repeated `mostro`, any
+  other fragment, or none, opens Book. A fragment is never a route.
+- A node link does not wait for the first run: the redirect keeps its value
+  (`/walkthrough?mostro=…`). Book is not opened before the first run ends.
+- The same link twice within two seconds opens once.
+
+Nothing registers the web address with the OS yet: Android App Links need the
+verified `assetlinks.json` (phase 2), iOS and macOS an Apple signing identity.
+Desktop browsers open it as a page.
 
 ## Trying it
 
