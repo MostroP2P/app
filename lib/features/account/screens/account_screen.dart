@@ -285,7 +285,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     onHide: _hideWords,
                     onCopy: _copyWords,
                   )
-                else
+                else if (identityProblem == null)
                   _BackupBanner(onTap: () => showBackupTriggerSheet(context)),
                 MyReputationCard(
                   privacyMode: privacyMode,

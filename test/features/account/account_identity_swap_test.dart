@@ -865,6 +865,26 @@ void main() {
     expect(find.text(l10n.generateNewUserDialogContent), findsOneWidget);
   });
 
+  // #981: there are no words to write down until the identity is back.
+  for (final problem in IdentityProblem.values) {
+    testWidgets('no backup is asked for while the user is ${problem.name}', (
+      tester,
+    ) async {
+      await _pumpAccount(
+        tester,
+        reminderArmed: true,
+        backedUp: false,
+        identityProblem: problem,
+      );
+      expect(find.text(l10n.backupBannerTitle), findsNothing);
+    });
+  }
+
+  testWidgets('a healthy user is asked for the backup', (tester) async {
+    await _pumpAccount(tester, reminderArmed: true, backedUp: false);
+    expect(find.text(l10n.backupBannerTitle), findsOneWidget);
+  });
+
   // Review round 3 of #573: a deletion that cannot record its pending wipe
   // is refused before anything is given up. The current user stays, and the
   // message must say so — not blame the phrase, nor a previous user's data.
