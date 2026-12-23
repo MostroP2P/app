@@ -151,7 +151,7 @@ mod tests {
     /// The group's key is in the URL's fragment: without it the link opens
     /// no group.
     #[test]
-    fn europa_gives_support_on_telegram_and_simplex() {
+    fn europa_gives_support_on_simplex_and_not_telegram() {
         let links = support_for(node("Europa").pubkey).node_links;
 
         assert_eq!(
@@ -160,10 +160,6 @@ mod tests {
                 .map(|l| (l.kind, l.url.as_str()))
                 .collect::<Vec<_>>(),
             [
-                (
-                    SupportLinkKind::Telegram,
-                    "https://t.me/MostroEuropaCommunity"
-                ),
                 (
                     SupportLinkKind::SimpleX,
                     "https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE"
