@@ -61,6 +61,7 @@ class _Api implements RustLibApi {
   int creates = 0;
   int deletes = 0;
   int restores = 0;
+  bool deletionRefused = false;
 
   /// The words whose identity row the core's database holds, if any.
   String? row;
@@ -70,6 +71,7 @@ class _Api implements RustLibApi {
     loaded = false;
     creates = deletes = restores = 0;
     row = null;
+    deletionRefused = false;
     logged.clear();
   }
 
@@ -105,9 +107,14 @@ class _Api implements RustLibApi {
   @override
   Future<void> crateApiIdentityDeleteIdentity() async {
     if (!loaded) throw AnyhowException('NoIdentity');
+    if (deletionRefused) throw AnyhowException('WipeNotRecorded');
     deletes++;
     loaded = false;
+    row = null;
   }
+
+  @override
+  Future<void> crateApiIdentityUnloadIdentity() async => loaded = false;
 
   @override
   Future<void> crateApiIdentityValidateMnemonic({
@@ -238,6 +245,24 @@ void main() {
       expect(IdentityService.problem.value, isNull);
     });
 
+    test('its own words keep its trades when storage refuses them', () async {
+      storage.writesAllowed = 1;
+
+      await expectLater(
+        IdentityService.importAndStore(_old.split(' ')),
+        throwsA(isA<IdentityNotSaved>()),
+      );
+
+      expect(api.row, _old, reason: 'the rows are still its own');
+      expect(api.loaded, isFalse);
+      // Still unreadable: another user must not take the rows over.
+      expect(IdentityService.problem.value, IdentityProblem.unreadable);
+
+      storage.writesAllowed = null;
+      await IdentityService.importAndStore(_new.split(' '));
+      expect(api.row, isNull);
+    });
+
     test('a new user does not inherit its trades', () async {
       await IdentityService.regenerate();
 
@@ -270,6 +295,18 @@ void main() {
     expect(IdentityService.problem.value, IdentityProblem.notSaved);
     expect(storage.entries[_mnemonicKey], _old);
     expect(api.logged.join(), isNot(contains(_new)));
+  });
+
+  test('an identity that is not stored is dropped even when no deletion can '
+      'be recorded', () async {
+    storage.writesAllowed = 1;
+    api.deletionRefused = true;
+
+    await _launch();
+
+    expect(api.creates, 1);
+    expect(api.loaded, isFalse);
+    expect(IdentityService.problem.value, IdentityProblem.notSaved);
   });
 
   test('a first launch that cannot store its words leaves no identity to '

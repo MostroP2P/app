@@ -285,7 +285,16 @@ class IdentityService {
     );
     // Not zero for the words of an identity whose rows are still here: the
     // core goes on from the trade key they reached.
-    await _storeOrDrop(words, tradeKeyIndex: info.tradeKeyIndex);
+    await _storeOrDrop(
+      words,
+      tradeKeyIndex: info.tradeKeyIndex,
+      // The rows are still that identity's, so the next replacement has to
+      // settle them, as this one did.
+      ifNotStored:
+          sameAsUnreadable
+              ? IdentityProblem.unreadable
+              : IdentityProblem.notSaved,
+    );
     if (sameAsUnreadable) {
       try {
         await identity_api.restoreIdentitySession();
@@ -443,11 +452,12 @@ class IdentityService {
   }
 
   /// Store the identity the core has just taken, and read it back. One that
-  /// is not confirmed stored is dropped from the core, and the failure goes
-  /// on as [IdentityNotSaved] (issue #981).
+  /// is not confirmed stored is taken back from the core, its rows left
+  /// alone, and the failure goes on as [IdentityNotSaved] (issue #981).
   static Future<void> _storeOrDrop(
     List<String> words, {
     int tradeKeyIndex = 0,
+    IdentityProblem ifNotStored = IdentityProblem.notSaved,
   }) async {
     final phrase = words.join(' ');
     try {
@@ -456,13 +466,12 @@ class IdentityService {
         throw StateError('the secret words did not read back');
       }
     } catch (e) {
-      problem.value = IdentityProblem.notSaved;
+      problem.value = ifNotStored;
       try {
-        await _deleteLoadedIdentity();
+        await identity_api.unloadIdentity();
       } catch (e) {
         await reportFailure('the unsaved identity was not dropped', e);
       }
-      // After the deletion, which clears the log.
       await reportFailure('the new identity could not be stored', e);
       throw IdentityNotSaved(e);
     }

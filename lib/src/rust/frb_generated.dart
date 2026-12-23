@@ -94,7 +94,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 182824642;
+  int get rustContentHash => -1628994163;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -798,6 +798,8 @@ abstract class RustLibApi extends BaseApi {
   Future<PlatformInt64?> crateApiInvoiceTradeStepStartedAt({
     required String orderId,
   });
+
+  Future<void> crateApiIdentityUnloadIdentity();
 
   Future<void> crateApiIdentityValidateMnemonic({required List<String> words});
 
@@ -8088,6 +8090,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiIdentityUnloadIdentity() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 227,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiIdentityUnloadIdentityConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIdentityUnloadIdentityConstMeta =>
+      const TaskConstMeta(debugName: "unload_identity", argNames: []);
+
+  @override
   Future<void> crateApiIdentityValidateMnemonic({required List<String> words}) {
     return handler.executeNormal(
       NormalTask(
@@ -8097,7 +8126,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 227,
+            funcId: 228,
             port: port_,
           );
         },

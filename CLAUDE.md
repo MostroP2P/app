@@ -297,7 +297,7 @@ bridged by flutter_rust_bridge.
   (`PendingWipeFailed`) if it fails again or the marker is unreadable. The launch reload never
   wipes — with a live identity that would take its payout claims, which no restore brings
   back — it only drops a marker that names the identity it reloaded, whose rows are its own
-  (issue #555). Every slot transition (create, load, both imports, delete) takes
+  (issue #555). Every slot transition (create, load, both imports, delete, unload) takes
   `IdentitySlot::lifecycle` first and holds it to its last write — a deletion through its
   wipe — so none interleaves with another; a new one must too (a source scan checks). The
   Account screen validates an imported phrase (`validate_mnemonic`) before the deletion. A
@@ -312,7 +312,9 @@ bridged by flutter_rust_bridge.
   `mostro_identity_stored` preference nor the `identity` row says one was stored; otherwise it
   writes nothing to secure storage, and `IdentityService.problem` drives the notices in Book and
   Account. Reading a value back does not detect this case. A new write to secure storage must
-  not run while `problem` is `unreadable`, unless the user confirmed the replacement.
+  not run while `problem` is `unreadable`, unless the user confirmed the replacement. An identity
+  whose words were not stored leaves the core through `unload_identity`, never `delete_identity`:
+  the rows on disk may be those of the user being recovered.
 - **`OrderInfo::created_at` is when the order was created, not the event's time.** It comes from
   the NIP-69 `published_at` tag (mostro#1000), then the legacy `created_at` tag (daemon builds
   between mostro#971 and #1000), then the event's time on older nodes; a tag value is capped at

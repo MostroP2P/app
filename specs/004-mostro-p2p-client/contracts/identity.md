@@ -311,8 +311,9 @@ install.
 | empty | yes | creates and writes nothing: `IdentityProblem.unreadable` |
 | read fails | either | the same |
 
-A new identity whose words do not read back is dropped from the core:
-`IdentityProblem.notSaved`. With no identity, deriving a trade key fails with
+A new identity whose words do not read back is taken back from the core with
+`unload_identity`: `IdentityProblem.notSaved`, or still `unreadable` when the
+words were those of the identity that could not be read, whose rows stay. With no identity, deriving a trade key fails with
 `NoIdentity`, so nothing can be created or taken; the order book still loads,
 and it and Account show the problem. Generating and importing check that
 storage keeps data **before** they delete anything, and replace an unreadable
@@ -330,6 +331,17 @@ the rows first, and runs the deletion's other effects (subscriptions, push
 registrations, in-memory stores). Does nothing while an identity is loaded.
 
 **Errors**: `WipeNotRecorded`, `StorageUnavailable`, as in `delete_identity`.
+`WipeNotRecorded` also when `words` are the same identity and its marker
+cannot be dropped, since the import would then wipe the rows.
+
+---
+
+### unload_identity() → ()
+Takes back an identity whose words Flutter could not store (issue #981): the
+slot is emptied and the session's subscriptions, push registrations and
+in-memory stores are given up. Unlike `delete_identity` it wipes and records
+nothing, so a store that fails cannot leave the identity loaded. An empty slot
+is not an error.
 
 ---
 
