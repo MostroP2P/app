@@ -154,16 +154,10 @@ pub const TRUSTED_MOSTRO_NODES: &[TrustedNodeConfig] = &[
     TrustedNodeConfig {
         pubkey: "da23a31d75572138ab8149911a04224812a34bda679caba7cb1824fdf7c592ec",
         region: "🇪🇺 Europa",
-        support_links: &[
-            link(
-                SupportChannel::Telegram,
-                "https://t.me/MostroEuropaCommunity",
-            ),
-            link(
-                SupportChannel::SimpleX,
-                "https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE",
-            ),
-        ],
+        support_links: &[link(
+            SupportChannel::SimpleX,
+            "https://smp4.simplex.im/g#iK1XkR7PQtCnzgB8qD0x0n00wxMbXP6qD7854xp6EXE",
+        )],
         support_website: Some("https://mostroeuropa.github.io/"),
     },
     TrustedNodeConfig {
