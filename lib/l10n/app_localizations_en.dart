@@ -1148,11 +1148,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'No identity found — try restarting the app.';
+      'No user is loaded. Open Account to see what to do.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'Failed to load secret words. Please try again.';
+      'Your secret words could not be read from this device. Close the app and open it again.';
 
   @override
   String get privacyModesInfoTitle => 'Privacy Modes';
@@ -1163,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'Failed to generate identity. Please try again.';
+      'The user could not be generated. Check the logs in Settings for the cause.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5510,4 +5510,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportCommunitySubtitle => 'Support from your node\'s community';
+
+  @override
+  String get identityUnreadableTitle => 'Your secret words could not be read';
+
+  @override
+  String get identityUnreadableBody =>
+      'Close the app completely and open it again. Until then you can browse orders, but not create or take any.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Close the app completely and open it again. If this keeps happening, import your secret words or generate a new user.';
+
+  @override
+  String get identityNotSavedTitle => 'Your user could not be saved';
+
+  @override
+  String get identityNotSavedBody =>
+      'This device did not let the app save your secret words. Close the app and open it again. Until then you can browse orders, but not create or take any.';
+
+  @override
+  String get identityProblemOpenAccount => 'Go to Account';
+
+  @override
+  String get identityNotSavedMessage =>
+      'Your user could not be saved on this device. Close the app and open it again.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'This device cannot save a user right now, so nothing was changed. Close the app and open it again.';
+
+  @override
+  String get importFailedMessage =>
+      'The user could not be imported. Check the logs in Settings for the cause.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      'Replace the user on this device?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'Your current user could not be read, but closing the app and opening it again may bring it back. If you continue without its secret words, you may lose it for good, along with its open trades.';
 }

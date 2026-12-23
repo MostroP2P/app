@@ -1,10 +1,12 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
 import 'package:mostro/features/migration/providers/first_run_import_provider.dart';
 import 'package:mostro/features/migration/services/first_run_import.dart';
@@ -57,17 +59,10 @@ class _MigrateScreenState extends ConsumerState<MigrateScreen> {
     try {
       result = await ref.read(firstRunImportProvider)(context).run(words);
     } catch (e) {
-      debugPrint('[migrate] import refused: $e');
+      unawaited(IdentityService.reportFailure('import refused', e));
       if (mounted) setState(() => _importing = false);
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            identitySwapRefusalMessage(e, l10n) ??
-                (kDebugMode
-                    ? 'Import failed: $e'
-                    : l10n.invalidMnemonicMessage),
-          ),
-        ),
+        SnackBar(content: Text(importFailureMessage(e, l10n))),
       );
       return;
     }

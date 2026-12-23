@@ -15,6 +15,7 @@ import 'package:mostro/core/services/identity_scoped_state.dart';
 import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/about/providers/mostro_node_provider.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
 import 'package:mostro/features/account/providers/my_reputation_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/restore/restore_after_switch.dart'
@@ -25,6 +26,7 @@ import 'package:mostro/features/account/widgets/account_card.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/account/widgets/backup_widgets.dart';
 import 'package:mostro/features/account/widgets/funds_at_risk_dialog.dart';
+import 'package:mostro/features/account/widgets/identity_problem_card.dart';
 import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
 import 'package:mostro/features/account/widgets/my_reputation_card.dart';
 import 'package:mostro/l10n/app_localizations.dart';
@@ -234,6 +236,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final l10n = AppLocalizations.of(context);
     final backedUp = ref.watch(backupCompletedProvider);
     final privacyMode = ref.watch(privacyModeProvider);
+    final identityProblem = ref.watch(identityProblemProvider);
 
     return Scaffold(
       backgroundColor: OrderBookPalette.of(context).bg,
@@ -259,7 +262,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             BackupFillViewport(
               gap: 12,
               blocks: [
-                if (_pendingWipe) const _PendingWipeBanner(),
+                if (identityProblem != null)
+                  _WarningBanner(
+                    title: identityProblemTitle(l10n, identityProblem),
+                    body: switch (identityProblem) {
+                      IdentityProblem.unreadable =>
+                        l10n.identityUnreadableAccountBody,
+                      IdentityProblem.notSaved => l10n.identityNotSavedBody,
+                    },
+                  ),
+                if (_pendingWipe)
+                  _WarningBanner(
+                    title: l10n.pendingWipeBannerTitle,
+                    body: l10n.pendingWipeBannerBody,
+                  ),
                 if (backedUp)
                   _SecretWordsCard(
                     words: _words,
@@ -394,6 +410,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     BuildContext context,
     VoidCallback proceed,
   ) async {
+    if (ref.read(identityProblemProvider) == IdentityProblem.unreadable &&
+        !await _confirmReplaceUnreadable(context)) {
+      return;
+    }
     var risks = const <FundsAtRisk>[];
     try {
       risks =
@@ -408,6 +428,30 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
     if (!context.mounted) return;
     proceed();
+  }
+
+  /// The stored user may come back at the next launch: only an explicit yes
+  /// puts another one in its place (issue #981).
+  Future<bool> _confirmReplaceUnreadable(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showMostroDialog<bool>(
+      context: context,
+      builder:
+          (dialogContext) => MostroDialog(
+            title: l10n.replaceUnreadableIdentityTitle,
+            body: l10n.replaceUnreadableIdentityBody,
+            secondary: ModalAction(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(dialogContext, false),
+            ),
+            primary: ModalAction(
+              label: l10n.continueButtonLabel,
+              tone: ModalTone.destructive,
+              onPressed: () => Navigator.pop(dialogContext, true),
+            ),
+          ),
+    );
+    return confirmed ?? false;
   }
 
   /// Empty the Dart-side state of the identity that was just replaced, so
@@ -455,14 +499,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   await (widget.debugRegenerate?.call() ??
                       IdentityService.regenerate());
                 } catch (e) {
-                  debugPrint('[account] generateNewUser error: $e');
+                  unawaited(
+                    IdentityService.reportFailure('generation refused', e),
+                  );
+                  // Its rows are gone with it: so is what the screens hold.
+                  if (e is IdentityNotSaved) {
+                    await _forgetPreviousIdentity(swap);
+                  }
                   swap.messenger.showSnackBar(
                     SnackBar(
                       content: Text(
                         identitySwapRefusalMessage(e, swap.l10n) ??
-                            (kDebugMode
-                                ? 'Failed to generate identity: $e'
-                                : swap.l10n.failedToGenerateIdentityMessage),
+                            swap.l10n.failedToGenerateIdentityMessage,
                       ),
                     ),
                   );
@@ -500,16 +548,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       await (widget.debugImport?.call(words) ??
           IdentityService.importAndStore(words));
     } catch (e) {
-      debugPrint('[account] importIdentity error: $e');
+      unawaited(IdentityService.reportFailure('import refused', e));
+      // Its rows are gone with it: so is what the screens hold.
+      if (e is IdentityNotSaved) await _forgetPreviousIdentity(swap);
       swap.messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            identitySwapRefusalMessage(e, l10n) ??
-                (kDebugMode
-                    ? 'Import failed: $e'
-                    : l10n.invalidMnemonicMessage),
-          ),
-        ),
+        SnackBar(content: Text(importFailureMessage(e, l10n))),
       );
       // The refusal may have left a wipe pending, or settled one.
       if (mounted) unawaited(_loadPendingWipe());
@@ -724,20 +767,23 @@ class _BackupBanner extends StatelessWidget {
   }
 }
 
-/// A deleted identity's data is still on the device: its wipe failed, and
-/// the next generation or import retries it (issue #555). The deletion
-/// itself went through, so this is the one trace the user can see.
+/// Something about the stored identity needs the user: secure storage failed
+/// (issue #981), or a deleted identity's data is still on the device because
+/// its wipe failed, which the next generation or import retries (issue #555).
+/// That deletion itself went through, so this is its one visible trace.
 ///
-/// A live region: the marker is read after the screen is up, so the warning
-/// can appear while the user watches, and is announced (DS-A11Y-2).
-class _PendingWipeBanner extends StatelessWidget {
-  const _PendingWipeBanner();
+/// A live region: either can appear while the user watches, and is announced
+/// (DS-A11Y-2).
+class _WarningBanner extends StatelessWidget {
+  const _WarningBanner({required this.title, required this.body});
+
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
     final book = OrderBookPalette.of(context);
     final pal = BackupPalette.of(context);
-    final l10n = AppLocalizations.of(context);
 
     return Semantics(
       container: true,
@@ -760,7 +806,7 @@ class _PendingWipeBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.pendingWipeBannerTitle,
+                      title,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -769,7 +815,7 @@ class _PendingWipeBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.pendingWipeBannerBody,
+                      body,
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,

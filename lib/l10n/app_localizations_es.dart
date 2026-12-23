@@ -1160,11 +1160,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'No se encontró ninguna identidad — intenta reiniciar la app.';
+      'No hay ningún usuario cargado. Abre Cuenta para ver qué hacer.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'No se pudieron cargar las palabras secretas. Inténtalo de nuevo.';
+      'No se pudieron leer tus palabras secretas en este dispositivo. Cierra la app y vuelve a abrirla.';
 
   @override
   String get privacyModesInfoTitle => 'Modos de privacidad';
@@ -1175,7 +1175,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'No se pudo generar la identidad. Inténtalo de nuevo.';
+      'No se pudo generar el usuario. Revisa los registros en Ajustes para ver la causa.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5543,4 +5543,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get supportCommunitySubtitle => 'Soporte de la comunidad de tu nodo';
+
+  @override
+  String get identityUnreadableTitle => 'No pudimos leer tus palabras secretas';
+
+  @override
+  String get identityUnreadableBody =>
+      'Cierra la app por completo y vuelve a abrirla. Hasta entonces puedes ver las órdenes, pero no crear ni tomar ninguna.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Cierra la app por completo y vuelve a abrirla. Si sigue ocurriendo, importa tus palabras secretas o genera un nuevo usuario.';
+
+  @override
+  String get identityNotSavedTitle => 'No pudimos guardar tu usuario';
+
+  @override
+  String get identityNotSavedBody =>
+      'Este dispositivo no permitió guardar tus palabras secretas. Cierra la app y vuelve a abrirla. Hasta entonces puedes ver las órdenes, pero no crear ni tomar ninguna.';
+
+  @override
+  String get identityProblemOpenAccount => 'Ir a Cuenta';
+
+  @override
+  String get identityNotSavedMessage =>
+      'No se pudo guardar tu usuario en este dispositivo. Cierra la app y vuelve a abrirla.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'Este dispositivo no puede guardar un usuario ahora mismo, así que no se cambió nada. Cierra la app y vuelve a abrirla.';
+
+  @override
+  String get importFailedMessage =>
+      'No se pudo importar el usuario. Revisa los registros en Ajustes para ver la causa.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      '¿Reemplazar el usuario de este dispositivo?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'No se pudo leer tu usuario actual, pero es posible que vuelva al cerrar y abrir la app. Si continúas sin tener sus palabras secretas, puedes perderlo para siempre, junto con sus intercambios abiertos.';
 }

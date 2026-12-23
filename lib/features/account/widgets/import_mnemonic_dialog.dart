@@ -15,6 +15,10 @@ String? identitySwapRefusalMessage(Object error, AppLocalizations l10n) {
   if (error is PreviousIdentityNotReloaded) {
     return l10n.identitySwapPreviousNotReloadedMessage;
   }
+  if (error is IdentityNotSaved) return l10n.identityNotSavedMessage;
+  if (error is IdentityStorageRefused) {
+    return l10n.identityStorageRefusedMessage;
+  }
   final marker = error.toString();
   if (marker.contains('PendingWipeFailed')) {
     return l10n.pendingWipeBlockedMessage;
@@ -25,6 +29,14 @@ String? identitySwapRefusalMessage(Object error, AppLocalizations l10n) {
   }
   return null;
 }
+
+/// What to tell the user about a failed import: the phrase is blamed only
+/// when the core rejected it (issue #981).
+String importFailureMessage(Object error, AppLocalizations l10n) =>
+    identitySwapRefusalMessage(error, l10n) ??
+    (error.toString().contains('invalid mnemonic')
+        ? l10n.invalidMnemonicMessage
+        : l10n.importFailedMessage);
 
 // ── Import mnemonic dialog ─────────────────────────────────────────────────────
 

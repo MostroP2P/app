@@ -7,6 +7,8 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_id.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/core/create_order_palette.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
+import 'package:mostro/features/account/widgets/identity_problem_card.dart';
 import 'package:mostro/features/device_clock/providers/device_clock_provider.dart';
 import 'package:mostro/features/device_clock/widgets/device_clock_card.dart';
 import 'package:mostro/features/drawer/screens/drawer_menu.dart';
@@ -119,8 +121,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
     );
 
-    // One card at a time in the fixed header: a clock nobody can trade with
-    // comes before an offer, and does not wait for the book to load.
+    // One card at a time in the fixed header: no identity to trade with
+    // comes first, then a clock nobody can trade with, then an offer. The
+    // first two do not wait for the book to load.
+    final identityProblem = ref.watch(identityProblemProvider) != null;
     final clockNotice = ref.watch(
       deviceClockProvider.select((clock) => clock.notice != null),
     );
@@ -131,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final mainContent = LayoutBuilder(
       builder: (context, constraints) {
         final bookHeight =
-            clockNotice
+            identityProblem || clockNotice
                 ? BookNoticeCard.bookHeightFor(context, constraints.maxHeight)
                 : constraints.maxHeight;
         final column = Column(
@@ -146,7 +150,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // installed app. On the old web address the move comes first,
             // and installing the app from there would only tie it to the
             // address being left (#958).
-            if (clockNotice)
+            if (identityProblem)
+              IdentityProblemCard(bookHeight: bookHeight)
+            else if (clockNotice)
               DeviceClockCard(bookHeight: bookHeight)
             else if (book.hasValue)
               ref.watch(onOldWebOriginProvider)

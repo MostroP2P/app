@@ -1161,11 +1161,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'Keine Identität gefunden — versuche, die App neu zu starten.';
+      'Es ist kein Nutzer geladen. Öffne das Konto, um zu sehen, was zu tun ist.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'Geheime Wörter konnten nicht geladen werden. Bitte versuche es erneut.';
+      'Deine geheimen Wörter konnten auf diesem Gerät nicht gelesen werden. Schließe die App und öffne sie erneut.';
 
   @override
   String get privacyModesInfoTitle => 'Privatsphäre-Modi';
@@ -1176,7 +1176,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'Identität konnte nicht generiert werden. Bitte versuche es erneut.';
+      'Der Nutzer konnte nicht generiert werden. Die Ursache findest du in den Protokollen in den Einstellungen.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5572,4 +5572,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get supportCommunitySubtitle => 'Support der Community deines Nodes';
+
+  @override
+  String get identityUnreadableTitle =>
+      'Deine geheimen Wörter konnten nicht gelesen werden';
+
+  @override
+  String get identityUnreadableBody =>
+      'Schließe die App vollständig und öffne sie erneut. Bis dahin kannst du Aufträge ansehen, aber keine erstellen oder annehmen.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Schließe die App vollständig und öffne sie erneut. Wenn das weiterhin passiert, importiere deine geheimen Wörter oder generiere einen neuen Nutzer.';
+
+  @override
+  String get identityNotSavedTitle =>
+      'Dein Nutzer konnte nicht gespeichert werden';
+
+  @override
+  String get identityNotSavedBody =>
+      'Dieses Gerät hat das Speichern deiner geheimen Wörter nicht zugelassen. Schließe die App und öffne sie erneut. Bis dahin kannst du Aufträge ansehen, aber keine erstellen oder annehmen.';
+
+  @override
+  String get identityProblemOpenAccount => 'Zum Konto';
+
+  @override
+  String get identityNotSavedMessage =>
+      'Dein Nutzer konnte auf diesem Gerät nicht gespeichert werden. Schließe die App und öffne sie erneut.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'Dieses Gerät kann gerade keinen Nutzer speichern, daher wurde nichts geändert. Schließe die App und öffne sie erneut.';
+
+  @override
+  String get importFailedMessage =>
+      'Der Nutzer konnte nicht importiert werden. Die Ursache findest du in den Protokollen in den Einstellungen.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      'Nutzer auf diesem Gerät ersetzen?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'Dein aktueller Nutzer konnte nicht gelesen werden, ist aber nach einem Neustart der App vielleicht wieder da. Wenn du ohne seine geheimen Wörter fortfährst, kannst du ihn samt seinen offenen Trades endgültig verlieren.';
 }

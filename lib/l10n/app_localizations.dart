@@ -2099,13 +2099,13 @@ abstract class AppLocalizations {
   /// Snackbar shown on the Account screen when no stored identity can be loaded
   ///
   /// In en, this message translates to:
-  /// **'No identity found — try restarting the app.'**
+  /// **'No user is loaded. Open Account to see what to do.'**
   String get noIdentityFoundMessage;
 
   /// Snackbar shown when loading the secret words fails on the Account screen
   ///
   /// In en, this message translates to:
-  /// **'Failed to load secret words. Please try again.'**
+  /// **'Your secret words could not be read from this device. Close the app and open it again.'**
   String get failedToLoadSecretWordsMessage;
 
   /// Title of the privacy modes info dialog on the Account screen
@@ -2123,7 +2123,7 @@ abstract class AppLocalizations {
   /// Snackbar shown when generating a new identity fails on the Account screen
   ///
   /// In en, this message translates to:
-  /// **'Failed to generate identity. Please try again.'**
+  /// **'The user could not be generated. Check the logs in Settings for the cause.'**
   String get failedToGenerateIdentityMessage;
 
   /// Title of the Account screen warning shown while a deleted identity's data wipe is pending retry (issue #555)
@@ -9025,6 +9025,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support from your node\'s community'**
   String get supportCommunitySubtitle;
+
+  /// Order book and Account notice title: an identity is stored on this device but secure storage does not give it back
+  ///
+  /// In en, this message translates to:
+  /// **'Your secret words could not be read'**
+  String get identityUnreadableTitle;
+
+  /// Order book notice body under identityUnreadableTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Close the app completely and open it again. Until then you can browse orders, but not create or take any.'**
+  String get identityUnreadableBody;
+
+  /// Account notice body under identityUnreadableTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Close the app completely and open it again. If this keeps happening, import your secret words or generate a new user.'**
+  String get identityUnreadableAccountBody;
+
+  /// Order book and Account notice title: secure storage did not take a new identity, so there is none
+  ///
+  /// In en, this message translates to:
+  /// **'Your user could not be saved'**
+  String get identityNotSavedTitle;
+
+  /// Order book and Account notice body under identityNotSavedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'This device did not let the app save your secret words. Close the app and open it again. Until then you can browse orders, but not create or take any.'**
+  String get identityNotSavedBody;
+
+  /// Link on the order book notice that opens Account
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Account'**
+  String get identityProblemOpenAccount;
+
+  /// Snackbar after generating or importing a user that secure storage then did not keep
+  ///
+  /// In en, this message translates to:
+  /// **'Your user could not be saved on this device. Close the app and open it again.'**
+  String get identityNotSavedMessage;
+
+  /// Snackbar when generating or importing a user is refused before anything changes, because secure storage does not keep data
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot save a user right now, so nothing was changed. Close the app and open it again.'**
+  String get identityStorageRefusedMessage;
+
+  /// Snackbar when an import fails for a reason other than the phrase
+  ///
+  /// In en, this message translates to:
+  /// **'The user could not be imported. Check the logs in Settings for the cause.'**
+  String get importFailedMessage;
+
+  /// Dialog title before replacing a stored user that could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the user on this device?'**
+  String get replaceUnreadableIdentityTitle;
+
+  /// Dialog body before replacing a stored user that could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Your current user could not be read, but closing the app and opening it again may bring it back. If you continue without its secret words, you may lose it for good, along with its open trades.'**
+  String get replaceUnreadableIdentityBody;
 }
 
 class _AppLocalizationsDelegate

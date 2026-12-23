@@ -11,6 +11,7 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
 import 'package:mostro/features/account/providers/my_reputation_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/restore/restore_run.dart';
@@ -53,6 +54,7 @@ Future<ProviderContainer> _pumpAccount(
   MyReputation? Function()? reputation,
   Future<bool> Function()? pendingWipe,
   bool openImport = false,
+  IdentityProblem? identityProblem,
 }) async {
   tester.view.physicalSize = const Size(360, 760);
   tester.view.devicePixelRatio = 1.0;
@@ -61,6 +63,7 @@ Future<ProviderContainer> _pumpAccount(
   final container = ProviderContainer(
     overrides: [
       ...myReputationOverrides(readCached: reputation),
+      identityProblemProvider.overrideWithValue(identityProblem),
       backupReminderProvider.overrideWith(
         (ref) => BackupReminderNotifier(initialValue: reminderArmed),
       ),
@@ -801,6 +804,65 @@ void main() {
       );
       expect(find.text(l10n.invalidMnemonicMessage), findsNothing);
     });
+  });
+
+  // #981: the phrase was blamed for whatever made the import fail.
+  group('a failed import names its cause', () {
+    for (final (error, message) in <(Object, String Function())>[
+      (
+        StateError('AnyhowException(invalid mnemonic: x)'),
+        () => l10n.invalidMnemonicMessage,
+      ),
+      (IdentityStorageRefused('x'), () => l10n.identityStorageRefusedMessage),
+      (IdentityNotSaved('x'), () => l10n.identityNotSavedMessage),
+      (StateError('bridge down'), () => l10n.importFailedMessage),
+    ]) {
+      testWidgets('$error', (tester) async {
+        await _pumpAccount(
+          tester,
+          reminderArmed: true,
+          backedUp: false,
+          onImport: (_) async => throw error,
+        );
+
+        await _submitImport(tester, l10n);
+
+        expect(find.text(message()), findsOneWidget);
+        expect(find.text('home'), findsNothing);
+      });
+    }
+  });
+
+  // #981: it may come back at the next launch.
+  testWidgets('a user that cannot be read is replaced only after a yes', (
+    tester,
+  ) async {
+    var generated = 0;
+    await _pumpAccount(
+      tester,
+      reminderArmed: false,
+      backedUp: true,
+      identityProblem: IdentityProblem.unreadable,
+      onRegenerate: () async => generated++,
+    );
+    expect(find.text(l10n.identityUnreadableTitle), findsOneWidget);
+    expect(find.text(l10n.identityUnreadableAccountBody), findsOneWidget);
+
+    final button = find.text(l10n.generateNewUserButton);
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.replaceUnreadableIdentityBody), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.generateNewUserDialogContent), findsNothing);
+    expect(generated, 0);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.continueButtonLabel));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.generateNewUserDialogContent), findsOneWidget);
   });
 
   // Review round 3 of #573: a deletion that cannot record its pending wipe

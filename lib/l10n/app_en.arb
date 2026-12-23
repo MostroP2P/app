@@ -1451,11 +1451,11 @@
   "@noRelayAcceptedMessage": {
     "description": "Snackbar shown when no relay accepted an outgoing message: every relay refused it, timed out or was unreachable, so it may not have reached the Mostro node (a relay that timed out may still have forwarded it) — unlike sessionTimeoutMessage, where a relay took the message and no reply came back"
   },
-  "noIdentityFoundMessage": "No identity found — try restarting the app.",
+  "noIdentityFoundMessage": "No user is loaded. Open Account to see what to do.",
   "@noIdentityFoundMessage": {
     "description": "Snackbar shown on the Account screen when no stored identity can be loaded"
   },
-  "failedToLoadSecretWordsMessage": "Failed to load secret words. Please try again.",
+  "failedToLoadSecretWordsMessage": "Your secret words could not be read from this device. Close the app and open it again.",
   "@failedToLoadSecretWordsMessage": {
     "description": "Snackbar shown when loading the secret words fails on the Account screen"
   },
@@ -1467,7 +1467,7 @@
   "@privacyModesInfoContent": {
     "description": "Body of the privacy modes info dialog on the Account screen"
   },
-  "failedToGenerateIdentityMessage": "Failed to generate identity. Please try again.",
+  "failedToGenerateIdentityMessage": "The user could not be generated. Check the logs in Settings for the cause.",
   "@failedToGenerateIdentityMessage": {
     "description": "Snackbar shown when generating a new identity fails on the Account screen"
   },
@@ -5809,5 +5809,49 @@
   "supportCommunitySubtitle": "Support from your node's community",
   "@supportCommunitySubtitle": {
     "description": "Line under the active community's name, above its support channels."
+  },
+  "identityUnreadableTitle": "Your secret words could not be read",
+  "@identityUnreadableTitle": {
+    "description": "Order book and Account notice title: an identity is stored on this device but secure storage does not give it back"
+  },
+  "identityUnreadableBody": "Close the app completely and open it again. Until then you can browse orders, but not create or take any.",
+  "@identityUnreadableBody": {
+    "description": "Order book notice body under identityUnreadableTitle"
+  },
+  "identityUnreadableAccountBody": "Close the app completely and open it again. If this keeps happening, import your secret words or generate a new user.",
+  "@identityUnreadableAccountBody": {
+    "description": "Account notice body under identityUnreadableTitle"
+  },
+  "identityNotSavedTitle": "Your user could not be saved",
+  "@identityNotSavedTitle": {
+    "description": "Order book and Account notice title: secure storage did not take a new identity, so there is none"
+  },
+  "identityNotSavedBody": "This device did not let the app save your secret words. Close the app and open it again. Until then you can browse orders, but not create or take any.",
+  "@identityNotSavedBody": {
+    "description": "Order book and Account notice body under identityNotSavedTitle"
+  },
+  "identityProblemOpenAccount": "Go to Account",
+  "@identityProblemOpenAccount": {
+    "description": "Link on the order book notice that opens Account"
+  },
+  "identityNotSavedMessage": "Your user could not be saved on this device. Close the app and open it again.",
+  "@identityNotSavedMessage": {
+    "description": "Snackbar after generating or importing a user that secure storage then did not keep"
+  },
+  "identityStorageRefusedMessage": "This device cannot save a user right now, so nothing was changed. Close the app and open it again.",
+  "@identityStorageRefusedMessage": {
+    "description": "Snackbar when generating or importing a user is refused before anything changes, because secure storage does not keep data"
+  },
+  "importFailedMessage": "The user could not be imported. Check the logs in Settings for the cause.",
+  "@importFailedMessage": {
+    "description": "Snackbar when an import fails for a reason other than the phrase"
+  },
+  "replaceUnreadableIdentityTitle": "Replace the user on this device?",
+  "@replaceUnreadableIdentityTitle": {
+    "description": "Dialog title before replacing a stored user that could not be read"
+  },
+  "replaceUnreadableIdentityBody": "Your current user could not be read, but closing the app and opening it again may bring it back. If you continue without its secret words, you may lose it for good, along with its open trades.",
+  "@replaceUnreadableIdentityBody": {
+    "description": "Dialog body before replacing a stored user that could not be read"
   }
 }
