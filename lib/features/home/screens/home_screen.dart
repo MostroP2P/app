@@ -22,6 +22,7 @@ import 'package:mostro/features/migration/models/web_origin.dart';
 import 'package:mostro/features/migration/widgets/move_banner.dart';
 import 'package:mostro/l10n/app_localizations.dart';
 import 'package:mostro/shared/widgets/add_order_button.dart';
+import 'package:mostro/shared/widgets/book_notice_card.dart';
 import 'package:mostro/shared/widgets/bottom_nav_bar.dart';
 import 'package:mostro/shared/widgets/order_filter.dart';
 import 'package:mostro/shared/widgets/pill_segmented.dart';
@@ -131,7 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       builder: (context, constraints) {
         final bookHeight =
             clockNotice
-                ? DeviceClockCard.bookHeightFor(context, constraints.maxHeight)
+                ? BookNoticeCard.bookHeightFor(context, constraints.maxHeight)
                 : constraints.maxHeight;
         final column = Column(
           children: [
