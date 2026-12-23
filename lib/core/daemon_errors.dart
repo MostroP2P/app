@@ -133,6 +133,11 @@ String localizedDaemonError(
   if (raw.contains('NoRelayAccepted')) {
     return l10n.noRelayAcceptedMessage;
   }
+  // No identity is loaded: secure storage did not give it back, or did not
+  // take a new one (issue #981). Account says which.
+  if (raw.contains('NoIdentity')) {
+    return l10n.noIdentityFoundMessage;
+  }
   // A range order carries no fixed sats: it is priced at market when taken.
   if (raw.contains('RangeOrderWithSats')) {
     return l10n.rangeOrderWithSats;

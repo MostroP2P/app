@@ -1160,11 +1160,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'Aucune identité trouvée — essayez de redémarrer l\'application.';
+      'Aucun utilisateur n\'est chargé. Ouvrez le compte pour savoir quoi faire.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'Échec du chargement des mots secrets. Veuillez réessayer.';
+      'Vos mots secrets n\'ont pas pu être lus sur cet appareil. Fermez l\'application et rouvrez-la.';
 
   @override
   String get privacyModesInfoTitle => 'Modes de confidentialité';
@@ -1175,7 +1175,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'Échec de la génération de l\'identité. Veuillez réessayer.';
+      'L\'utilisateur n\'a pas pu être généré. Consultez les journaux dans les paramètres pour en connaître la cause.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5576,4 +5576,46 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get supportCommunitySubtitle =>
       'Assistance de la communauté de votre nœud';
+
+  @override
+  String get identityUnreadableTitle => 'Impossible de lire vos mots secrets';
+
+  @override
+  String get identityUnreadableBody =>
+      'Fermez complètement l\'application et rouvrez-la. D\'ici là, vous pouvez consulter les ordres, mais pas en créer ni en prendre.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Fermez complètement l\'application et rouvrez-la. Si cela se reproduit, importez vos mots secrets ou générez un nouvel utilisateur.';
+
+  @override
+  String get identityNotSavedTitle =>
+      'Impossible d\'enregistrer votre utilisateur';
+
+  @override
+  String get identityNotSavedBody =>
+      'Cet appareil n\'a pas permis d\'enregistrer vos mots secrets. Fermez l\'application et rouvrez-la. D\'ici là, vous pouvez consulter les ordres, mais pas en créer ni en prendre.';
+
+  @override
+  String get identityProblemOpenAccount => 'Aller au compte';
+
+  @override
+  String get identityNotSavedMessage =>
+      'Votre utilisateur n\'a pas pu être enregistré sur cet appareil. Fermez l\'application et rouvrez-la.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'Cet appareil ne peut pas enregistrer d\'utilisateur pour le moment : rien n\'a été modifié. Fermez l\'application et rouvrez-la.';
+
+  @override
+  String get importFailedMessage =>
+      'L\'utilisateur n\'a pas pu être importé. Consultez les journaux dans les paramètres pour en connaître la cause.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      'Remplacer l\'utilisateur de cet appareil ?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'Votre utilisateur actuel n\'a pas pu être lu, mais il peut revenir si vous fermez et rouvrez l\'application. Si vous continuez sans avoir ses mots secrets, vous risquez de le perdre définitivement, ainsi que ses échanges en cours.';
 }

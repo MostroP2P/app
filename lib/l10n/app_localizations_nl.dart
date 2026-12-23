@@ -1162,11 +1162,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'Geen identiteit gevonden. Herstart de app.';
+      'Er is geen gebruiker geladen. Open Account om te zien wat je kunt doen.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'De geheime woorden konden niet worden geladen. Probeer het opnieuw.';
+      'Je geheime woorden konden niet van dit apparaat worden gelezen. Sluit de app en open hem opnieuw.';
 
   @override
   String get privacyModesInfoTitle => 'Privacymodi';
@@ -1177,7 +1177,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'De identiteit kon niet worden aangemaakt. Probeer het opnieuw.';
+      'De gebruiker kon niet worden gegenereerd. Bekijk het logboek in de instellingen voor de oorzaak.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5554,4 +5554,46 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get supportCommunitySubtitle => 'Support van de community van je node';
+
+  @override
+  String get identityUnreadableTitle =>
+      'Je geheime woorden konden niet worden gelezen';
+
+  @override
+  String get identityUnreadableBody =>
+      'Sluit de app volledig en open hem opnieuw. Tot die tijd kun je orders bekijken, maar er geen maken of aannemen.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Sluit de app volledig en open hem opnieuw. Blijft dit gebeuren, importeer dan je geheime woorden of genereer een nieuwe gebruiker.';
+
+  @override
+  String get identityNotSavedTitle => 'Je gebruiker kon niet worden opgeslagen';
+
+  @override
+  String get identityNotSavedBody =>
+      'Dit apparaat liet het opslaan van je geheime woorden niet toe. Sluit de app en open hem opnieuw. Tot die tijd kun je orders bekijken, maar er geen maken of aannemen.';
+
+  @override
+  String get identityProblemOpenAccount => 'Naar Account';
+
+  @override
+  String get identityNotSavedMessage =>
+      'Je gebruiker kon niet op dit apparaat worden opgeslagen. Sluit de app en open hem opnieuw.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'Dit apparaat kan nu geen gebruiker opslaan, dus er is niets gewijzigd. Sluit de app en open hem opnieuw.';
+
+  @override
+  String get importFailedMessage =>
+      'De gebruiker kon niet worden geïmporteerd. Bekijk het logboek in de instellingen voor de oorzaak.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      'De gebruiker op dit apparaat vervangen?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'Je huidige gebruiker kon niet worden gelezen, maar komt misschien terug als je de app sluit en opnieuw opent. Als je doorgaat zonder de geheime woorden ervan, kun je hem voorgoed verliezen, samen met de openstaande trades.';
 }

@@ -1158,11 +1158,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get noIdentityFoundMessage =>
-      'No s\'ha trobat cap identitat. Prova de reiniciar l\'app.';
+      'No hi ha cap usuari carregat. Obre Compte per veure què cal fer.';
 
   @override
   String get failedToLoadSecretWordsMessage =>
-      'No s\'han pogut carregar les paraules secretes. Torna-ho a provar.';
+      'No s\'han pogut llegir les teves paraules secretes en aquest dispositiu. Tanca l\'app i torna-la a obrir.';
 
   @override
   String get privacyModesInfoTitle => 'Modes de privacitat';
@@ -1173,7 +1173,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get failedToGenerateIdentityMessage =>
-      'No s\'ha pogut generar la identitat. Torna-ho a provar.';
+      'No s\'ha pogut generar l\'usuari. Consulta els registres a Configuració per veure\'n la causa.';
 
   @override
   String get pendingWipeBannerTitle =>
@@ -5557,4 +5557,46 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get supportCommunitySubtitle => 'Suport de la comunitat del teu node';
+
+  @override
+  String get identityUnreadableTitle =>
+      'No hem pogut llegir les teves paraules secretes';
+
+  @override
+  String get identityUnreadableBody =>
+      'Tanca l\'app del tot i torna-la a obrir. Fins aleshores pots veure les ordres, però no crear-ne ni prendre\'n cap.';
+
+  @override
+  String get identityUnreadableAccountBody =>
+      'Tanca l\'app del tot i torna-la a obrir. Si continua passant, importa les teves paraules secretes o genera un usuari nou.';
+
+  @override
+  String get identityNotSavedTitle => 'No hem pogut desar el teu usuari';
+
+  @override
+  String get identityNotSavedBody =>
+      'Aquest dispositiu no ha permès desar les teves paraules secretes. Tanca l\'app i torna-la a obrir. Fins aleshores pots veure les ordres, però no crear-ne ni prendre\'n cap.';
+
+  @override
+  String get identityProblemOpenAccount => 'Ves a Compte';
+
+  @override
+  String get identityNotSavedMessage =>
+      'No s\'ha pogut desar el teu usuari en aquest dispositiu. Tanca l\'app i torna-la a obrir.';
+
+  @override
+  String get identityStorageRefusedMessage =>
+      'Aquest dispositiu no pot desar cap usuari ara mateix, així que no s\'ha canviat res. Tanca l\'app i torna-la a obrir.';
+
+  @override
+  String get importFailedMessage =>
+      'No s\'ha pogut importar l\'usuari. Consulta els registres a Configuració per veure\'n la causa.';
+
+  @override
+  String get replaceUnreadableIdentityTitle =>
+      'Vols substituir l\'usuari d\'aquest dispositiu?';
+
+  @override
+  String get replaceUnreadableIdentityBody =>
+      'No s\'ha pogut llegir el teu usuari actual, però pot ser que torni en tancar i obrir l\'app. Si continues sense tenir-ne les paraules secretes, el pots perdre per sempre, juntament amb els seus intercanvis oberts.';
 }

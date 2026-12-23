@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/services/identity_service.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
+import 'package:mostro/features/account/widgets/identity_problem_card.dart';
 import 'package:mostro/features/device_clock/providers/device_clock_provider.dart';
 import 'package:mostro/features/device_clock/widgets/device_clock_card.dart';
 import 'package:mostro/features/home/providers/home_order_providers.dart';
@@ -32,6 +35,7 @@ Future<void> _pump(
   double textScale = 1,
   double statusBar = 0,
   Stream<List<OrderItem>>? orders,
+  IdentityProblem? identityProblem,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -44,6 +48,10 @@ Future<void> _pump(
     initialLocation: AppRoute.home,
     routes: [
       GoRoute(path: AppRoute.home, builder: (_, __) => const HomeScreen()),
+      GoRoute(
+        path: AppRoute.keyManagement,
+        builder: (_, __) => const Text('account'),
+      ),
     ],
   );
   addTearDown(router.dispose);
@@ -56,6 +64,7 @@ Future<void> _pump(
         ),
         orderBookNotificationCountProvider.overrideWithValue(0),
         deviceClockProvider.overrideWith((ref) => clock),
+        identityProblemProvider.overrideWithValue(identityProblem),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -98,6 +107,47 @@ void main() {
     ]) {
       expect(deviceClockTitle(_en, secs), contains(' $amount '));
     }
+  });
+
+  for (final (problem, title) in [
+    (IdentityProblem.unreadable, _en.identityUnreadableTitle),
+    (IdentityProblem.notSaved, _en.identityNotSavedTitle),
+  ]) {
+    testWidgets('no identity (${problem.name}) comes before a wrong clock and '
+        'leads to Account', (tester) async {
+      await _pump(
+        tester,
+        const [_ahead],
+        orders: const Stream.empty(),
+        identityProblem: problem,
+      );
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.byType(DeviceClockCard), findsNothing);
+      expect(find.text(_en.closeButtonLabel), findsNothing);
+      expect(find.text(_en.retry), findsNothing);
+
+      await tester.tap(find.text(_en.identityProblemOpenAccount));
+      await _settle(tester);
+
+      expect(find.text('account'), findsOneWidget);
+    });
+  }
+
+  testWidgets('the identity notice fits a short screen with large text', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const [DeviceClock.inSync()],
+      size: const Size(320, 480),
+      locale: const Locale('de'),
+      textScale: 2,
+      identityProblem: IdentityProblem.notSaved,
+    );
+
+    expect(find.byType(IdentityProblemCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a right clock leaves the book as it was', (tester) async {

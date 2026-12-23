@@ -1,8 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mostro/shared/utils/platform_int64.dart';
 import 'package:mostro/src/rust/api/identity.dart' as identity_api;
+import 'package:mostro/src/rust/api/logging.dart' as logging_api;
 import 'package:mostro/src/rust/api/orders.dart' as orders_api;
 import 'package:mostro/src/rust/api/reputation.dart' as reputation_api;
 
@@ -11,6 +16,46 @@ const _kMnemonic = 'mostro_identity_mnemonic';
 const _kTradeKeyIndex = 'mostro_trade_key_index';
 const _kPrivacyMode = 'mostro_privacy_mode';
 const _kCreatedAt = 'mostro_identity_created_at';
+
+/// Written, read back and deleted to learn whether storage keeps anything.
+const _kStorageCheck = 'mostro_storage_check';
+
+/// Device preference, outside secure storage and never a secret: this device
+/// has stored an identity. Without it an unreadable store passes for a first
+/// launch, since on Android it reads as empty with no error (issue #981).
+const kIdentityStoredKey = 'mostro_identity_stored';
+
+/// Why the session has no identity although it should (issue #981).
+enum IdentityProblem {
+  /// One was stored on this device and secure storage does not give it back.
+  /// It may at the next launch, so nothing is written over it unasked.
+  unreadable,
+
+  /// A new one could not be stored, and was dropped.
+  notSaved,
+}
+
+/// Secure storage holds an identity it cannot give back.
+class IdentityUnreadable implements Exception {
+  IdentityUnreadable([this.cause]);
+
+  /// What the read threw; null when it came back empty with no error.
+  final Object? cause;
+
+  @override
+  String toString() => 'IdentityUnreadable: ${cause ?? 'empty read'}';
+}
+
+/// Secure storage failed the check made before replacing an identity:
+/// nothing was changed.
+class IdentityStorageRefused implements Exception {
+  IdentityStorageRefused(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'IdentityStorageRefused: $cause';
+}
 
 /// A replacement refused after the deletion of the identity it was to
 /// replace went through, when that identity could not be loaded again
@@ -26,9 +71,9 @@ class PreviousIdentityNotReloaded implements Exception {
   String toString() => cause.toString();
 }
 
-/// A new identity is in place, but secure storage did not take it: the
-/// previous one is gone from the session, and a restart may load whatever
-/// storage still holds. Retrying the replacement writes it again.
+/// Secure storage did not take a new identity, so it was dropped: the
+/// session has none, since the one it replaced is gone too, and a restart
+/// loads whatever storage still holds.
 class IdentityNotSaved implements Exception {
   IdentityNotSaved(this.cause);
 
@@ -104,8 +149,14 @@ class IdentityService {
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
 
+  /// Why there is no identity to trade with, or null. The order book and
+  /// Account show it.
+  static final ValueNotifier<IdentityProblem?> problem = ValueNotifier(null);
+
   /// Initialize the identity on app startup.
   ///
+  /// - An identity was stored here and its words cannot be read: throws
+  ///   [IdentityUnreadable], creating and writing nothing (issue #981).
   /// - First launch (no stored mnemonic): calls [identity_api.createIdentity],
   ///   stores the 12 words in secure storage, and returns the words.
   /// - Subsequent launches: reads the mnemonic from secure storage and
@@ -117,21 +168,41 @@ class IdentityService {
     // One read, not one per key: each is a platform round trip (on Linux it
     // parses the whole keyring file), this runs before the first frame, and
     // four in a row were a quarter of the way there.
-    final stored = StoredIdentity.fromEntries(await _storage.readAll());
-    return stored == null ? _createAndStore() : _loadExisting(stored);
+    try {
+      final stored = StoredIdentity.fromEntries(await _storage.readAll());
+      if (stored != null) {
+        final words = await _loadExisting(stored);
+        await _markStored();
+        problem.value = null;
+        return words;
+      }
+    } catch (e) {
+      problem.value = IdentityProblem.unreadable;
+      await reportFailure('the stored identity could not be loaded', e);
+      throw IdentityUnreadable(e);
+    }
+    if (await _wasStored()) {
+      problem.value = IdentityProblem.unreadable;
+      final unreadable = IdentityUnreadable();
+      await reportFailure('secure storage lost the identity', unreadable);
+      throw unreadable;
+    }
+    return _createAndStore();
   }
 
-  /// Read the stored mnemonic words. Returns an empty list if none is found
-  /// (should not happen after [initialize] has run).
+  /// Read the stored mnemonic words. Returns an empty list if none was ever
+  /// stored, and throws [IdentityUnreadable] when they cannot be read.
   static Future<List<String>> getMnemonicWords() async {
+    final String stored;
     try {
-      final stored = await _storage.read(key: _kMnemonic);
-      if (stored == null || stored.trim().isEmpty) return [];
-      return stored.trim().split(' ');
+      stored = (await _storage.read(key: _kMnemonic))?.trim() ?? '';
     } catch (e) {
-      debugPrint('[identity] getMnemonicWords($_kMnemonic) error: $e');
-      return [];
+      await reportFailure('the secret words could not be read', e);
+      throw IdentityUnreadable(e);
     }
+    if (stored.isNotEmpty) return stored.split(' ');
+    if (problem.value == null && !await _wasStored()) return [];
+    throw IdentityUnreadable();
   }
 
   /// When the current identity was created or imported, or null when unknown
@@ -185,7 +256,11 @@ class IdentityService {
   }
 
   /// Persist privacy mode setting.
+  ///
+  /// Refused while the stored identity cannot be read: Android moves what is
+  /// written meanwhile over the original values once it can (issue #981).
   static Future<void> savePrivacyMode(bool enabled) async {
+    if (problem.value == IdentityProblem.unreadable) throw IdentityUnreadable();
     try {
       await _storage.write(key: _kPrivacyMode, value: enabled.toString());
     } catch (e) {
@@ -197,24 +272,36 @@ class IdentityService {
   /// Import an identity from a BIP-39 mnemonic phrase and persist it.
   ///
   /// Replaces any currently loaded identity. Throws if [words] is not a valid
-  /// 12- or 24-word BIP-39 phrase — checked before the current identity is
-  /// deleted, since the deletion wipes its trades, chats and payout claims
-  /// (review of #573).
+  /// 12- or 24-word BIP-39 phrase, or [IdentityStorageRefused] when storage
+  /// would not keep it — both checked before the current identity is deleted,
+  /// since the deletion wipes its trades, chats and payout claims (review of
+  /// #573).
   static Future<void> importAndStore(List<String> words) async {
     await identity_api.validateMnemonic(words: words);
-    await _replaceLoadedIdentity(
+    await _checkStorage();
+    final sameAsUnreadable = await _retireUnreadable(words);
+    final info = await _replaceLoadedIdentity(
       () => identity_api.importFromMnemonic(words: words, recover: false),
     );
-
-    await _storage.write(key: _kMnemonic, value: words.join(' '));
-    await Future.wait([
-      _storage.write(key: _kTradeKeyIndex, value: '0'),
-      _storage.write(key: _kPrivacyMode, value: 'false'),
-      _storage.write(
-        key: _kCreatedAt,
-        value: DateTime.now().millisecondsSinceEpoch.toString(),
-      ),
-    ]);
+    // Not zero for the words of an identity whose rows are still here: the
+    // core goes on from the trade key they reached.
+    await _storeOrDrop(
+      words,
+      tradeKeyIndex: info.tradeKeyIndex,
+      // The rows are still that identity's, so the next replacement has to
+      // settle them, as this one did.
+      ifNotStored:
+          sameAsUnreadable
+              ? IdentityProblem.unreadable
+              : IdentityProblem.notSaved,
+    );
+    if (sameAsUnreadable) {
+      try {
+        await identity_api.restoreIdentitySession();
+      } catch (e) {
+        await reportFailure('the session of the same user was not rebuilt', e);
+      }
+    }
 
     debugPrint('[identity] identity imported — ${words.length} words');
   }
@@ -240,7 +327,9 @@ class IdentityService {
     }
   }
 
-  /// Generate a new identity and replace the stored one.
+  /// Generate a new identity and replace the stored one. Throws
+  /// [IdentityStorageRefused], with nothing changed, when storage would not
+  /// keep it.
   ///
   /// The new mnemonic is written to secure storage only once the core holds
   /// the new identity, and **before** the old metadata is cleared. A
@@ -248,29 +337,14 @@ class IdentityService {
   /// identity again ([_replaceLoadedIdentity]). Use this instead of
   /// [deleteAll] + [initialize] when rotating identities.
   static Future<List<String>> regenerate() async {
+    await _checkStorage();
+    await _retireUnreadable(null);
     // createIdentity() returns AlreadyExists while any identity is loaded, so
     // the current one is deleted first.
     final result = await _replaceLoadedIdentity(identity_api.createIdentity);
     final words = result.mnemonicWords;
 
-    // From here the core holds the new identity: a failed write no longer
-    // means "nothing changed", and says so.
-    try {
-      // Write new mnemonic first — this is the critical write.
-      await _storage.write(key: _kMnemonic, value: words.join(' '));
-
-      // Reset metadata in parallel now that the new mnemonic is safe.
-      await Future.wait([
-        _storage.write(key: _kTradeKeyIndex, value: '0'),
-        _storage.write(key: _kPrivacyMode, value: 'false'),
-        _storage.write(
-          key: _kCreatedAt,
-          value: DateTime.now().millisecondsSinceEpoch.toString(),
-        ),
-      ]);
-    } catch (e) {
-      throw IdentityNotSaved(e);
-    }
+    await _storeOrDrop(words);
 
     debugPrint('[identity] identity regenerated — pubkey=${result.publicKey}');
     return words;
@@ -362,25 +436,131 @@ class IdentityService {
   }
 
   static Future<List<String>> _createAndStore() async {
+    // Before the core holds anything: an identity that cannot be stored must
+    // never be there to trade with.
+    try {
+      await _checkStorage();
+    } catch (_) {
+      problem.value = IdentityProblem.notSaved;
+      rethrow;
+    }
     final result = await identity_api.createIdentity();
-    final words = result.mnemonicWords;
-
-    // Write mnemonic first and await completion — this is the critical write.
-    // If it fails, the exception propagates to the caller; no metadata is written.
-    await _storage.write(key: _kMnemonic, value: words.join(' '));
-
-    // Metadata writes are secondary — proceed in parallel after mnemonic is safe.
-    await Future.wait([
-      _storage.write(key: _kTradeKeyIndex, value: '0'),
-      _storage.write(key: _kPrivacyMode, value: 'false'),
-      _storage.write(
-        key: _kCreatedAt,
-        value: DateTime.now().millisecondsSinceEpoch.toString(),
-      ),
-    ]);
+    await _storeOrDrop(result.mnemonicWords);
 
     debugPrint('[identity] new identity created — pubkey=${result.publicKey}');
-    return words;
+    return result.mnemonicWords;
+  }
+
+  /// Store the identity the core has just taken, and read it back. One that
+  /// is not confirmed stored is taken back from the core, its rows left
+  /// alone, and the failure goes on as [IdentityNotSaved] (issue #981).
+  static Future<void> _storeOrDrop(
+    List<String> words, {
+    int tradeKeyIndex = 0,
+    IdentityProblem ifNotStored = IdentityProblem.notSaved,
+  }) async {
+    final phrase = words.join(' ');
+    try {
+      await _storage.write(key: _kMnemonic, value: phrase);
+      if (await _storage.read(key: _kMnemonic) != phrase) {
+        throw StateError('the secret words did not read back');
+      }
+    } catch (e) {
+      problem.value = ifNotStored;
+      try {
+        await identity_api.unloadIdentity();
+      } catch (e) {
+        await reportFailure('the unsaved identity was not dropped', e);
+      }
+      await reportFailure('the new identity could not be stored', e);
+      throw IdentityNotSaved(e);
+    }
+    await _markStored();
+    problem.value = null;
+
+    // Secondary: the words are safe, and an install without these keys loads.
+    try {
+      await Future.wait([
+        _storage.write(key: _kTradeKeyIndex, value: '$tradeKeyIndex'),
+        _storage.write(key: _kPrivacyMode, value: 'false'),
+        _storage.write(
+          key: _kCreatedAt,
+          value: DateTime.now().millisecondsSinceEpoch.toString(),
+        ),
+      ]);
+    } catch (e) {
+      await reportFailure('the identity metadata was not stored', e);
+    }
+  }
+
+  /// Whether secure storage keeps what it is given, asked with a throwaway
+  /// key before an identity is created or given up.
+  static Future<void> _checkStorage() async {
+    final probe = Random().nextInt(1 << 31).toString();
+    try {
+      await _storage.write(key: _kStorageCheck, value: probe);
+      if (await _storage.read(key: _kStorageCheck) != probe) {
+        throw StateError('the storage check did not read back');
+      }
+    } catch (e) {
+      await reportFailure('secure storage does not keep data', e);
+      throw IdentityStorageRefused(e);
+    }
+    await _deleteKey(_kStorageCheck);
+  }
+
+  /// Settle in the core the rows of an identity that cannot be read, before
+  /// [words] (null: a new identity) take its place. Returns whether they are
+  /// that same identity's.
+  static Future<bool> _retireUnreadable(List<String>? words) async {
+    if (problem.value != IdentityProblem.unreadable) return false;
+    return identity_api.retireUnreadableIdentity(words: words);
+  }
+
+  /// Whether an identity was stored on this device: the mark, or the core's
+  /// row for installs older than it. A row that cannot be read counts as one,
+  /// since taking it for a first launch could cost the identity.
+  static Future<bool> _wasStored() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(kIdentityStoredKey) ?? false) return true;
+    } catch (e) {
+      debugPrint('[identity] stored mark unreadable: $e');
+    }
+    try {
+      return await identity_api.hasStoredIdentity();
+    } catch (e) {
+      await reportFailure('the identity row could not be read', e);
+      return true;
+    }
+  }
+
+  static Future<void> _markStored() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(kIdentityStoredKey) ?? false) return;
+      await prefs.setBool(kIdentityStoredKey, true);
+    } catch (e) {
+      debugPrint('[identity] stored mark not written: $e');
+    }
+  }
+
+  /// Put a failure in the app's log, which the user can read and share.
+  /// Never throws, and [error] never carries the words: only what the
+  /// platform said about the call.
+  static Future<void> reportFailure(String what, Object error) async {
+    // The first line: Android sends a whole stack trace after it.
+    final cause = switch (error) {
+      PlatformException(:final code, :final message, :final details) =>
+        '$code, $message, ${'${details ?? ''}'.split('\n').first}',
+      _ => error.toString().split('\n').first,
+    };
+    debugPrint('[identity] $what: $cause');
+    try {
+      await logging_api.logWarning(tag: 'identity', message: '$what: $cause');
+    } catch (e) {
+      debugPrint('[identity] not logged: $e');
+    }
   }
 
   static Future<List<String>> _loadExisting(StoredIdentity stored) =>

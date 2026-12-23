@@ -445,6 +445,14 @@ pub fn on_log_entry() -> LogEntryStream {
     }
 }
 
+/// Record a failure only Dart can see, such as the device's secure storage
+/// refusing a write (issue #981), where the Logs screen shows it.
+///
+/// `message` is shown and shared as it is: never a secret.
+pub fn log_warning(tag: String, message: String) {
+    blog_warn(&tag, message);
+}
+
 /// Snapshot of the buffered history, newest first.
 ///
 /// Ids increase monotonically: subscribe to [`on_log_entry`] first, snapshot

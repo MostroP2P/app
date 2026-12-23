@@ -11,6 +11,8 @@ import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/automation/automation_ids.dart';
 import 'package:mostro/features/account/models/backup_rules.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/core/services/identity_service.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/screens/account_screen.dart';
 import 'package:mostro/features/account/widgets/backup_widgets.dart';
@@ -57,6 +59,7 @@ Future<void> _pumpAccount(
   bool privacyMode = false,
   List<Override> reputation = const [],
   Future<bool> Function()? pendingWipe,
+  IdentityProblem? identityProblem,
   Size size = const Size(360, 760),
   Locale locale = const Locale('en'),
   double textScale = 1,
@@ -69,6 +72,7 @@ Future<void> _pumpAccount(
     ProviderScope(
       overrides: [
         ...(reputation.isEmpty ? myReputationOverrides() : reputation),
+        identityProblemProvider.overrideWithValue(identityProblem),
         backupCompletedProvider.overrideWith(
           (ref) => BackupCompletedNotifier(initialValue: backedUp),
         ),
@@ -178,6 +182,28 @@ void main() {
       expect(find.text(de.pendingWipeBannerTitle), findsOneWidget);
       expect(find.text(de.pendingWipeBannerBody), findsOneWidget);
     });
+  });
+
+  // DS-A11Y-4: 320 dp, 2× text, German (#981).
+  testWidgets('the question before replacing an unreadable user fits', (
+    tester,
+  ) async {
+    final de = await AppLocalizations.delegate.load(const Locale('de'));
+    await _pumpAccount(
+      tester,
+      backedUp: false,
+      identityProblem: IdentityProblem.unreadable,
+      size: const Size(320, 760),
+      locale: const Locale('de'),
+      textScale: 2,
+    );
+    final generate = find.text(de.generateNewUserButton);
+    await tester.ensureVisible(generate);
+    await tester.tap(generate);
+    await tester.pumpAndSettle();
+
+    expect(find.text(de.replaceUnreadableIdentityBody), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   group('own reputation (#755)', () {

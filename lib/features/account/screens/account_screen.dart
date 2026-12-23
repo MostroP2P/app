@@ -15,6 +15,7 @@ import 'package:mostro/core/services/identity_scoped_state.dart';
 import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/about/providers/mostro_node_provider.dart';
 import 'package:mostro/features/account/providers/backup_reminder_provider.dart';
+import 'package:mostro/features/account/providers/identity_problem_provider.dart';
 import 'package:mostro/features/account/providers/my_reputation_provider.dart';
 import 'package:mostro/features/account/providers/privacy_mode_provider.dart';
 import 'package:mostro/features/account/restore/restore_after_switch.dart'
@@ -24,7 +25,9 @@ import 'package:mostro/features/account/restore/restore_sheet.dart';
 import 'package:mostro/features/account/widgets/account_card.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/account/widgets/backup_widgets.dart';
+import 'package:mostro/features/account/widgets/replace_unreadable_dialog.dart';
 import 'package:mostro/features/account/widgets/funds_at_risk_dialog.dart';
+import 'package:mostro/features/account/widgets/identity_problem_card.dart';
 import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
 import 'package:mostro/features/account/widgets/my_reputation_card.dart';
 import 'package:mostro/l10n/app_localizations.dart';
@@ -234,6 +237,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final l10n = AppLocalizations.of(context);
     final backedUp = ref.watch(backupCompletedProvider);
     final privacyMode = ref.watch(privacyModeProvider);
+    final identityProblem = ref.watch(identityProblemProvider);
 
     return Scaffold(
       backgroundColor: OrderBookPalette.of(context).bg,
@@ -259,7 +263,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             BackupFillViewport(
               gap: 12,
               blocks: [
-                if (_pendingWipe) const _PendingWipeBanner(),
+                if (identityProblem != null)
+                  _WarningBanner(
+                    title: identityProblemTitle(l10n, identityProblem),
+                    body: switch (identityProblem) {
+                      IdentityProblem.unreadable =>
+                        l10n.identityUnreadableAccountBody,
+                      IdentityProblem.notSaved => l10n.identityNotSavedBody,
+                    },
+                  ),
+                if (_pendingWipe)
+                  _WarningBanner(
+                    title: l10n.pendingWipeBannerTitle,
+                    body: l10n.pendingWipeBannerBody,
+                  ),
                 if (backedUp)
                   _SecretWordsCard(
                     words: _words,
@@ -269,7 +286,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     onHide: _hideWords,
                     onCopy: _copyWords,
                   )
-                else
+                else if (identityProblem == null)
                   _BackupBanner(onTap: () => showBackupTriggerSheet(context)),
                 MyReputationCard(
                   privacyMode: privacyMode,
@@ -350,13 +367,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     _IdentitySwap swap, {
     required bool alreadyBackedUp,
   }) async {
-    _copiedTimer?.cancel();
-    if (mounted) {
-      setState(() {
-        _words = null;
-        _copied = false;
-      });
-    }
+    if (mounted) _hideWords();
+    await _saveBackupState(swap, alreadyBackedUp: alreadyBackedUp);
+    swap.router.go(AppRoute.home);
+  }
+
+  /// Set the reminder and the backed-up flag, reporting a write that fails.
+  Future<void> _saveBackupState(
+    _IdentitySwap swap, {
+    required bool alreadyBackedUp,
+  }) async {
     final reminder = swap.container.read(backupReminderProvider.notifier);
     final completed = swap.container.read(backupCompletedProvider.notifier);
 
@@ -380,7 +400,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         SnackBar(content: Text(swap.l10n.failedToSaveBackupStatusMessage)),
       );
     }
-    swap.router.go(AppRoute.home);
+  }
+
+  /// The replacement could not be stored (issue #981): there is no identity,
+  /// so nothing of the previous one stays on screen.
+  Future<void> _dropUnsavedSwap(_IdentitySwap swap) async {
+    if (mounted) {
+      _hideWords();
+      setState(() => _publicKey = null);
+    }
+    await _forgetPreviousIdentity(swap);
   }
 
   /// Run [proceed] — the generate or import flow — unless the current
@@ -394,6 +423,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     BuildContext context,
     VoidCallback proceed,
   ) async {
+    if (!await confirmReplaceUnreadable(context, ref)) return;
     var risks = const <FundsAtRisk>[];
     try {
       risks =
@@ -455,14 +485,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   await (widget.debugRegenerate?.call() ??
                       IdentityService.regenerate());
                 } catch (e) {
-                  debugPrint('[account] generateNewUser error: $e');
+                  unawaited(
+                    IdentityService.reportFailure('generation refused', e),
+                  );
+                  if (e is IdentityNotSaved) {
+                    await _dropUnsavedSwap(swap);
+                    // Its words may have been written all the same, and load
+                    // at the next launch: nobody has backed them up.
+                    await _saveBackupState(swap, alreadyBackedUp: false);
+                  }
                   swap.messenger.showSnackBar(
                     SnackBar(
                       content: Text(
                         identitySwapRefusalMessage(e, swap.l10n) ??
-                            (kDebugMode
-                                ? 'Failed to generate identity: $e'
-                                : swap.l10n.failedToGenerateIdentityMessage),
+                            swap.l10n.failedToGenerateIdentityMessage,
                       ),
                     ),
                   );
@@ -500,16 +536,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       await (widget.debugImport?.call(words) ??
           IdentityService.importAndStore(words));
     } catch (e) {
-      debugPrint('[account] importIdentity error: $e');
+      unawaited(IdentityService.reportFailure('import refused', e));
+      if (e is IdentityNotSaved) await _dropUnsavedSwap(swap);
       swap.messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            identitySwapRefusalMessage(e, l10n) ??
-                (kDebugMode
-                    ? 'Import failed: $e'
-                    : l10n.invalidMnemonicMessage),
-          ),
-        ),
+        SnackBar(content: Text(importFailureMessage(e, l10n))),
       );
       // The refusal may have left a wipe pending, or settled one.
       if (mounted) unawaited(_loadPendingWipe());
@@ -724,20 +754,23 @@ class _BackupBanner extends StatelessWidget {
   }
 }
 
-/// A deleted identity's data is still on the device: its wipe failed, and
-/// the next generation or import retries it (issue #555). The deletion
-/// itself went through, so this is the one trace the user can see.
+/// Something about the stored identity needs the user: secure storage failed
+/// (issue #981), or a deleted identity's data is still on the device because
+/// its wipe failed, which the next generation or import retries (issue #555).
+/// That deletion itself went through, so this is its one visible trace.
 ///
-/// A live region: the marker is read after the screen is up, so the warning
-/// can appear while the user watches, and is announced (DS-A11Y-2).
-class _PendingWipeBanner extends StatelessWidget {
-  const _PendingWipeBanner();
+/// A live region: either can appear while the user watches, and is announced
+/// (DS-A11Y-2).
+class _WarningBanner extends StatelessWidget {
+  const _WarningBanner({required this.title, required this.body});
+
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
     final book = OrderBookPalette.of(context);
     final pal = BackupPalette.of(context);
-    final l10n = AppLocalizations.of(context);
 
     return Semantics(
       container: true,
@@ -760,7 +793,7 @@ class _PendingWipeBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.pendingWipeBannerTitle,
+                      title,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -769,7 +802,7 @@ class _PendingWipeBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.pendingWipeBannerBody,
+                      body,
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
