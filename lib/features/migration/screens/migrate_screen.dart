@@ -8,6 +8,7 @@ import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
 import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
+import 'package:mostro/features/account/widgets/replace_unreadable_dialog.dart';
 import 'package:mostro/features/migration/providers/first_run_import_provider.dart';
 import 'package:mostro/features/migration/services/first_run_import.dart';
 import 'package:mostro/features/order/widgets/order_detail_cards.dart'
@@ -23,10 +24,11 @@ import 'package:mostro/shared/widgets/redesign_app_bar.dart';
 ///
 /// Where the old web address sends a user moving to `app.mostro.network`,
 /// and where the walkthrough's "I already use Mostro" leads. The words go
-/// through the same dialog and the same replacement as Account's import; the
+/// through the same dialog and the same replacement as Account's import. The
 /// identity the app created at startup holds nothing yet, so there is no
-/// warning to give. The restore follows, then Book. Someone new goes back to
-/// the walkthrough.
+/// warning to give, unless this device holds one that could not be read
+/// (#981). The restore follows, then Book. Someone new goes back to the
+/// walkthrough.
 class MigrateScreen extends ConsumerStatefulWidget {
   const MigrateScreen({super.key});
 
@@ -43,8 +45,9 @@ class _MigrateScreenState extends ConsumerState<MigrateScreen> {
   void _startFresh() =>
       context.canPop() ? context.pop() : context.go(AppRoute.walkthrough);
 
-  void _askForWords() {
-    showMostroDialog<void>(
+  Future<void> _askForWords() async {
+    if (!await confirmReplaceUnreadable(context, ref) || !mounted) return;
+    await showMostroDialog<void>(
       context: context,
       builder: (_) => ImportMnemonicDialog(onImport: _import),
     );

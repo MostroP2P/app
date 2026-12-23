@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mostro/core/app_routes.dart';
 import 'package:mostro/core/app_theme.dart';
+import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/migration/providers/first_run_import_provider.dart';
 import 'package:mostro/features/migration/screens/migrate_screen.dart';
 import 'package:mostro/features/migration/services/first_run_import.dart';
@@ -125,6 +126,33 @@ Future<void> _enterWords(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  // #981: the first run can be unfinished on a device that holds a user.
+  testWidgets('a user that cannot be read is replaced only after a yes', (
+    tester,
+  ) async {
+    IdentityService.problem.value = IdentityProblem.unreadable;
+    addTearDown(() => IdentityService.problem.value = null);
+    final fake = _FakeImport();
+    await _pump(tester, fake);
+    final l10n = _en();
+
+    await tester.tap(find.text(l10n.migrateImportButton));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.replaceUnreadableIdentityBody), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text(l10n.migrateImportButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.continueButtonLabel));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), _phrase);
+    await tester.tap(find.text(l10n.importButtonLabel));
+    await tester.pumpAndSettle();
+    expect(fake.imported, hasLength(1));
+  });
 
   testWidgets('explains the import and the move from the old address', (
     tester,

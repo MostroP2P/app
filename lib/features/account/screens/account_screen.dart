@@ -25,6 +25,7 @@ import 'package:mostro/features/account/restore/restore_sheet.dart';
 import 'package:mostro/features/account/widgets/account_card.dart';
 import 'package:mostro/features/account/widgets/backup_trigger_sheet.dart';
 import 'package:mostro/features/account/widgets/backup_widgets.dart';
+import 'package:mostro/features/account/widgets/replace_unreadable_dialog.dart';
 import 'package:mostro/features/account/widgets/funds_at_risk_dialog.dart';
 import 'package:mostro/features/account/widgets/identity_problem_card.dart';
 import 'package:mostro/features/account/widgets/import_mnemonic_dialog.dart';
@@ -366,13 +367,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     _IdentitySwap swap, {
     required bool alreadyBackedUp,
   }) async {
-    _copiedTimer?.cancel();
-    if (mounted) {
-      setState(() {
-        _words = null;
-        _copied = false;
-      });
-    }
+    if (mounted) _hideWords();
+    await _saveBackupState(swap, alreadyBackedUp: alreadyBackedUp);
+    swap.router.go(AppRoute.home);
+  }
+
+  /// Set the reminder and the backed-up flag, reporting a write that fails.
+  Future<void> _saveBackupState(
+    _IdentitySwap swap, {
+    required bool alreadyBackedUp,
+  }) async {
     final reminder = swap.container.read(backupReminderProvider.notifier);
     final completed = swap.container.read(backupCompletedProvider.notifier);
 
@@ -396,7 +400,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         SnackBar(content: Text(swap.l10n.failedToSaveBackupStatusMessage)),
       );
     }
-    swap.router.go(AppRoute.home);
+  }
+
+  /// The replacement could not be stored (issue #981): there is no identity,
+  /// so nothing of the previous one stays on screen.
+  Future<void> _dropUnsavedSwap(_IdentitySwap swap) async {
+    if (mounted) {
+      _hideWords();
+      setState(() => _publicKey = null);
+    }
+    await _forgetPreviousIdentity(swap);
   }
 
   /// Run [proceed] — the generate or import flow — unless the current
@@ -410,10 +423,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     BuildContext context,
     VoidCallback proceed,
   ) async {
-    if (ref.read(identityProblemProvider) == IdentityProblem.unreadable &&
-        !await _confirmReplaceUnreadable(context)) {
-      return;
-    }
+    if (!await confirmReplaceUnreadable(context, ref)) return;
     var risks = const <FundsAtRisk>[];
     try {
       risks =
@@ -428,30 +438,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
     if (!context.mounted) return;
     proceed();
-  }
-
-  /// The stored user may come back at the next launch: only an explicit yes
-  /// puts another one in its place (issue #981).
-  Future<bool> _confirmReplaceUnreadable(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showMostroDialog<bool>(
-      context: context,
-      builder:
-          (dialogContext) => MostroDialog(
-            title: l10n.replaceUnreadableIdentityTitle,
-            body: l10n.replaceUnreadableIdentityBody,
-            secondary: ModalAction(
-              label: l10n.cancel,
-              onPressed: () => Navigator.pop(dialogContext, false),
-            ),
-            primary: ModalAction(
-              label: l10n.continueButtonLabel,
-              tone: ModalTone.destructive,
-              onPressed: () => Navigator.pop(dialogContext, true),
-            ),
-          ),
-    );
-    return confirmed ?? false;
   }
 
   /// Empty the Dart-side state of the identity that was just replaced, so
@@ -502,9 +488,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   unawaited(
                     IdentityService.reportFailure('generation refused', e),
                   );
-                  // Its rows are gone with it: so is what the screens hold.
                   if (e is IdentityNotSaved) {
-                    await _forgetPreviousIdentity(swap);
+                    await _dropUnsavedSwap(swap);
+                    // Its words may have been written all the same, and load
+                    // at the next launch: nobody has backed them up.
+                    await _saveBackupState(swap, alreadyBackedUp: false);
                   }
                   swap.messenger.showSnackBar(
                     SnackBar(
@@ -549,8 +537,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           IdentityService.importAndStore(words));
     } catch (e) {
       unawaited(IdentityService.reportFailure('import refused', e));
-      // Its rows are gone with it: so is what the screens hold.
-      if (e is IdentityNotSaved) await _forgetPreviousIdentity(swap);
+      if (e is IdentityNotSaved) await _dropUnsavedSwap(swap);
       swap.messenger.showSnackBar(
         SnackBar(content: Text(importFailureMessage(e, l10n))),
       );

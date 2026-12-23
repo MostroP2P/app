@@ -865,6 +865,66 @@ void main() {
     expect(find.text(l10n.generateNewUserDialogContent), findsOneWidget);
   });
 
+  // #981: the user the words belong to is gone by then.
+  group('a replacement that could not be saved', () {
+    for (final (name, swap) in <(String, Future<void> Function(WidgetTester))>[
+      ('generation', _generate),
+      ('import', (tester) => _submitImport(tester, l10n)),
+    ]) {
+      testWidgets('takes the previous words off the screen: $name', (
+        tester,
+      ) async {
+        await _pumpAccount(
+          tester,
+          reminderArmed: false,
+          backedUp: true,
+          onRegenerate: () async => throw IdentityNotSaved('x'),
+          onImport: (_) async => throw IdentityNotSaved('x'),
+        );
+        await tester.tap(find.text(l10n.showWordsButton));
+        await tester.pumpAndSettle();
+        expect(find.text('olympic'), findsOneWidget);
+
+        await swap(tester);
+
+        expect(find.text(l10n.identityNotSavedMessage), findsOneWidget);
+        expect(find.text('olympic'), findsNothing);
+      });
+    }
+
+    // Its words may have been written all the same, and load next time.
+    testWidgets('does not pass the backed-up state on to a generated user', (
+      tester,
+    ) async {
+      final container = await _pumpAccount(
+        tester,
+        reminderArmed: false,
+        backedUp: true,
+        onRegenerate: () async => throw IdentityNotSaved('x'),
+      );
+
+      await _generate(tester);
+
+      expect(container.read(backupCompletedProvider), isFalse);
+      expect(container.read(backupReminderProvider), isTrue);
+      expect(find.text('home'), findsNothing);
+    });
+
+    testWidgets('a refusal that changed nothing keeps both', (tester) async {
+      final container = await _pumpAccount(
+        tester,
+        reminderArmed: false,
+        backedUp: true,
+        onRegenerate: () async => throw IdentityStorageRefused('x'),
+      );
+
+      await _generate(tester);
+
+      expect(container.read(backupCompletedProvider), isTrue);
+      expect(container.read(backupReminderProvider), isFalse);
+    });
+  });
+
   // #981: there are no words to write down until the identity is back.
   for (final problem in IdentityProblem.values) {
     testWidgets('no backup is asked for while the user is ${problem.name}', (

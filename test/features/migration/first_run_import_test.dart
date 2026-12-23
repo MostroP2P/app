@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mostro/core/services/identity_service.dart';
 import 'package:mostro/features/migration/services/first_run_import.dart';
 
 /// Records each step a [FirstRunImport] takes, in order.
@@ -61,6 +62,19 @@ void main() {
       await expectLater(steps.flow().run(_words), throwsException);
 
       expect(steps.log, ['import 12']);
+    });
+
+    // #981: the fresh identity is gone by then.
+    test('words that could not be saved still leave nothing of the previous '
+        'identity', () async {
+      final steps = _Steps()..importError = IdentityNotSaved('x');
+
+      await expectLater(
+        steps.flow().run(_words),
+        throwsA(isA<IdentityNotSaved>()),
+      );
+
+      expect(steps.log, ['import 12', 'forget']);
     });
 
     test('a backup-state write that fails is reported, and the first run '

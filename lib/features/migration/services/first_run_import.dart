@@ -9,6 +9,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:mostro/core/services/identity_service.dart';
+
 /// How a [FirstRunImport] ended once the import itself went through.
 enum FirstRunImportResult {
   /// Every step stood.
@@ -35,7 +37,8 @@ class FirstRunImport {
   });
 
   /// Validates [words] and replaces the loaded identity with them; throws,
-  /// with nothing replaced, when they are refused.
+  /// with nothing replaced, when they are refused — or [IdentityNotSaved],
+  /// with the previous identity gone, when they could not be stored.
   final Future<void> Function(List<String> words) importWords;
 
   /// Empties the Dart-side state of the identity just replaced. Never fails
@@ -52,11 +55,16 @@ class FirstRunImport {
   /// choice arms: the user holds these words already.
   final Future<void> Function() completeFirstRun;
 
-  /// Runs the import. Throws only when [importWords] refuses; from then on
+  /// Runs the import. Throws only when [importWords] does; from then on
   /// the account is in place, and a later step that fails is reported in the
   /// result rather than thrown.
   Future<FirstRunImportResult> run(List<String> words) async {
-    await importWords(words);
+    try {
+      await importWords(words);
+    } on IdentityNotSaved {
+      await forgetPrevious();
+      rethrow;
+    }
     // Before the restore: what it brings back belongs to the import.
     await forgetPrevious();
     await restore();
